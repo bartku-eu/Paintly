@@ -1,0 +1,171 @@
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Platform;
+using Avalonia.Rendering.SceneGraph;
+using Avalonia.Skia;
+using Paintly.Drawing;
+using Paintly.Tools;
+using Paintly.ViewModels;
+using SkiaSharp;
+namespace Paintly.Views;
+public sealed class DrawingSurface : Control
+{
+    public static readonly StyledProperty<RasterDocument?> DocumentProperty = AvaloniaProperty.Register<DrawingSurface,RasterDocument?>(nameof(Document));
+    public RasterDocument? Document { get=>GetValue(DocumentProperty); set=>SetValue(DocumentProperty,value); }
+    private ITool? tool;
+    private ToolContext? session;
+    private IPointer? pointer;
+    private string? toolKey;
+    private MainViewModel? vm;
+    private SKPoint? hover;
+    public DrawingSurface()
+    {
+        ClipToBounds=true; Focusable=true; Cursor=new Cursor(StandardCursorType.Cross);
+        AffectsRender<DrawingSurface>(DocumentProperty);
+        DataContextChanged+=(_,_)=>BindViewModel();
+        DetachedFromVisualTree+=(_,_)=>Unbind();
+        AttachedToVisualTree+=(_,_)=>BindViewModel();
+    }
+    private void Unbind()
+    {
+        Cancel();
+        if(vm is not null) { vm.VisualChanged-=InvalidateVisual; vm.CancelInteraction-=Cancel; vm.PropertyChanged-=OptionsChanged; }
+        vm=null;
+    }
+    private void BindViewModel()
+    {
+        Unbind(); vm=DataContext as MainViewModel;
+        if(vm is not null) { vm.VisualChanged+=InvalidateVisual; vm.CancelInteraction+=Cancel; vm.PropertyChanged+=OptionsChanged; UpdateCursor(); }
+    }
+    private void UpdateCursor() { if(vm is not null) Cursor=vm.IsTextTool ? new Cursor(StandardCursorType.None) : ToolCursors.Get(vm.SelectedTool); }
+    private void OptionsChanged(object? sender,PropertyChangedEventArgs e) { if(e.PropertyName==nameof(MainViewModel.SelectedTool)) UpdateCursor(); InvalidateVisual(); }
+    protected override void OnPointerExited(PointerEventArgs e) { hover=null; InvalidateVisual(); base.OnPointerExited(e); }
+    public static SKPoint ToDocument(double x,double y,double viewWidth,double viewHeight,int imageWidth,int imageHeight)
+        => new((float)(x*imageWidth/viewWidth),(float)(y*imageHeight/viewHeight));
+    private SKPoint Position(PointerEventArgs e)
+    {
+        var p=e.GetPosition(this);
+        return ToDocument(p.X,p.Y,Bounds.Width,Bounds.Height,Document!.Width,Document.Height);
+    }
+    private async void Fail(Exception error) { Cancel(); if(vm is not null) await vm.ReportErrorAsync(error); }
+    private ToolContext Context(MainViewModel model) => new(Document!,model.Options,model.Selection,
+        region=>model.Selection=region,model.Pick, action=>{ _=model.EditFromToolAsync(action); },InvalidateVisual);
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if(pointer is not null || Document is null || vm is not { IsBusy:false } model || e.Pointer.Type==PointerType.Touch || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        try
+        {
+            hover=null; Focus();
+            string key=$"{model.SelectedTool.Name}:{model.Shape}:{model.Lasso}";
+            if(key!=toolKey) { Cancel(); tool=ToolFactory.Create(model.SelectedTool.Name,model.Shape,model.Lasso); toolKey=key; }
+            session=Context(model); var p=Position(e);
+            if(tool is PolygonTool polygon && e.ClickCount>1) { polygon.Complete(session); }
+            else
+            {
+                tool!.Begin(session,p);
+                if(tool is not (BucketTool or PickerTool or TextTool)) { pointer=e.Pointer; pointer.Capture(this); }
+            }
+            if(tool is BucketTool or PickerTool or TextTool || tool is PolygonTool { Pending:false }) { session=null; tool=null; toolKey=null; }
+            InvalidateVisual(); e.Handled=true;
+        }
+        catch(Exception error) { Fail(error); }
+    }
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if(Document is null || vm?.IsBusy!=false) return;
+        hover=Position(e); InvalidateVisual();
+        if(session is null) return;
+        if(pointer!=e.Pointer && tool is not PolygonTool { Pending:true } && tool is not CurveTool { Pending:true }) return;
+        try { tool?.Move(session,Position(e)); InvalidateVisual(); e.Handled=true; } catch(Exception error) { Fail(error); }
+    }
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if(pointer!=e.Pointer || session is null) return;
+        var captured=pointer; pointer=null; captured.Capture(null);
+        try { tool?.End(session,Position(e)); if(tool is not PolygonTool { Pending:true } && tool is not CurveTool { Pending:true }) { session=null; tool=null; toolKey=null; } InvalidateVisual(); e.Handled=true; } catch(Exception error) { Fail(error); }
+    }
+    private void Cancel()
+    {
+        if(session is not null) tool?.Cancel(session);
+        session=null; tool=null; toolKey=null;
+        var captured=pointer; pointer=null; captured?.Capture(null); InvalidateVisual();
+    }
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    { base.OnPropertyChanged(change); if(change.Property==DocumentProperty) Cancel(); }
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    { if(pointer is not null) Cancel(); base.OnPointerCaptureLost(e); }
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        try
+        {
+            if(e.Key==Key.Escape) { Cancel(); if(vm is not null) vm.Selection=null; e.Handled=true; }
+            if(e.Key==Key.Enter && vm is { IsCropTool:true,HasSelection:true } model) { model.CropCommand.Execute(null); e.Handled=true; }
+            if(e.Key==Key.Enter && session is not null && tool is PolygonTool polygon) { polygon.Complete(session); InvalidateVisual(); e.Handled=true; }
+        }
+        catch(Exception error) { Fail(error); }
+        base.OnKeyDown(e);
+    }
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,vm?.IsBusy==false?hover:null,vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true));
+    }
+    private sealed class RasterOperation(Rect bounds,RasterDocument document,SelectionRegion? selection,SKPoint? hover,string? toolName,ToolOptions? options,bool crop) : ICustomDrawOperation
+    {
+        private readonly int imageWidth=document.Width, imageHeight=document.Height;
+        public Rect Bounds=>bounds;
+        public bool HitTest(Point p)=>bounds.Contains(p);
+        public bool Equals(ICustomDrawOperation? other)=>false;
+        public void Dispose() { }
+        public void Render(ImmediateDrawingContext context)
+        {
+            var feature=context.TryGetFeature<ISkiaSharpApiLeaseFeature>(); if(feature is null) return;
+            using var lease=feature.Lease(); var canvas=lease.SkCanvas;
+            document.Render(canvas,(float)bounds.Width,(float)bounds.Height);
+
+            canvas.Save();
+            try
+            {
+                float scale=(float)bounds.Width/imageWidth;
+                canvas.Scale(scale,(float)bounds.Height/imageHeight);
+                if(hover is { } point && options is not null)
+                {
+                    if(toolName=="Tekst")
+                    {
+                        canvas.Save();
+                        if(selection is not null) { using var clip=selection.CreatePath(); canvas.ClipPath(clip); }
+                        TextPainter.Draw(canvas,options,point); canvas.Restore();
+                    }
+                    if(toolName is "Pędzel" or "Ołówek" or "Gumka")
+                    {
+                        float radius=(toolName=="Ołówek"?Math.Min(options.Size,8):options.Size)/2;
+                        using var outline=new SKPaint { Style=SKPaintStyle.Stroke,IsAntialias=true,Color=SKColors.White,StrokeWidth=3/scale };
+                        canvas.DrawCircle(point,radius,outline); outline.Color=SKColors.Black; outline.StrokeWidth=1/scale; canvas.DrawCircle(point,radius,outline);
+                    }
+                }
+                if(selection is null) return;
+                using var path=selection.CreatePath();
+                if(crop)
+                {
+                    canvas.Save(); canvas.ClipPath(path,SKClipOperation.Difference,true);
+                    using var dim=new SKPaint { Color=new SKColor(0,0,0,150) }; canvas.DrawRect(0,0,imageWidth,imageHeight,dim); canvas.Restore();
+                }
+                using var paint=new SKPaint { Style=SKPaintStyle.Stroke, StrokeWidth=1.5f/scale, Color=SKColors.White, IsAntialias=true };
+                canvas.DrawPath(path,paint);
+                using var dash=SKPathEffect.CreateDash([5/scale,5/scale],0);
+                paint.Color=SKColors.Black; paint.PathEffect=dash; canvas.DrawPath(path,paint);
+            }
+            finally { canvas.Restore(); }
+        }
+    }
+}
+
+
+
+

@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+tests/artifacts/
+
+# Local machine and temporary files
+desktop.ini
+.DS_Store
+*.suo
+*.log
+*.tmp
+.env
+.env.*

@@ -1,0 +1,110 @@
+# Architektura i realizacja
+
+## Analiza
+
+Priorytety: responsywny raster, proste narzędzia, Surface Go 2 przy skalowaniu 150%, praca offline i jeden obraz bez warstw. UI.png jest wzorcem kierunku wizualnego; dolne miniatury przedstawiają funkcje przyszłych etapów, a nie dodatkowe stale otwarte panele.
+
+## Weryfikacja technologii — 27.10.2026
+
+- Zainstalowany SDK .NET 10.0.402, target net10.0.
+- Stabilne Avalonia.Desktop i Avalonia.Themes.Fluent 12.1.4; restore i build potwierdziły zgodność.
+- Avalonia.Skia wnosi SkiaSharp 3.119.4 wraz z biblioteką natywną Windows. W etapie 2 jawne odwołanie do tej samej wersji należy dodać do modułu silnika.
+- Proste MVVM oparte na INotifyPropertyChanged; na tym etapie CommunityToolkit i kontener DI nie dają korzyści.
+- API nacisku i wielodotyku wymaga osobnej weryfikacji w etapie 5 oraz testów sprzętowych. Nie zakładamy dostępności nacisku ani niezawodnego palm rejection.
+
+Źródła:
+- https://docs.avaloniaui.net/docs/avalonia12-breaking-changes
+- https://www.nuget.org/packages/Avalonia/12.1.4
+- Lokalne `dotnet --info`, `dotnet list package --include-transitive`, kompilacja Release.
+
+## Moduły
+
+| Katalog | Odpowiedzialność |
+|---|---|
+| Views | AXAML, układ i obsługa zdarzeń wyłącznie widoku |
+| ViewModels | stan narzędzia, ustawień i widoku |
+| Models | metadane dokumentu; bitmapa i stan zmian od etapu 2 |
+| Drawing | przyszły silnik SkiaSharp niezależny od kontrolek |
+| Tools | przyszły wspólny interfejs narzędzi i osobne implementacje |
+| Brushes | przyszłe algorytmy śladów i tekstur |
+| Services | przyszłe pliki, schowek i historia |
+| Themes | style i zasoby motywów |
+| Assets | lokalna ikona aplikacji |
+
+Zostawiono katalogi przyszłych modułów z opisami zamiast nieaktywnych atrap implementacji. MainWindow obsługuje tylko zachowanie okna, adaptację układu i wybory UI. Logika rysowania nie będzie do niego dodawana.
+
+## Etapy i kryteria zakończenia
+
+1. **Szkielet i UI — wykonano.** Projekt, MVVM, układ, style, ikony, podgląd dokumentu, wybór ustawień, paleta, motywy, kompaktowy układ. Kompilacja i uruchomienie okna.
+2. **Raster i pliki — wykonano.** Bitmapa dokumentu, osobny podgląd pociągnięcia, transformacja współrzędnych DPI/zoom, podstawowy pędzel, nowe dokumenty, otwieranie i zapis PNG. Operacje plikowe poza wątkiem UI, kontrola niezapisanych zmian. Test round-trip plików i wymiarów obrazu.
+3. **Klasyczne narzędzia — wykonano.** Wspólny kontrakt i osobne implementacje: gumka, wiadro z tolerancją, pipeta, tekst, figury (linia, krzywa, prostokąt, zaokrąglony prostokąt, elipsa, trójkąt, strzałki, wielokąt), zaznaczenie prostokątne i swobodne, przesuwanie, kadrowanie. Schowek, historia ograniczona budżetem pamięci, rozmiar, obroty i odbicia. Format JPG/BMP/WebP po sprawdzeniu dostępnych kodeków. Testy zgodności operacji i undo/redo.
+4. **Pędzle artystyczne.** Tusz, marker, aerograf, kredka, pastel, uproszczona akwarela i kaligrafia. Interpolacja próbek, stabilizacja, przezroczystość i ograniczenie alokacji. Porównanie efektów i czasu renderowania.
+5. **Dotyk i rysik.** Sprawdzenie API Avalonia, nacisk z bezpieczną wartością zastępczą, opcjonalne rysowanie palcem, pan dwoma palcami, pinch-to-zoom, rozróżnianie wejść i ograniczanie przypadkowych dotknięć w granicach API. Testy Surface Go 2 i orientacji.
+6. **Optymalizacja i publikacja.** Pomiary 1920×1080 i 3840×2160, historia i zwalnianie zasobów, responsywność ciężkich operacji, DPI 100/125/150/200%, testy regresji oraz paczka Windows offline. Publikacja dopiero na tym etapie.
+
+## Ograniczenia etapu 1
+
+Brak silnika dokumentu, zapisu, edycji, historii, schowka, gestów i nacisku. Widoczna krzywa w ustawieniach to statyczny wzornik UI, a nie wynik przyszłego silnika. Suwaki przechowują stan ustawień bez wpływu na raster. Zoom zmienia rozmiar podglądu, zachowując metadane 1920×1280. Brak testów sprzętowych i wydajnościowych; nie deklarujemy ich wyniku.
+
+Etap 1 zakończono osobno. Po poleceniu kontynuacji zrealizowano etap 2 opisany poniżej.
+
+## Zmiana nazwy i nagłówka — 28.10.2026
+
+Obowiązująca nazwa to Paintly (Paintly.sln, src/Paintly/Paintly.csproj, przestrzeń nazw Paintly). Wspólny nagłówek wykorzystuje natywny obszar przeciągania Avalonia 12, z własnymi przyciskami okna i jawnie oznaczonymi obszarami interaktywnymi. Zachowano systemową ramkę zmiany rozmiaru. Zachowanie pasków przewijania jest oddzielone od MainWindow w Views/Behaviors/ScrollActivity.cs; dotyczy także przewijania wewnątrz listy narzędzi. Źródłowy UI.png pozostaje niezmienioną referencją graficzną.
+
+## Etap 2 — wykonano (28.10.2026)
+
+- Drawing/RasterDocument.cs: niezależne od Avalonia dwa rastry Skia, osobny podgląd pociągnięcia i synchronizacja z wątkiem renderującym. Bitmapa dokumentu jest zmieniana po zatwierdzeniu pociągnięcia, nigdy w wyniku zoomu. Limit 16 777 216 pikseli, zwalnianie zasobów przy wymianie i zamknięciu.
+- Tools/IDrawingTool i ClassicBrush: wspólny kontrakt oraz pierwszy prawdziwy pędzel. Antyaliasing, okrągłe zakończenia, ciągła rasteryzacja odcinków, krycie całego śladu.
+- Views/DrawingSurface.cs: integracja Skia z renderowaniem Avalonia, przechwytywanie wskaźnika, konwersja DIP na piksele, Escape, bez zmiany offsetu podczas uzyskiwania fokusu. Szachownica renderowana shaderem bez tysięcy kontrolek lub prostokątów UI.
+- Services/ImageFileService.cs: walidacja przed dekodowaniem, PNG/JPEG/BMP/WebP na wejściu, PNG na wyjściu. Migawka raz na zapis, kodowanie w tle, zapis przez plik tymczasowy w katalogu docelowym.
+- ViewModels/MainViewModel.Document.cs: stan dokumentu, polecenia asynchroniczne, serializacja operacji, niezapisane zmiany, anulowanie i błędy. MainWindow pozostaje adapterem okna; formularze i systemowe pickery są w DocumentDialogs.
+- Tests/Paintly.Checks: wykonywalne testy bez dodatkowego frameworka. Obieg PNG dla Full HD i 4K, dekodery, krycie i przezroczystość, poprawność współrzędnych i przypadki błędów zapisu.
+
+Źródło integracji renderowania: https://docs.avaloniaui.net/docs/graphics-animation/custom-rendering . Użyto faktycznie zainstalowanych API Avalonia 12.1.4 oraz SkiaSharp 3.119.4, nie przykładowych starszych wersji pakietów z dokumentacji.
+
+Pozostałe etapy nie są realizowane. Cofanie/ponawianie oraz narzędzia klasyczne są następne (etap 3); stabilizacja artystyczna etap 4; nacisk i gesty etap 5. Brak automatycznej orientacji EXIF i zachowania metadanych/profili. Wyniki testów współrzędnych nie oznaczają fizycznej weryfikacji całej macierzy skalowań Windows.
+
+
+## Etap 3 — wykonano
+
+Wdrożono wspólny kontrakt ITool i implementacje pędzla, ołówka, gumki, wiadra, pipety, tekstu, figur, krzywej, wielokąta, prostokątnego zaznaczenia, lassa, kadrowania i przesuwania. Narzędzia są w Tools/CanvasTools.cs; silnik edycji i maski w Drawing/RasterDocument.Operations.cs. Wspólny ToolContext zawiera niezmienne ustawienia danej interakcji oraz adaptery operacji dokumentu.
+
+Historia przechowuje niezmienne pełne rastry poprzednich rewizji wraz z wymiarami: 128 MB oraz maksymalnie 100 wpisów undo/redo. Nowa edycja usuwa redo, a identyfikatory rewizji pozostają unikalne w nowych gałęziach. Stan ostatniego zapisu jest porównywany z rewizją przy cofnięciu i ponowieniu. To proste rozwiązanie z ograniczonym RAM; kompresja i kafelkowe delty są możliwą optymalizacją później.
+
+Polecenia dokumentu i edycji są w dwóch częściach ViewModelu. DrawingSurface obsługuje wyłącznie mapowanie wejścia, cykl interakcji i renderowanie; zakończone zaznaczenia nie są anulowane podczas operacji menu. ToolSettingsView jest używany zarówno w panelu bocznym, jak i w oknie kompaktowym.
+
+Schowek używa Bitmap API Avalonia 12 (SetBitmapAsync, TryGetBitmapAsync, FlushAsync) oraz lokalnego kodowania PNG. Obrazy ze schowka są dekodowane i walidowane przed wklejeniem. Źródło API: https://docs.avaloniaui.net/docs/how-to/clipboard-how-to . Wypełnienie wiadrem jest 4-spójne, tolerancja jest maksymalną odległością kanałów RGBA w przedziale 0–255. Obliczenia odbywają się poza blokadą renderowania.
+
+Eksport rozszerzono do JPEG, BMP i WebP. JPEG i BMP są spłaszczane na białym tle. BMP jest zapisywany jako nieskompresowany 24-bitowy DIB; PNG, JPEG i WebP używają dostępnych kodeków SkiaSharp. Testy ponownie odczytują każdy format, w tym BMP o szerokości wymagającej paddingu wiersza.
+
+Testy Stage3Checks obejmują silnik oraz polecenia MVVM, w tym pełne przywrócenie wymiarów przez historię, stan zapisanego dokumentu, limity pamięci, schowek przez adapter testowy, wszystkie rodzaje figur i maskę lassa. Osobno sprawdzono prawdziwy systemowy schowek oraz kadrowanie i cofanie w oknie aplikacji. Pełna lista funkcji, skrótów i ograniczeń jest w README.md. Kolejny etap to 4: pędzle artystyczne, interpolacja i stabilizacja. Nie rozpoczęto etapu 4.
+
+
+## Etap 3.1 — wykonano
+
+Poprawki przed pędzlami artystycznymi: EraseColor jest metadanymi bieżącego RasterDocument. Nowe dokumenty otrzymują je z wyboru tła; import ustala politykę na podstawie obecności przezroczystych pikseli, bez zgadywania na podstawie białych punktów pod kursorem. Operacje historii zachowują politykę. Wymazywanie do białego tła jest zwykłym kompozytowaniem koloru tła; transparentne używa DstOut. Wycięcie i przesunięcie także przywracają tło.
+
+FloodFill porównuje kanały premultiplikowane oraz alfa i rozszerza spójny obszar o przyległą krawędź antyaliasingu. Dla obszarów przezroczystych kompozytuje wypełnienie pod częściowo kryjącym konturem. Testy obejmują syntetyczny wygładzony pierścień i kontrolę pikseli poza nim na obu rodzajach tła.
+
+Podgląd przesuwania posiada tylko jedną bitmapę wycinka, maskę oraz przesunięcie. Renderowanie pokazuje źródło z odtworzonym tłem i wycinek w nowej pozycji; Commit dopiero zmienia bitmapę i historię, Cancel zwalnia podgląd. TextPainter jest współdzielony przez podgląd kursora i rasteryzację tekstu, zapewniając to samo pozycjonowanie i wygląd. DrawingSurface pokazuje również obrys narzędzi i przyciemnienie odrzucanego obszaru kadrowania. Kadrowanie ma Enter/Zastosuj i Escape/Anuluj.
+
+ToolRail zastępuje długą listę narzędzi. Pędzle są jedną grupą z ostatnio wybranym aktywnym wariantem, figury korzystają z siatki ShapePicker. HoldToolButton otwiera wybór po 550 ms przytrzymania bez uruchamiania zwykłego kliknięcia, a strzałka pozostaje zawsze dostępną alternatywą. Ruch powyżej 8 DIP, puszczenie lub utrata przechwytywania zatrzymują zegar przytrzymania. Menu jest wyrównane do górnej krawędzi przycisku i ma wysokość ograniczoną do okna. ToolCursors buforuje niewielkie lokalne kursory z ikoną i hotspotem krzyżyka.
+
+Nowe testy oraz dotychczasowe testy etapów 2–3 przechodzą. Kontrola okna: wybór elipsy z siatki, tekst pod kursorem bez edycji dokumentu, przyciemniony kadr i zamiana pędzla na ołówek przez menu. Fizyczne długie przytrzymanie palcem nie jest deklarowane jako przetestowane na Surface; obsługa sprzętowa pozostaje w etapie 5. Etap 4 nie został rozpoczęty.
+
+## Kursory i wybór narzędzi — 30.10.2026
+
+CursorArtwork definiuje osobne wektorowe sylwetki i punkty działania kursora. Ołówek używa punktu grafitu, wiadro dolnej części kropli; nie ma dodatkowego krzyżyka ani przesuniętej obok ikony. ToolCursors przekazuje te punkty do natywnych kursorów Avalonia. DrawingSurface dalej przelicza rzeczywiste współrzędne wejścia, bez dodatkowego przesuwania pociągnięć.
+
+ToolRail ma jeden przycisk na grupę: zwykłe kliknięcie aktywuje wybraną pozycję, przytrzymanie otwiera warianty. Osobny przycisk strzałki został usunięty; mały trójkąt w rogu ma IsHitTestVisible=false. Fokus klawiatury zostaje przy aktywowanym przycisku; Alt+↓ lub F4 otwiera to samo menu. Alt+F4 zachowuje zamykanie okna.
+
+ShapeCatalog rozszerza dotychczasowe osiem figur o dziewięć nowych: Heart, Star, Diamond, Pentagon, Hexagon, Trapezoid, Lightning, SpeechBubble, Plus. Dotychczasowe indeksy pozostały zachowane. Nowe figury używają jednej geometrii dla ikony i skalowanego rastra. Testy sprawdzają cały katalog, wszystkie nowe figury w obu trybach, podgląd, cofanie i pozycje hotspotów. Kontrola Windows: brak osobnych strzałek, siatka figur, wybór i rysowanie serca. Etap 4 nadal nierozpoczęty.
+
+## Kompaktowy układ, okna i zatwierdzanie — 30.10.2026
+
+Usunięto IsEnabled zależne od IsBusy na korzeniu głównego okna. Przejściowa edycja narzędzia ustawia blokadę modelu bez rozgłaszania stanu powodującego przygaszanie wszystkich kontrolek. Polecenia nadal sprawdzają rzeczywisty stan blokady; po operacji historia i dostępność poleceń są odświeżane. InteractionChecks testuje, że równoczesna edycja nie jest wykonywana i że zatwierdzenie pociągnięcia nie publikuje globalnego stanu przygaszenia.
+
+DrawingSurface używa StandardCursorType.None dla Tekstu, zachowując sam raster podglądu treści. ToolRail ma przyciski 44×44 w trybie kompaktowym. MainWindow przechowuje opcjonalny ręczny wybór zwinięcia paska, niezależny od automatycznej adaptacji. Stopka ma jeden rząd o stałej wysokości 48 DIP i paletę przewijaną poziomo.
+
+ChromeDialog zapewnia wspólną belkę własnym oknom aplikacji, w tym ustawieniom małego układu. Logo w nagłówkach to Assets/logo.png — oryginalny osadzony PNG z istniejącego paintly.ico, bez generowania nowej grafiki. Sprawdzono wygląd okna ustawień, kompaktowego paska i stopki oraz rysowanie w małym oknie. Projekt kompiluje się w Release, a zestaw testów obejmuje nową regresję zatwierdzania.
