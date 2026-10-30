@@ -6,7 +6,7 @@ Aktualizacja: 30.10.2026.
 
 Zaimplementowano etapy 1–3 oraz poprawki 3.1: interfejs Avalonia, raster SkiaSharp, pliki, klasyczne narzędzia, historię, zaznaczenia, schowek, transformacje, dodatkowe figury i poprawki wygody. Ostatnie zmiany obejmują podgląd samego tekstu, ograniczenie migania po pociągnięciu, kompaktowy i ręcznie zwijany pasek narzędzi, niższą stopkę oraz spójne logo i belki okien.
 
-Bieżący stan zostaje zapisany w prywatnym repozytorium GitHub na wyraźne polecenie użytkownika. Dopracowanie wizualne pozostaje na końcową fazę projektu.
+Etap 3.1 został zaakceptowany przez użytkownika poleceniem rozpoczęcia następnego etapu. Zaakceptowany stan jest zapisany w prywatnym repozytorium GitHub. Dopracowanie wizualne pozostaje na końcową fazę projektu.
 
 ## Następny etap
 
