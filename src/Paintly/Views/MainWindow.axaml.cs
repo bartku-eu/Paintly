@@ -13,6 +13,7 @@ public partial class MainWindow : Window
         Closing += OnClosing;
         Closed += (_, _) => { if (DataContext is MainViewModel vm) vm.Dispose(); };
         SizeChanged += (_, _) => UpdateLayoutMode();
+        Deactivated += (_, _) => Viewport.CancelInput();
         PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) MaximizeIcon.Data = Geometry.Parse(WindowState == WindowState.Maximized ? "M8,4 L20,4 20,16 M4,8 L16,8 16,20 4,20 Z" : "M4,4 L20,4 20,20 4,20 Z"); };
     }
     private bool closeApproved, closePending;

@@ -35,7 +35,11 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public double BrushSize { get => size; set { size = Math.Clamp(value,1,150); Changed(); } }
     public double Opacity { get => opacity; set { opacity = Math.Clamp(value,1,100); Changed(); } }
     public double Stabilization { get => stabilization; set { stabilization = Math.Clamp(value,0,100); Changed(); } }
-    public double Zoom { get => zoom; set { zoom = value; Changed(); Changed(nameof(CanvasWidth)); Changed(nameof(CanvasHeight)); } }
+    public double Zoom { get => zoom; set { zoom = double.IsFinite(value)?Math.Clamp(value,10,150):zoom; Changed(); Changed(nameof(CanvasWidth)); Changed(nameof(CanvasHeight)); } }
+    private bool drawWithTouch, usePenPressure=true, palmProtection=true;
+    public bool DrawWithTouch { get=>drawWithTouch; set { if(drawWithTouch==value) return; drawWithTouch=value; Changed(); CancelInteraction?.Invoke(); } }
+    public bool UsePenPressure { get=>usePenPressure; set { if(usePenPressure==value) return; usePenPressure=value; Changed(); CancelInteraction?.Invoke(); } }
+    public bool PalmProtection { get=>palmProtection; set { if(palmProtection==value) return; palmProtection=value; Changed(); CancelInteraction?.Invoke(); } }
     public double CanvasWidth => Document.Width * Zoom / 100;
     public double CanvasHeight => Document.Height * Zoom / 100;
     public string[] Palette { get; } = ["#399CFF", "#FFFFFF", "#17191E", "#83868D", "#FF514A", "#FFAB36", "#FFE34D", "#5DD177", "#20B6BE", "#497EFF", "#8A55E8", "#DF58D7", "#F5A0C5"];

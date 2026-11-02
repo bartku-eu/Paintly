@@ -1,0 +1,151 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.Threading;
+using Paintly.Services;
+using Paintly.ViewModels;
+using Paintly.Views;
+using SkiaSharp;
+
+static class Stage5UiChecks
+{
+    static void Check(bool ok,string label) { if(!ok) throw new Exception(label); Console.WriteLine("PASS " + label); }
+    static void Pump(MainViewModel vm)
+    {
+        var end=DateTime.UtcNow.AddSeconds(5);
+        do { Dispatcher.UIThread.RunJobs(); if(!vm.IsBusy) return; Thread.Sleep(1); } while(DateTime.UtcNow<end);
+        throw new Exception("UI document operation did not complete");
+    }
+    public static void Run()
+    {
+        AppBuilder.Configure<Paintly.App>().UseHeadless(new AvaloniaHeadlessPlatformOptions()).SetupWithoutStarting();
+        using var vm=new MainViewModel(new Dialogs()) { Zoom=100 };
+        var surface=new DrawingSurface { Document=vm.Engine, HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Center, VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center };
+        surface.Bind(Control.WidthProperty,new Binding(nameof(vm.CanvasWidth)));
+        surface.Bind(Control.HeightProperty,new Binding(nameof(vm.CanvasHeight)));
+        var viewport=new CanvasViewport { Content=surface,Padding=new Thickness(28),HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        var window=new Window { Width=720,Height=520,Content=viewport,DataContext=vm };
+        window.Show(); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        try
+        {
+            Check(surface.Bounds.Width==1920 && viewport.Bounds.Width>600,"headless fixture lays out the real canvas and scroll viewer");
+            viewport.Offset=new Vector(200,100); window.UpdateLayout();
+            using(var finger=window.TouchBegin(new(250,250)))
+            {
+                window.TouchMove(finger,new(300,280)); window.TouchEnd(finger,new(300,280));
+            }
+            Check(Math.Abs(viewport.Offset.X-150)<2 && Math.Abs(viewport.Offset.Y-70)<2,"one finger pans in navigation mode");
+            Check(vm.Engine.Revision==0 && !vm.IsDirty,"touch navigation leaves pixels and history untouched");
+
+            var origin=surface.TranslatePoint(default,window)!.Value;
+            var documentAnchor=new Point((350-origin.X)*100/vm.Zoom,(250-origin.Y)*100/vm.Zoom);
+            using(var a=window.TouchBegin(new(250,250))) using(var b=window.TouchBegin(new(450,250)))
+            {
+                window.TouchMove(a,new(200,250)); window.TouchMove(b,new(500,250));
+                Check(Math.Abs(vm.Zoom-150)<.01,"two fingers pinch to the zoom limit");
+                var now=surface.TranslatePoint(default,window)!.Value;
+                Check(Math.Abs(now.X+documentAnchor.X*1.5-350)<2 && Math.Abs(now.Y+documentAnchor.Y*1.5-250)<2,"pinch keeps the document point under the fingers");
+                window.TouchEnd(b,new(500,250)); window.TouchMove(a,new(220,260)); window.TouchEnd(a,new(220,260));
+            }
+            Check(vm.Engine.Revision==0,"lifting one finger after pinch never resumes drawing");
+
+            vm.DrawWithTouch=true; vm.Zoom=100; viewport.Offset=new Vector(200,100); window.UpdateLayout();
+            using(var a=window.TouchBegin(new(250,250)))
+            {
+                window.TouchMove(a,new(300,260));
+                Check(vm.Engine.HasStroke,"enabled finger drawing starts a real stroke preview");
+                using(var b=window.TouchBegin(new(450,250)))
+                {
+                    Check(!vm.Engine.HasStroke,"second finger cancels the drawing preview before navigating");
+                    window.TouchMove(b,new(480,250)); window.TouchEnd(b,new(480,250));
+                }
+                window.TouchEnd(a,new(300,260));
+            }
+            Check(vm.Engine.Revision==0 && !vm.Engine.CanUndo,"two-finger transition leaves no accidental mark or undo entry");
+            using(var a=window.TouchBegin(new(250,250)))
+            { window.TouchMove(a,new(300,260)); window.TouchEnd(a,new(300,260)); }
+            Pump(vm); Check(vm.Engine.Revision>0 && vm.Engine.CanUndo,"single-finger drawing commits when enabled");
+            long revision=vm.Engine.Revision;
+
+            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Wiadro");
+            using(var a=window.TouchBegin(new(250,250))) using(var b=window.TouchBegin(new(450,250)))
+            { window.TouchEnd(b,new(450,250)); window.TouchEnd(a,new(250,250)); }
+            Pump(vm); Check(vm.Engine.Revision==revision,"bucket waits for a finger tap and does not fill during a pinch");
+
+            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pędzel"); vm.DrawWithTouch=false; vm.UsePenPressure=true;
+            var pen=new Pointer(Pointer.GetNextFreeId(),PointerType.Pen,true);
+            void Pen(int phase,Point point,float pressure,bool inverted=false)
+            {
+                var mods=(phase==2?RawInputModifiers.None:RawInputModifiers.LeftMouseButton) | (inverted?RawInputModifiers.PenInverted|RawInputModifiers.PenEraser:RawInputModifiers.None);
+                var props=new PointerPointProperties(mods,phase==2?PointerUpdateKind.LeftButtonReleased:PointerUpdateKind.LeftButtonPressed,0,pressure,0,0);
+                var target=(pen.Captured as Control)??surface;
+                if(phase==0) target.RaiseEvent(new PointerPressedEventArgs(target,pen,window,point,0,props,KeyModifiers.None));
+                if(phase==1) target.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent,target,pen,window,point,0,props,KeyModifiers.None));
+                if(phase==2) target.RaiseEvent(new PointerReleasedEventArgs(target,pen,window,point,0,props,KeyModifiers.None,MouseButton.Left));
+                Dispatcher.UIThread.RunJobs();
+            }
+            Pen(0,new(250,330),.1f); Pen(1,new(500,330),1);
+            Check(vm.Engine.HasStroke,"pen pointer routes through the real pressure drawing path");
+            double beforeTouchZoom=vm.Zoom; var beforeTouchOffset=viewport.Offset;
+            using(var palm=window.TouchBegin(new(300,350)))
+            { window.TouchMove(palm,new(350,380)); window.TouchEnd(palm,new(350,380)); }
+            Check(vm.Zoom==beforeTouchZoom && viewport.Offset==beforeTouchOffset && vm.Engine.HasStroke,"touch during pen drawing cannot pan or interrupt the stroke");
+            Pen(2,new(500,330),0); Pump(vm);
+            Check(vm.Engine.Revision>revision,"pen release commits without a zero-pressure discontinuity");
+            Check(vm.SelectedTool.Name=="Pędzel","pen input keeps the selected drawing tool");
+            // Inverted pen is a temporary eraser; it does not replace the user's selected tool.
+            var p=surface.TranslatePoint(default,window)!.Value;
+            int x=(int)((400-p.X)*100/vm.Zoom), y=(int)((330-p.Y)*100/vm.Zoom);
+            Check(vm.Engine.Sample(x,y)!=SKColors.White,"pen fixture has pixels to erase");
+            vm.Opacity=100;
+            Pen(0,new(400,330),1,true); Pen(2,new(400,330),0,true); Pump(vm);
+            Check(vm.Engine.Sample(x,y)==SKColors.White && vm.SelectedTool.Name=="Pędzel","inverted pen temporarily erases to white without changing tool");
+            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Figury"); vm.ShapeIndex=7;
+            Pen(0,new(250,400),1); Pen(2,new(250,400),0);
+            Pen(0,new(350,400),1); Pen(2,new(350,400),0);
+            Pen(0,new(350,450),1); Pen(2,new(350,450),0);
+            long polygonRevision=vm.Engine.Revision;
+            surface.RaiseEvent(new KeyEventArgs { RoutedEvent=InputElement.KeyDownEvent,Key=Key.Enter }); Pump(vm);
+            Check(vm.Engine.Revision>polygonRevision && !vm.Engine.HasStroke,"pen preserves multi-click polygon vertices between contacts");
+            pen.Dispose();
+            viewport.CancelInput();
+            vm.DrawWithTouch=true;
+            using(var a=window.TouchBegin(new(250,250)))
+            {
+                // Suppression after a pen is intentionally time based; this contact must remain ignored.
+                window.TouchMove(a,new(300,280)); window.TouchEnd(a,new(300,280));
+            }
+            Pump(vm);
+            Check(!vm.Engine.HasStroke,"recent pen guard ignores a following palm without leaving a pending interaction");
+        }
+        finally { viewport.CancelInput(); window.Close(); }
+        using var layoutModel=new MainViewModel(new Dialogs());
+        var main=new MainWindow { DataContext=layoutModel,Width=800,Height=1050 };
+        main.Show(); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        try
+        {
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && !main.FindControl<Border>("SettingsPanel")!.IsVisible,
+                "portrait layout uses compact tools and hides the settings sidebar");
+            Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
+            main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==190 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
+                "landscape layout restores labelled tools and the settings sidebar");
+            main.SetRenderScaling(1.5); main.UpdateLayout();
+            Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>0 && layoutModel.Engine.Width==1920,
+                "simulated 150% DPI keeps canvas layout and document dimensions separate");
+        }
+        finally { main.Close(); Pump(layoutModel); }
+    }
+    sealed class Dialogs : IDocumentDialogs
+    {
+        public Task<NewDocumentOptions?> NewDocumentAsync()=>Task.FromResult<NewDocumentOptions?>(null);
+        public Task<string?> OpenPathAsync()=>Task.FromResult<string?>(null);
+        public Task<string?> SavePathAsync(string name)=>Task.FromResult<string?>(null);
+        public Task<SaveDecision> ConfirmChangesAsync()=>Task.FromResult(SaveDecision.Discard);
+        public Task ShowErrorAsync(string message)=>throw new Exception(message);
+    }
+}

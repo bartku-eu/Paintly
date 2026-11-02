@@ -42,10 +42,10 @@
  <local:ToolRail x:Name="ToolList" Width="190"/>
 </DockPanel></Border>
    <Grid Grid.Column="1" RowDefinitions="Auto,*" Background="{DynamicResource WorkspaceBrush}">
-    <Grid Margin="20,14" ColumnDefinitions="*,Auto"><TextBlock Text="{Binding DocumentTitle}" FontWeight="Medium"/><Border Grid.Column="1" Background="#22399CFF" CornerRadius="5" Padding="8,4"><TextBlock Text="ETAP 4 · PĘDZLE" FontSize="10" Foreground="#399CFF"/></Border></Grid>
-    <ScrollViewer Grid.Row="1" BringIntoViewOnFocusChange="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="28">
+    <Grid Margin="20,14" ColumnDefinitions="*,Auto"><TextBlock Text="{Binding DocumentTitle}" FontWeight="Medium"/><Border Grid.Column="1" Background="#22399CFF" CornerRadius="5" Padding="8,4"><TextBlock Text="ETAP 5 · DOTYK I RYSIK" FontSize="10" Foreground="#399CFF"/></Border></Grid>
+    <local:CanvasViewport x:Name="Viewport" Grid.Row="1" BringIntoViewOnFocusChange="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="28">
      <local:DrawingSurface Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Document="{Binding Engine}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Płótno do rysowania"/>
-    </ScrollViewer>
+    </local:CanvasViewport>
    </Grid>
    <Border x:Name="SettingsPanel" Grid.Column="2" Width="280" Padding="12"><local:ToolSettingsView/></Border>
   </Grid>

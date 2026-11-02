@@ -1,6 +1,6 @@
 # Paintly
 
-Natywna aplikacja C# / .NET 10 / Avalonia 12.1.4 / SkiaSharp 3.119.4. Zaimplementowano etapy 1–4; etap 4 oczekuje na akceptację użytkownika.
+Natywna aplikacja C# / .NET 10 / Avalonia 12.1.4 / SkiaSharp 3.119.4. Etapy 1–4 zaakceptowano i zapisano na GitHub. Etap 5 jest zaimplementowany lokalnie; oczekuje na próbę na Surface i ocenę użytkownika.
 
 ## Uruchomienie
 
@@ -57,7 +57,19 @@ Silnik jest niezależny od kontrolek Avalonia. Bieżący ślad ma osobny raster 
 
 Limit obrazu: 16 777 216 pikseli i 16384 px na bok. Dokument, podgląd, historia i migawki robocze potrzebują dodatkowej pamięci. Przy 4K budżet historii wystarcza na mniej operacji niż przy małym obrazie. Zaznaczenie jest stanem widoku i nie ma osobnej historii; cofane są piksele i wymiary. Wklejanie nie powiększa automatycznie płótna.
 
-Nacisk, dotyk i gesty pozostają w etapie 5. Obecna obsługa jest testowana myszą. Akwarela jest uproszczonym efektem nakładania transparentnych plam, bez symulacji wody. Kaligrafia używa stałego kąta stalówki; tusz nie symuluje nacisku. Ustawienia nie są utrwalane. Metadane EXIF i profile kolorów nie są zachowywane, a orientacja EXIF nie jest automatycznie stosowana. Nie ma warstw ani edytora obiektów wektorowych.
+Etap 5 dodaje nacisk, dotyk i gesty, zweryfikowane automatycznie na symulowanych wskaźnikach oraz myszą w Windows. Fizyczny Surface i rysik wymagają jeszcze próby opisanej w [docs/SURFACE-TESTS.md](docs/SURFACE-TESTS.md). Akwarela jest uproszczonym efektem nakładania transparentnych plam, bez symulacji wody. Kaligrafia używa stałego kąta stalówki; tusz łączy charakter kierunkowy z naciskiem, jeżeli dostarcza go rysik. Ustawienia nie są utrwalane. Metadane EXIF i profile kolorów nie są zachowywane, a orientacja EXIF nie jest automatycznie stosowana. Nie ma warstw ani edytora obiektów wektorowych.
+
+## Dotyk i rysik
+
+W ustawieniach jest sekcja **Dotyk i rysik** (na małym oknie otwierana przyciskiem ustawień w stopce):
+
+- **Nacisk rysika zmienia grubość** — domyślnie włączone. Działa na pędzle, ołówek i gumkę. Mysz i palec zachowują stały rozmiar. Brak prawidłowej dodatniej próbki nacisku zachowuje ostatnią bezpieczną wartość; sterownik bez nacisku może dostarczać stałe 0,5. Można wyłączyć nacisk, by zawsze używać wybranego rozmiaru.
+- **Rysuj palcem** — domyślnie wyłączone. Jeden palec przesuwa płótno. Po włączeniu palec używa wybranego narzędzia.
+- **Dwa palce** — przesuwanie i powiększanie 10–150%, zakotwiczone w punkcie między palcami. Dołożenie drugiego palca anuluje trwający podgląd rysowania. Po podniesieniu jednego palca trwa nawigacja, aż wszystkie palce zostaną podniesione. Gesty nie zmieniają obrazu ani historii. Gdy obraz mieści się w widoku, możliwość przesunięcia ograniczają granice przewijania.
+- **Ogranicz przypadkowy dotyk dłoni** — domyślnie włączone. Odrzuca duże kontakty (jeżeli sterownik podaje ich rozmiar) i dotyk przez 600 ms od ostatniego sygnału rysika. W trakcie kontaktu rysika z płótnem dotyk jest zawsze blokowany. To ograniczanie przypadkowych dotknięć, nie gwarancja sprzętowego palm rejection.
+- Odwrócony rysik tymczasowo działa jako gumka, jeżeli sterownik zgłasza odwrócenie/końcówkę gumki. Po powrocie końcówki rysującej nadal wybrane jest wcześniejsze narzędzie.
+
+Układ nadal dostosowuje się do szerokości okna: w pionie pasek narzędzi może być kompaktowy, a ustawienia otwierają się osobno. Nacisk nie wpływa na tekst ani figury; pochylenie, obrót i przyciski boczne rysika nie mają specjalnych funkcji.
 
 ## Weryfikacja
 
@@ -70,6 +82,8 @@ Testy obejmują silnik, narzędzia i polecenia MVVM: historię i unieważnianie 
 Kontrola w oknie Windows: rysowanie, Ctrl+Z/Ctrl+Y, pełne zaznaczenie, kopia do systemowego schowka, usunięcie i wklejenie obrazu, prostokąt, zaznaczenie, kadrowanie i cofnięcie zmiany wymiarów. Po kontroli poprawiono zachowanie zakończonego zaznaczenia przed wykonaniem poleceń.
 
 Pełne testy sprzętowe DPI, Surface Go, dotyku, rysika i pomiary wydajności pozostają na etapach 5–6. Architektura i plan: [docs/PLAN.md](docs/PLAN.md).
+
+Stage5Checks sprawdza nacisk wszystkich wariantów, interpolację jego zmian, bezpieczne wartości zastępcze, politykę dotyku i geometrię gestów. Stage5UiChecks uruchamia rzeczywiste kontrolki w Avalonia.Headless 12.1.4: generuje dotyk jedno- i dwupunktowy oraz zdarzenia rysika, sprawdza kotwicę zoomu, anulowanie śladu, historię, odroczone wiadro, ochronę podczas rysowania, odwróconą gumkę, układ pion/poziom i symulowane DPI. Testy te nie zastępują próby digitizera i sterowników Surface.
 
 Etap 4 dodaje testy zgodności krycia, wszystkich śladów, niezależności od częstości zdarzeń, redukcji drżenia, końcówki pociągnięcia, faktur, podglądu, zaznaczeń, cofania i nieruchomego aerografu. Porównanie pędzli i lokalny pomiar rasteryzacji można odtworzyć poleceniem `dotnet run --project tests/Paintly.Checks -c Release -- --brush-report`. Obraz i raport JSON trafiają do ignorowanego `tests/artifacts`. Wynik nie jest pomiarem wydajności Surface Go ani całego interfejsu.
 

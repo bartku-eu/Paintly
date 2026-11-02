@@ -47,7 +47,7 @@ public sealed partial class MainViewModel
     public bool Bold { get=>bold; set { bold=value; Changed(); } }
     public bool Italic { get=>italic; set { italic=value; Changed(); } }
     public SKColor ActiveColor => SelectedColor is ISolidColorBrush b ? new(b.Color.R,b.Color.G,b.Color.B) : SKColors.Black;
-    public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic,(float)Stabilization);
+    public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic,(float)Stabilization,UsePenPressure);
     public AsyncCommand UndoCommand { get; private set; } = null!;
     public AsyncCommand RedoCommand { get; private set; } = null!;
     public AsyncCommand CopyCommand { get; private set; } = null!;

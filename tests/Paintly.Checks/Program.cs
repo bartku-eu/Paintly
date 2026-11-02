@@ -13,6 +13,7 @@ try
 {
     await InteractionChecks.RunAsync();
     Stage4Checks.Run(args.Contains("--brush-report") ? Path.GetFullPath("tests/artifacts") : null);
+    Stage5Checks.Run();
     CursorAndShapeChecks.Run();
     Stage31Checks.Run();
     Stage3Checks.Run(temp);
@@ -85,6 +86,7 @@ try
     Check(!await failing.RequestCloseAsync() && failing.IsDirty && dialogs.ErrorSeen, "failed save retains dirty document and prevents closing");
 }
 finally { Directory.Delete(temp, true); }
+Stage5UiChecks.Run();
 Console.WriteLine("ALL CHECKS PASSED");
 sealed class FakeDialogs : IDocumentDialogs
 {

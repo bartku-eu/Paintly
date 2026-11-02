@@ -3,7 +3,7 @@ using Paintly.Brushes;
 using SkiaSharp;
 namespace Paintly.Tools;
 public enum ShapeKind { Line, Curve, Rectangle, RoundedRectangle, Ellipse, Triangle, Arrow, Polygon, Heart, Star, Diamond, Pentagon, Hexagon, Trapezoid, Lightning, SpeechBubble, Plus }
-public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic, float Stabilization = 0);
+public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic, float Stabilization = 0, bool UsePenPressure = true);
 public sealed class ToolContext(RasterDocument document, ToolOptions options, SelectionRegion? selection,
     Action<SelectionRegion?> select, Action<SKColor> pick, Action<Action> execute, Action changed)
 {
@@ -14,6 +14,7 @@ public sealed class ToolContext(RasterDocument document, ToolOptions options, Se
     public Action<SKColor> Pick { get; } = pick;
     public Action<Action> Execute { get; } = execute;
     public Action Changed { get; } = changed;
+    public float Pressure { get; set; } = 1;
 }
 public interface ITool
 {
@@ -34,8 +35,8 @@ public class BrushTool : CanvasTool
     protected virtual bool Erase => false;
     protected virtual BrushKind Kind => BrushKind.Round;
     protected virtual float Size(ToolOptions o) => o.Size;
-    public override void Begin(ToolContext c, SKPoint p) => c.Document.BeginBrush(p,Kind,Size(c.Options),c.Options.Color,c.Options.Opacity,c.Options.Stabilization,Erase);
-    public override void Move(ToolContext c, SKPoint p) => c.Document.Move(p);
+    public override void Begin(ToolContext c, SKPoint p) => c.Document.BeginBrush(p,Kind,Size(c.Options),c.Options.Color,c.Options.Opacity,c.Options.Stabilization,Erase,pressure:c.Options.UsePenPressure?c.Pressure:1);
+    public override void Move(ToolContext c, SKPoint p) => c.Document.Move(p,c.Options.UsePenPressure?c.Pressure:1);
     public override void End(ToolContext c, SKPoint p) { c.Document.FinishBrush(p); c.Execute(() => c.Document.Commit()); }
 }
 public sealed class EraserTool : BrushTool { protected override bool Erase => true; }

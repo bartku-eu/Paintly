@@ -29,6 +29,13 @@
      <TextBlock Text="Kadrowanie lassa zachowuje przezroczystość poza zaznaczeniem." FontSize="11" TextWrapping="Wrap" Opacity="0.6"/>
     </StackPanel>
    </StackPanel></Border>
+   <Border Classes="panel"><StackPanel Spacing="8">
+    <TextBlock Text="Dotyk i rysik" FontWeight="SemiBold"/>
+    <CheckBox IsChecked="{Binding UsePenPressure}"><TextBlock Text="Nacisk rysika zmienia grubość" TextWrapping="Wrap"/></CheckBox>
+    <CheckBox IsChecked="{Binding DrawWithTouch}"><TextBlock Text="Rysuj palcem" TextWrapping="Wrap"/></CheckBox>
+    <CheckBox IsChecked="{Binding PalmProtection}"><TextBlock Text="Ogranicz przypadkowy dotyk dłoni" TextWrapping="Wrap"/></CheckBox>
+    <TextBlock Text="Dwa palce przesuwają i powiększają płótno. Bez opcji Rysuj palcem jeden palec też przesuwa obraz. Rysik ma pierwszeństwo przed dotykiem płótna." TextWrapping="Wrap" FontSize="11" Opacity="0.7"/>
+   </StackPanel></Border>
    <Border Classes="panel"><StackPanel Spacing="10"><TextBlock Text="Kolor główny"/><Border Background="{Binding SelectedColor}" Height="32" CornerRadius="8"/><TextBlock Text="Paleta na dole · pipeta pobiera kolor obrazu" TextWrapping="Wrap" FontSize="12" Opacity="0.7"/></StackPanel></Border>
    <Border Classes="panel"><StackPanel Spacing="8"><TextBlock Text="Obraz" FontWeight="SemiBold"/><Button Content="Zmień rozmiar…" Command="{Binding ResizeCommand}"/><Button Content="Obrót 90° w prawo" Command="{Binding RotateRightCommand}"/><Button Content="Obrót 90° w lewo" Command="{Binding RotateLeftCommand}"/><Button Content="Obrót 180°" Command="{Binding Rotate180Command}"/><Button Content="Odbij poziomo" Command="{Binding FlipHorizontalCommand}"/><Button Content="Odbij pionowo" Command="{Binding FlipVerticalCommand}"/></StackPanel></Border>
   </StackPanel>

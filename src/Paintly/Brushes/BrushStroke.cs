@@ -1,4 +1,5 @@
 using SkiaSharp;
+using Paintly.Input;
 
 namespace Paintly.Brushes;
 
@@ -18,7 +19,7 @@ public sealed class BrushStroke : IDisposable
     private float inkWidth = .2f;
     private bool finished;
 
-    public BrushStroke(SKCanvas canvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed)
+    public BrushStroke(SKCanvas canvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed, float pressure = 1)
     {
         this.canvas = canvas; this.kind = kind; this.color = color.WithAlpha(255);
         this.size = BrushCatalog.Get(kind).EffectiveSize(size);
@@ -41,7 +42,7 @@ public sealed class BrushStroke : IDisposable
                     [this.color.WithAlpha(60), this.color.WithAlpha(34), this.color.WithAlpha(8), this.color.WithAlpha(0)],
                     [0, .4f, .75f, 1], SKShaderTileMode.Clamp);
             }
-            path = new StrokePath(start, BrushCatalog.Get(kind).Spacing(this.size), stabilization, Stamp);
+            path = new StrokePath(start, BrushCatalog.Get(kind).Spacing(this.size), stabilization, Stamp, pressure);
         }
         catch { Dispose(); throw; }
     }
@@ -62,9 +63,9 @@ public sealed class BrushStroke : IDisposable
         paint.Shader = shader;
     }
 
-    private void Stamp(SKPoint point, float distance)
+    private void Stamp(SKPoint point, float distance, float pressure)
     {
-        float radius = size / 2;
+        float factor = PointerPolicy.SizeFactor(pressure), radius = size / 2 * factor;
         switch (kind)
         {
             case BrushKind.Marker:
@@ -90,8 +91,8 @@ public sealed class BrushStroke : IDisposable
                 // A continuous soft deposit makes opacity visible even when zoomed out.
                 // Fine particles keep the spray character instead of leaving a dotted hairline.
                 paint.Shader = shader; paint.Color = SKColors.White;
-                canvas.Save(); canvas.Translate(point.X, point.Y);
-                canvas.DrawCircle(0, 0, radius, paint); canvas.Restore();
+                canvas.Save(); canvas.Translate(point.X, point.Y); canvas.Scale(factor);
+                canvas.DrawCircle(0, 0, size / 2, paint); canvas.Restore();
                 paint.Shader = null;
                 int count = Math.Clamp((int)(size * .45f), 6, 48);
                 for (int i = 0; i < count; i++)
@@ -108,15 +109,15 @@ public sealed class BrushStroke : IDisposable
                 paint.Color = SKColors.White.WithAlpha(150); canvas.DrawCircle(point, radius * .79f, paint);
                 break;
             case BrushKind.Watercolor:
-                canvas.Save(); canvas.Translate(point.X, point.Y);
-                canvas.DrawCircle(0, 0, radius, paint); canvas.Restore(); break;
+                canvas.Save(); canvas.Translate(point.X, point.Y); canvas.Scale(factor);
+                canvas.DrawCircle(0, 0, size / 2, paint); canvas.Restore(); break;
             default:
                 canvas.DrawCircle(point, radius, paint); break;
         }
     }
 
-    public void Move(SKPoint point) { if (!finished) path.Move(point); }
+    public void Move(SKPoint point, float pressure = 1) { if (!finished) path.Move(point, pressure); }
     public void Finish(SKPoint point) { if (!finished) { path.Finish(point); finished = true; } }
-    public void Pulse() { if (!finished && kind == BrushKind.Airbrush) Stamp(path.Position, 0); }
+    public void Pulse() { if (!finished && kind == BrushKind.Airbrush) Stamp(path.Position, 0, path.Pressure); }
     public void Dispose() { finished = true; paint.Dispose(); shader?.Dispose(); paper?.Dispose(); }
 }

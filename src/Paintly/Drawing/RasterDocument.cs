@@ -122,24 +122,24 @@ public sealed partial class RasterDocument : IDisposable
             previewCanvas.DrawCircle(point, ink.StrokeWidth / 2, ink);
         }
     }
-    public void Move(SKPoint point)
+    public void Move(SKPoint point, float pressure = 1)
     {
         lock (sync)
         {
             if (!active || disposed) return;
-            if (brushStroke is not null) brushStroke.Move(point);
+            if (brushStroke is not null) brushStroke.Move(point, pressure);
             else { previewCanvas.DrawLine(last, point, ink); last = point; }
         }
     }
     public void BeginBrush(SKPoint point, BrushKind kind, float size, SKColor color, byte opacity,
-        float stabilization = 0, bool erase = false, int? seed = null)
+        float stabilization = 0, bool erase = false, int? seed = null, float pressure = 1)
     {
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
             StartPreview(erase ? opacity : BrushCatalog.Get(kind).StrokeOpacity(opacity), erase);
             try { brushStroke = new BrushStroke(previewCanvas, kind, point, size,
-                erase && EraseColor.Alpha == 255 ? EraseColor : color, stabilization, seed ?? Random.Shared.Next()); }
+                erase && EraseColor.Alpha == 255 ? EraseColor : color, stabilization, seed ?? Random.Shared.Next(), pressure); }
             catch { active = false; throw; }
         }
     }
