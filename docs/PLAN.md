@@ -26,7 +26,7 @@ Priorytety: responsywny raster, proste narzędzia, Surface Go 2 przy skalowaniu 
 | Models | metadane dokumentu; bitmapa i stan zmian od etapu 2 |
 | Drawing | przyszły silnik SkiaSharp niezależny od kontrolek |
 | Tools | przyszły wspólny interfejs narzędzi i osobne implementacje |
-| Brushes | przyszłe algorytmy śladów i tekstur |
+| Brushes | katalog pędzli, interpolacja drogi, stabilizacja i algorytmy tekstur |
 | Services | przyszłe pliki, schowek i historia |
 | Themes | style i zasoby motywów |
 | Assets | lokalna ikona aplikacji |
@@ -38,7 +38,7 @@ Zostawiono katalogi przyszłych modułów z opisami zamiast nieaktywnych atrap i
 1. **Szkielet i UI — wykonano.** Projekt, MVVM, układ, style, ikony, podgląd dokumentu, wybór ustawień, paleta, motywy, kompaktowy układ. Kompilacja i uruchomienie okna.
 2. **Raster i pliki — wykonano.** Bitmapa dokumentu, osobny podgląd pociągnięcia, transformacja współrzędnych DPI/zoom, podstawowy pędzel, nowe dokumenty, otwieranie i zapis PNG. Operacje plikowe poza wątkiem UI, kontrola niezapisanych zmian. Test round-trip plików i wymiarów obrazu.
 3. **Klasyczne narzędzia — wykonano.** Wspólny kontrakt i osobne implementacje: gumka, wiadro z tolerancją, pipeta, tekst, figury (linia, krzywa, prostokąt, zaokrąglony prostokąt, elipsa, trójkąt, strzałki, wielokąt), zaznaczenie prostokątne i swobodne, przesuwanie, kadrowanie. Schowek, historia ograniczona budżetem pamięci, rozmiar, obroty i odbicia. Format JPG/BMP/WebP po sprawdzeniu dostępnych kodeków. Testy zgodności operacji i undo/redo.
-4. **Pędzle artystyczne.** Tusz, marker, aerograf, kredka, pastel, uproszczona akwarela i kaligrafia. Interpolacja próbek, stabilizacja, przezroczystość i ograniczenie alokacji. Porównanie efektów i czasu renderowania.
+4. **Pędzle artystyczne — zaimplementowano, oczekuje na akceptację.** Tusz, marker, aerograf, kredka, pastel, uproszczona akwarela i kaligrafia. Interpolacja próbek, stabilizacja, przezroczystość i ograniczenie alokacji. Porównanie efektów i czasu renderowania.
 5. **Dotyk i rysik.** Sprawdzenie API Avalonia, nacisk z bezpieczną wartością zastępczą, opcjonalne rysowanie palcem, pan dwoma palcami, pinch-to-zoom, rozróżnianie wejść i ograniczanie przypadkowych dotknięć w granicach API. Testy Surface Go 2 i orientacji.
 6. **Optymalizacja i publikacja.** Pomiary 1920×1080 i 3840×2160, historia i zwalnianie zasobów, responsywność ciężkich operacji, DPI 100/125/150/200%, testy regresji oraz paczka Windows offline. Publikacja dopiero na tym etapie.
 
@@ -108,3 +108,23 @@ Usunięto IsEnabled zależne od IsBusy na korzeniu głównego okna. Przejściowa
 DrawingSurface używa StandardCursorType.None dla Tekstu, zachowując sam raster podglądu treści. ToolRail ma przyciski 44×44 w trybie kompaktowym. MainWindow przechowuje opcjonalny ręczny wybór zwinięcia paska, niezależny od automatycznej adaptacji. Stopka ma jeden rząd o stałej wysokości 48 DIP i paletę przewijaną poziomo.
 
 ChromeDialog zapewnia wspólną belkę własnym oknom aplikacji, w tym ustawieniom małego układu. Logo w nagłówkach to Assets/logo.png — oryginalny osadzony PNG z istniejącego paintly.ico, bez generowania nowej grafiki. Sprawdzono wygląd okna ustawień, kompaktowego paska i stopki oraz rysowanie w małym oknie. Projekt kompiluje się w Release, a zestaw testów obejmuje nową regresję zatwierdzania.
+
+## Etap 4 — implementacja lokalna, do akceptacji (30.10.2026)
+
+BrushCatalog jest wspólnym katalogiem dziewięciu wariantów rysowania. StrokePath próbkuje drogę co 1 px, stabilizuje pozycję filtrem zależnym od przebytej odległości i rozkłada odciski równomiernie. Dzięki temu podział tego samego odcinka na więcej zdarzeń nie zwiększa krycia. Stabilizacja jest regulowana od 0 do 100%, a końcowy odcinek dochodzi do punktu puszczenia przycisku. Istniejący silnik zachowuje oddzielny podgląd oraz jeden wpis historii na pociągnięcie.
+
+BrushStroke implementuje cienki początek tuszu, eliptyczny marker o kryciu 55% wybranej wartości, cząstki aerografu, faktury kredki i pastelu, radialne transparentne plamy akwareli oraz płaską stalówkę pod kątem −45°. Proceduralny papier 64×64 jest nieruchomy względem dokumentu. Obiekty SKPaint i shader są tworzone raz na pociągnięcie i zwalniane przez RasterDocument. Przemieszczanie nie tworzy pełnych bitmap roboczych. Zegar aerografu 33 ms działa tylko podczas aktywnego przechwycenia wskaźnika i jest zatrzymywany przy puszczeniu, anulowaniu lub odłączeniu widoku.
+
+Panel ustawień udostępnia stabilizację dla całej grupy rysowania i gumki; każdy nowy wariant ma opis oraz kursor z punktem działania na końcówce. Zachowano dotychczasowe przytrzymanie grupy i osobne pozycje gumki/wiadra. Nie zmieniano ogólnego projektu wizualnego.
+
+Stage4Checks obejmuje wszystkie style, niezależność gęstości od próbkowania na tym samym odcinku przy stabilizacji 0 i 75%, redukcję syntetycznego drżenia, subpikselowy koniec, pojedyncze kliknięcie, krycie, zgodność podglądu z zatwierdzeniem, maskę zaznaczenia, cancel, undo/redo z identyczną teksturą, narastanie aerografu i zatrzymanie po zakończeniu. Testy cech materiałów sprawdzają prześwity papieru, transparentny brzeg akwareli, łączenie markera i zależność szerokości stalówki od kierunku.
+
+Polecenie `dotnet run --project tests/Paintly.Checks -c Release -- --brush-report` tworzy porównanie PNG i raport JSON w tests/artifacts (ignorowane przez Git). Pomiar dotyczy wyłącznie CPU rasteryzacji takiej samej drogi na podglądzie dokumentu 1920×1280, rozmiaru 32 px i stabilizacji 50%; mediana pięciu prób po rozgrzaniu. Nie obejmuje utworzenia pędzla, kopiowania obrazu przy zatwierdzeniu, UI ani GPU. Licznik alokacji zarządzanych nie mierzy pamięci natywnej. W przykładowym lokalnym przebiegu uzyskano około 3,5–6 ms dla tuszu, ołówka, pędzla i markera, 7–15 ms dla kredki, pastelu i kaligrafii, 19 ms dla akwareli oraz 27 ms dla aerografu na całe pociągnięcie. To nie jest wynik Surface Go ani obietnica opóźnienia pojedynczej klatki.
+
+Kompilacja Release bez błędów i ostrzeżeń, cały zestaw testów przechodzi. W oknie Windows sprawdzono wybór aerografu i kredki, ustawienie stabilizacji na 85%, ślady i pojedyncze cofnięcie oraz przewinięcie listy do kaligrafii i rysowanie nią. Obejrzano wygenerowany arkusz porównania. Akwarela pozostaje lekkim efektem, bez symulacji wody; nacisk, pochylenie, gesty i testy Surface pozostają poza tym etapem. Etap 5 nie został rozpoczęty. Zmiany etapu 4 pozostają lokalne do akceptacji i polecenia kontynuacji.
+
+### Poprawki aerografu i pióra — 02.11.2026
+
+Aerograf łączy radialną mgiełkę o miękkim spadku krycia z rzadszymi drobinami. Zastępuje to wcześniejszy bardzo słaby, punktowy rozprysk; krycie całego śladu nadal jest stosowane raz, a przytrzymanie zagęszcza pigment w jego granicach. Pędzel tuszowy ma teraz kierunkową charakterystykę pióra: cienkie kreski do góry i pełne w dół, z filtrowaniem szerokości względem drogi. Zachowano delikatny początek, brak zależności od częstości zdarzeń i wspólną historię. Algorytm nie udaje sprzętowego nacisku.
+
+BrushRefinementChecks sprawdza widoczny korpus i różnicę krycia 20/50/100% przy rozmiarach 8, 24, 80 i 150 px, miękki brzeg, widoczność przy zoomie 35%, różnicę grubości kreski pióra w obu kierunkach, zgodność przy gęstym i rzadkim wejściu oraz ciągłość po zawróceniu. Opcja --brush-report generuje dodatkowy arkusz stage4-airbrush-ink.png. Obejrzano rzeczywiste rastry porównawcze. Dotychczasowy pomiar czasu powyżej opisuje pierwotną wersję etapu 4; aktualne pomiary można odtworzyć tym samym poleceniem.

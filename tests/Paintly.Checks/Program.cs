@@ -12,6 +12,7 @@ Directory.CreateDirectory(temp);
 try
 {
     await InteractionChecks.RunAsync();
+    Stage4Checks.Run(args.Contains("--brush-report") ? Path.GetFullPath("tests/artifacts") : null);
     CursorAndShapeChecks.Run();
     Stage31Checks.Run();
     Stage3Checks.Run(temp);

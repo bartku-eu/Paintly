@@ -1,8 +1,9 @@
 using Paintly.Drawing;
+using Paintly.Brushes;
 using SkiaSharp;
 namespace Paintly.Tools;
 public enum ShapeKind { Line, Curve, Rectangle, RoundedRectangle, Ellipse, Triangle, Arrow, Polygon, Heart, Star, Diamond, Pentagon, Hexagon, Trapezoid, Lightning, SpeechBubble, Plus }
-public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic);
+public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic, float Stabilization = 0);
 public sealed class ToolContext(RasterDocument document, ToolOptions options, SelectionRegion? selection,
     Action<SelectionRegion?> select, Action<SKColor> pick, Action<Action> execute, Action changed)
 {
@@ -31,13 +32,15 @@ public abstract class CanvasTool : ITool
 public class BrushTool : CanvasTool
 {
     protected virtual bool Erase => false;
+    protected virtual BrushKind Kind => BrushKind.Round;
     protected virtual float Size(ToolOptions o) => o.Size;
-    public override void Begin(ToolContext c, SKPoint p) => c.Document.Begin(p,Size(c.Options),c.Options.Color,c.Options.Opacity,Erase);
+    public override void Begin(ToolContext c, SKPoint p) => c.Document.BeginBrush(p,Kind,Size(c.Options),c.Options.Color,c.Options.Opacity,c.Options.Stabilization,Erase);
     public override void Move(ToolContext c, SKPoint p) => c.Document.Move(p);
-    public override void End(ToolContext c, SKPoint p) { c.Document.Move(p); c.Execute(() => c.Document.Commit()); }
+    public override void End(ToolContext c, SKPoint p) { c.Document.FinishBrush(p); c.Execute(() => c.Document.Commit()); }
 }
 public sealed class EraserTool : BrushTool { protected override bool Erase => true; }
-public sealed class PencilTool : BrushTool { protected override float Size(ToolOptions o) => Math.Min(o.Size,8); }
+public sealed class PencilTool : BrushTool { protected override BrushKind Kind => BrushKind.Pencil; }
+public sealed class ArtisticBrushTool(BrushKind kind) : BrushTool { protected override BrushKind Kind => kind; }
 public sealed class BucketTool : CanvasTool
 {
     public override void Begin(ToolContext c, SKPoint p) => c.Execute(() => c.Document.FloodFill((int)p.X,(int)p.Y,c.Options.Color,c.Options.Opacity,c.Options.Tolerance));
@@ -187,6 +190,7 @@ public static class ToolFactory
         "Figury" when shape==ShapeKind.Polygon => new PolygonTool(), "Figury" when shape==ShapeKind.Curve => new CurveTool(), "Figury" => new ShapeTool(),
         "Zaznaczanie" when lasso => new LassoSelectTool(), "Zaznaczanie" => new RectangleSelectTool(),
         "Kadrowanie" => new CropTool(), "Przesuwanie" => new MoveSelectionTool(),
+        _ when BrushCatalog.Find(name) is { } preset => new ArtisticBrushTool(preset.Kind),
         _ => throw new NotSupportedException(name)
     };
 }

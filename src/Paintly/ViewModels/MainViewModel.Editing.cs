@@ -25,6 +25,7 @@ public sealed partial class MainViewModel
     public bool IsShapeTool => SelectedTool.Name=="Figury";
     public bool IsTextTool => SelectedTool.Name=="Tekst";
     public bool IsBucketTool => SelectedTool.Name=="Wiadro";
+    public bool IsBrushTool => SelectedTool.Group=="Rysowanie";
     public bool IsSelectionTool => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie" or "Przesuwanie";
     public string ToolHelp => SelectedTool.Name switch
     {
@@ -34,7 +35,7 @@ public sealed partial class MainViewModel
         "Przesuwanie" => "Przeciągnij piksele zaznaczenia. Puszczenie zatwierdza, Escape anuluje.",
         "Kadrowanie" => "Przeciągnij kadr. Ciemny obszar zostanie usunięty. Enter lub Zastosuj zatwierdza, Escape anuluje.",
         "Gumka" => engine.EraseColor.Alpha==0 ? "Gumka czyści do przezroczystości." : "Gumka czyści do koloru tła dokumentu (białego).", "Ołówek" => "Cienka kreska, rozmiar do 8 px.",
-        _ => "Rysowanie i wypełnianie respektują aktywne zaznaczenie."
+        _ => Brushes.BrushCatalog.Find(SelectedTool.Name)?.Description ?? "Rysowanie i wypełnianie respektują aktywne zaznaczenie."
     };
     private double tolerance=32,fontSize=36;
     private string text="Tekst", fontFamily="Segoe UI";
@@ -46,7 +47,7 @@ public sealed partial class MainViewModel
     public bool Bold { get=>bold; set { bold=value; Changed(); } }
     public bool Italic { get=>italic; set { italic=value; Changed(); } }
     public SKColor ActiveColor => SelectedColor is ISolidColorBrush b ? new(b.Color.R,b.Color.G,b.Color.B) : SKColors.Black;
-    public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic);
+    public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic,(float)Stabilization);
     public AsyncCommand UndoCommand { get; private set; } = null!;
     public AsyncCommand RedoCommand { get; private set; } = null!;
     public AsyncCommand CopyCommand { get; private set; } = null!;
@@ -123,7 +124,7 @@ public sealed partial class MainViewModel
     private void ToolChanged()
     {
         CancelInteraction?.Invoke();
-        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(ToolHelp)}) Changed(property);
+        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsBrushTool),nameof(ToolHelp)}) Changed(property);
         SetStatus(ToolTitle+" · "+ToolHelp);
     }
 }

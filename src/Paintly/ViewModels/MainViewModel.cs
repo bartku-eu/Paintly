@@ -32,9 +32,9 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public ToolDescriptor SelectedTool { get => selectedTool ?? Tools[0]; set { if (value is null || !value.IsAvailable) return; if(value.Group=="Rysowanie" && value.Name!="Gumka") { activeBrush=value; Changed(nameof(ActiveBrush)); } selectedTool = value; Changed(); Changed(nameof(ToolTitle)); ToolChanged(); } }
     public string ToolTitle => SelectedTool.Name;
     private double size = 24, opacity = 80, stabilization = 50, zoom = 35;
-    public double BrushSize { get => size; set { size = value; Changed(); } }
-    public double Opacity { get => opacity; set { opacity = value; Changed(); } }
-    public double Stabilization { get => stabilization; set { stabilization = value; Changed(); } }
+    public double BrushSize { get => size; set { size = Math.Clamp(value,1,150); Changed(); } }
+    public double Opacity { get => opacity; set { opacity = Math.Clamp(value,1,100); Changed(); } }
+    public double Stabilization { get => stabilization; set { stabilization = Math.Clamp(value,0,100); Changed(); } }
     public double Zoom { get => zoom; set { zoom = value; Changed(); Changed(nameof(CanvasWidth)); Changed(nameof(CanvasHeight)); } }
     public double CanvasWidth => Document.Width * Zoom / 100;
     public double CanvasHeight => Document.Height * Zoom / 100;

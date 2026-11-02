@@ -8,6 +8,11 @@
     <Slider Minimum="1" Maximum="150" Value="{Binding BrushSize}" AutomationProperties.Name="Rozmiar narzędzia"/>
     <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Krycie"/><TextBlock Grid.Column="1" Text="{Binding Opacity,StringFormat='{}{0:0}%'}"/></Grid>
     <Slider Minimum="1" Maximum="100" Value="{Binding Opacity}" AutomationProperties.Name="Krycie"/>
+    <StackPanel IsVisible="{Binding IsBrushTool}" Spacing="8">
+     <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Stabilizacja"/><TextBlock Grid.Column="1" Text="{Binding Stabilization,StringFormat='{}{0:0}%'}"/></Grid>
+     <Slider Minimum="0" Maximum="100" Value="{Binding Stabilization}" AutomationProperties.Name="Stabilizacja pociągnięcia"/>
+     <TextBlock Text="0% — bez wygładzania. Wyższa wartość łagodzi drżenie ręki; końcówka lekko podąża za kursorem." FontSize="11" TextWrapping="Wrap" Opacity="0.65"/>
+    </StackPanel>
     <StackPanel IsVisible="{Binding IsBucketTool}" Spacing="8"><TextBlock Text="{Binding Tolerance,StringFormat='Tolerancja: {0:0}'}"/><Slider Minimum="0" Maximum="255" Value="{Binding Tolerance}" AutomationProperties.Name="Tolerancja wiadra"/></StackPanel>
     <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="8"><TextBlock Text="Figura"/><local:ShapePicker/><CheckBox Content="Wypełnienie kolorem konturu" IsChecked="{Binding FillShape}"/></StackPanel>
     <StackPanel IsVisible="{Binding IsTextTool}" Spacing="8">

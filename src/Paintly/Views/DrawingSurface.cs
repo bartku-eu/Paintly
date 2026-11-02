@@ -6,6 +6,8 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Avalonia.Threading;
+using Paintly.Brushes;
 using Paintly.Drawing;
 using Paintly.Tools;
 using Paintly.ViewModels;
@@ -21,9 +23,15 @@ public sealed class DrawingSurface : Control
     private string? toolKey;
     private MainViewModel? vm;
     private SKPoint? hover;
+    private readonly DispatcherTimer airbrushTimer = new() { Interval=TimeSpan.FromMilliseconds(33) };
     public DrawingSurface()
     {
         ClipToBounds=true; Focusable=true; Cursor=new Cursor(StandardCursorType.Cross);
+        airbrushTimer.Tick+=(_,_)=>
+        {
+            if(pointer is null || session is null || vm?.IsBusy!=false) { airbrushTimer.Stop(); return; }
+            try { session.Document.PulseBrush(); InvalidateVisual(); } catch(Exception error) { Fail(error); }
+        };
         AffectsRender<DrawingSurface>(DocumentProperty);
         DataContextChanged+=(_,_)=>BindViewModel();
         DetachedFromVisualTree+=(_,_)=>Unbind();
@@ -68,6 +76,7 @@ public sealed class DrawingSurface : Control
             {
                 tool!.Begin(session,p);
                 if(tool is not (BucketTool or PickerTool or TextTool)) { pointer=e.Pointer; pointer.Capture(this); }
+                if(model.SelectedTool.Name=="Aerograf") airbrushTimer.Start();
             }
             if(tool is BucketTool or PickerTool or TextTool || tool is PolygonTool { Pending:false }) { session=null; tool=null; toolKey=null; }
             InvalidateVisual(); e.Handled=true;
@@ -87,11 +96,13 @@ public sealed class DrawingSurface : Control
     {
         base.OnPointerReleased(e);
         if(pointer!=e.Pointer || session is null) return;
+        airbrushTimer.Stop();
         var captured=pointer; pointer=null; captured.Capture(null);
         try { tool?.End(session,Position(e)); if(tool is not PolygonTool { Pending:true } && tool is not CurveTool { Pending:true }) { session=null; tool=null; toolKey=null; } InvalidateVisual(); e.Handled=true; } catch(Exception error) { Fail(error); }
     }
     private void Cancel()
     {
+        airbrushTimer.Stop();
         if(session is not null) tool?.Cancel(session);
         session=null; tool=null; toolKey=null;
         var captured=pointer; pointer=null; captured?.Capture(null); InvalidateVisual();
@@ -142,7 +153,7 @@ public sealed class DrawingSurface : Control
                         if(selection is not null) { using var clip=selection.CreatePath(); canvas.ClipPath(clip); }
                         TextPainter.Draw(canvas,options,point); canvas.Restore();
                     }
-                    if(toolName is "Pędzel" or "Ołówek" or "Gumka")
+                    if(toolName is not null && (toolName=="Gumka" || BrushCatalog.Find(toolName) is not null))
                     {
                         float radius=(toolName=="Ołówek"?Math.Min(options.Size,8):options.Size)/2;
                         using var outline=new SKPaint { Style=SKPaintStyle.Stroke,IsAntialias=true,Color=SKColors.White,StrokeWidth=3/scale };

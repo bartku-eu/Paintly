@@ -1,4 +1,5 @@
 using SkiaSharp;
+using Paintly.Brushes;
 namespace Paintly.Drawing;
 
 /// <summary>Owns a single raster, transient stroke, and bounded snapshots. Independent of UI.</summary>
@@ -13,6 +14,7 @@ public sealed partial class RasterDocument : IDisposable
     private readonly SKPaint checker = CreateChecker();
     private SKPoint last;
     private bool active, disposed;
+    private BrushStroke? brushStroke;
     private long revision, nextRevision;
     private readonly LinkedList<State> undo = new(), redo = new();
     private sealed record State(SKBitmap Image, long Revision);
@@ -81,7 +83,7 @@ public sealed partial class RasterDocument : IDisposable
         if (record) { Clear(redo); undo.AddLast(new State(bitmap, revision)); revision = ++nextRevision; }
         bitmap = next;
         if (layer is not null) { previewCanvas.Dispose(); preview.Dispose(); preview = layer; previewCanvas = layerCanvas!; }
-        active = false; ClearMovePreview(); TrimHistory();
+        active = false; ClearBrushStroke(); ClearMovePreview(); TrimHistory();
     }
     public bool Undo() => Navigate(undo, redo);
     public bool Redo() => Navigate(redo, undo);
@@ -97,11 +99,12 @@ public sealed partial class RasterDocument : IDisposable
             try { layerCanvas = new SKCanvas(layer); } catch { layer.Dispose(); throw; }
             from.RemoveLast(); to.AddLast(new State(bitmap, revision)); bitmap = state.Image; revision = state.Revision;
             previewCanvas.Dispose(); preview.Dispose(); preview = layer; previewCanvas = layerCanvas;
-            active = false; ClearMovePreview(); TrimHistory(); return true;
+            active = false; ClearBrushStroke(); ClearMovePreview(); TrimHistory(); return true;
         }
     }
     private void StartPreview(byte opacity, bool erase)
     {
+        ClearBrushStroke();
         previewCanvas.RestoreToCount(1); previewCanvas.Clear(SKColors.Transparent);
         previewCanvas.Save();
         if (ClipRegion is { } selection) { using var clip = selection.CreatePath(); previewCanvas.ClipPath(clip); }
@@ -121,8 +124,31 @@ public sealed partial class RasterDocument : IDisposable
     }
     public void Move(SKPoint point)
     {
-        lock (sync) { if (!active || disposed) return; previewCanvas.DrawLine(last, point, ink); last = point; }
+        lock (sync)
+        {
+            if (!active || disposed) return;
+            if (brushStroke is not null) brushStroke.Move(point);
+            else { previewCanvas.DrawLine(last, point, ink); last = point; }
+        }
     }
+    public void BeginBrush(SKPoint point, BrushKind kind, float size, SKColor color, byte opacity,
+        float stabilization = 0, bool erase = false, int? seed = null)
+    {
+        lock (sync)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            StartPreview(erase ? opacity : BrushCatalog.Get(kind).StrokeOpacity(opacity), erase);
+            try { brushStroke = new BrushStroke(previewCanvas, kind, point, size,
+                erase && EraseColor.Alpha == 255 ? EraseColor : color, stabilization, seed ?? Random.Shared.Next()); }
+            catch { active = false; throw; }
+        }
+    }
+    public void FinishBrush(SKPoint point)
+    {
+        lock (sync) { if (!active || disposed) return; if (brushStroke is not null) brushStroke.Finish(point); else Move(point); }
+    }
+    public void PulseBrush() { lock (sync) { if (active && !disposed) brushStroke?.Pulse(); } }
+    private void ClearBrushStroke() { brushStroke?.Dispose(); brushStroke = null; }
     public void Preview(Action<SKCanvas> draw, byte opacity = 255)
     {
         lock (sync) { StartPreview(opacity, false); draw(previewCanvas); }
@@ -138,7 +164,7 @@ public sealed partial class RasterDocument : IDisposable
             Install(next); return true;
         }
     }
-    public void Cancel() { lock (sync) { active = false; ClearMovePreview(); } }
+    public void Cancel() { lock (sync) { active = false; ClearBrushStroke(); ClearMovePreview(); } }
     public SKBitmap Snapshot() { lock (sync) { ObjectDisposedException.ThrowIf(disposed, this); return bitmap.Copy() ?? throw new OutOfMemoryException(); } }
     public void Edit(Action<SKCanvas> draw, bool clip = true)
     {
@@ -179,7 +205,7 @@ public sealed partial class RasterDocument : IDisposable
         lock (sync)
         {
             if (disposed) return; disposed = true;
-            ClearMovePreview(); Clear(undo); Clear(redo); previewCanvas.Dispose(); preview.Dispose(); bitmap.Dispose();
+            ClearBrushStroke(); ClearMovePreview(); Clear(undo); Clear(redo); previewCanvas.Dispose(); preview.Dispose(); bitmap.Dispose();
             ink.Dispose(); composite.Dispose(); checker.Shader?.Dispose(); checker.Dispose();
         }
     }

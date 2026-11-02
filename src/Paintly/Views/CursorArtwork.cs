@@ -13,6 +13,13 @@ public static class CursorArtwork
         {
             case "Ołówek": path="M3,29 L6,20 22,4 28,10 12,26 Z M6,20 L12,26"; hotspot=new(3,29); break;
             case "Pędzel": path="M3,29 C9,29 14,25 12,20 C7,18 5,23 3,29 Z M12,20 L9,17 23,3 28,8 Z"; hotspot=new(3,29); break;
+            case "Akwarela": path="M3,29 C9,29 14,25 12,20 C7,18 5,23 3,29 Z M12,20 L9,17 23,3 28,8 Z"; hotspot=new(3,29); break;
+            case "Tusz":
+            case "Kaligrafia": path="M3,29 L9,14 22,3 30,11 18,24 Z M3,29 L17,15 M12,12 L22,22"; hotspot=new(3,29); break;
+            case "Marker": path="M3,28 L6,20 22,4 30,12 14,28 Z M6,20 L14,28 M3,28 L9,28"; hotspot=new(3,28); break;
+            case "Kredka": path="M3,29 L6,20 22,4 28,10 12,26 Z M6,20 L12,26 M10,16 L17,23"; hotspot=new(3,29); break;
+            case "Pastel": path="M3,25 L22,6 30,14 11,33 Z M3,25 L11,33 M18,10 L26,18"; hotspot=new(3,25); break;
+            case "Aerograf": path="M3,27 L9,22 16,15 23,22 15,30 9,22 M16,15 L26,5 32,11 23,22 M3,27 L6,28"; hotspot=new(3,27); break;
             case "Pipeta": path="M3,29 L5,23 21,7 25,11 9,27 Z M19,3 L29,13 M21,2 L30,11"; hotspot=new(3,29); break;
             case "Wiadro": path="M3,14 L14,3 26,15 15,26 Z M3,14 L26,15 30,20 M9,8 C5,1 20,1 20,9 M30,22 C29,25 26,26 26,28 A4,4 0 0 0 34,28 C34,26 31,25 30,22 Z"; hotspot=new(30,32); break;
             case "Gumka": path="M3,22 L18,7 30,19 15,34 Z M10,15 L22,27"; hotspot=new(9,28); break;

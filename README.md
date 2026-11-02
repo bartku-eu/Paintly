@@ -1,6 +1,6 @@
 # Paintly
 
-Natywna aplikacja C# / .NET 10 / Avalonia 12.1.4 / SkiaSharp 3.119.4. Ukończono etapy 1–3 oraz poprawki 3.1.
+Natywna aplikacja C# / .NET 10 / Avalonia 12.1.4 / SkiaSharp 3.119.4. Zaimplementowano etapy 1–4; etap 4 oczekuje na akceptację użytkownika.
 
 ## Uruchomienie
 
@@ -14,6 +14,9 @@ Gotowa aplikacja: `src/Paintly/bin/Release/net10.0/Paintly.exe`. Wymaga .NET 10 
 ## Narzędzia
 
 - Pędzel klasyczny, ołówek (1–8 px), gumka przywracająca tło dokumentu (białe lub przezroczyste), pipeta i wiadro z tolerancją 0–255.
+- Tusz, półprzezroczysty marker, aerograf, kredka, pastel, uproszczona akwarela i kaligrafia. Każdy wariant ma własny ślad, kolor, rozmiar i krycie. Aerograf zagęszcza kolor również podczas nieruchomego przytrzymania.
+- Tusz naśladuje pióro: cieniej w górę, pełniej w dół, z płynną zmianą grubości. Aerograf daje miękką mgiełkę z rozpryskiem; krycie reguluje jej intensywność także przy oddaleniu płótna.
+- Stabilizacja 0–100% dla pędzli, ołówka i gumki. Wyższa wartość łagodzi drobne drżenie kosztem lekkiego podążania śladu za wskaźnikiem. Po puszczeniu ślad dochodzi do rzeczywistej końcówki. Przy 0% nie działa filtr wygładzający.
 - Tekst: treść wielowierszowa, rodzina i rozmiar czcionki, pogrubienie, kursywa, kolor i krycie. Kliknięcie płótna wyznacza początek linii bazowej tekstu. Tekst jest rasteryzowany; zmiany cofa się przez Cofnij.
 - Figury: linia, krzywa kwadratowa, prostokąt, zaokrąglony prostokąt, elipsa, trójkąt, strzałka, wielokąt, serce, gwiazda, romb, pięciokąt, sześciokąt, trapez, błyskawica, dymek i krzyżyk. Kontur korzysta z koloru, grubości i krycia narzędzia. Opcjonalne wypełnienie używa tego samego koloru.
 - Zaznaczanie prostokątne lub swobodne (lasso), przesuwanie, usuwanie pikseli oraz kadrowanie zaznaczenia. Zaznaczenie ogranicza rysowanie, tekst, gumkę i wiadro. Jest zachowywane przy zmianie narzędzia.
@@ -23,7 +26,7 @@ Gotowa aplikacja: `src/Paintly/bin/Release/net10.0/Paintly.exe`. Wymaga .NET 10 
 
 ## Jak rysować figury i zaznaczenia
 
-Wybierz narzędzie po lewej i ustawienia po prawej. Pędzel/ołówek zajmuje jedną wspólną pozycję, pokazującą ostatnio wybrany wariant. Krótkie kliknięcie tej pozycji włącza narzędzie; przytrzymanie przez około 550 ms otwiera grupę rysowania. Mała strzałka w rogu jest wyłącznie oznaczeniem grupy, bez osobnego przycisku. Figury mają analogiczny wybór przez siatkę ikon, również dostępną w panelu ustawień. Pędzle artystyczne pozostają nieaktywne do etapu 4. Na małym oknie użyj przycisku Ustawienia.
+Wybierz narzędzie po lewej i ustawienia po prawej. Pędzle zajmują jedną wspólną pozycję, pokazującą ostatnio wybrany wariant. Krótkie kliknięcie tej pozycji włącza narzędzie; przytrzymanie przez około 550 ms otwiera grupę rysowania. Mała strzałka w rogu jest wyłącznie oznaczeniem grupy, bez osobnego przycisku. Figury mają analogiczny wybór przez siatkę ikon, również dostępną w panelu ustawień. Wszystkie dziewięć wariantów rysowania jest aktywnych; listę można przewinąć do kaligrafii. Na małym oknie użyj przycisku Ustawienia.
 
 - Standardowa figura: przeciągnij między narożnikami i puść przycisk.
 - Krzywa: przeciągnij między końcami, następnie kliknij/przeciągnij punkt wygięcia i puść przycisk.
@@ -54,7 +57,7 @@ Silnik jest niezależny od kontrolek Avalonia. Bieżący ślad ma osobny raster 
 
 Limit obrazu: 16 777 216 pikseli i 16384 px na bok. Dokument, podgląd, historia i migawki robocze potrzebują dodatkowej pamięci. Przy 4K budżet historii wystarcza na mniej operacji niż przy małym obrazie. Zaznaczenie jest stanem widoku i nie ma osobnej historii; cofane są piksele i wymiary. Wklejanie nie powiększa automatycznie płótna.
 
-Pędzle artystyczne i stabilizacja będą w etapie 4; nacisk, dotyk i gesty w etapie 5. Obecna obsługa jest testowana myszą. Ustawienia nie są utrwalane. Metadane EXIF i profile kolorów nie są zachowywane, a orientacja EXIF nie jest automatycznie stosowana. Nie ma warstw ani edytora obiektów wektorowych.
+Nacisk, dotyk i gesty pozostają w etapie 5. Obecna obsługa jest testowana myszą. Akwarela jest uproszczonym efektem nakładania transparentnych plam, bez symulacji wody. Kaligrafia używa stałego kąta stalówki; tusz nie symuluje nacisku. Ustawienia nie są utrwalane. Metadane EXIF i profile kolorów nie są zachowywane, a orientacja EXIF nie jest automatycznie stosowana. Nie ma warstw ani edytora obiektów wektorowych.
 
 ## Weryfikacja
 
@@ -67,6 +70,8 @@ Testy obejmują silnik, narzędzia i polecenia MVVM: historię i unieważnianie 
 Kontrola w oknie Windows: rysowanie, Ctrl+Z/Ctrl+Y, pełne zaznaczenie, kopia do systemowego schowka, usunięcie i wklejenie obrazu, prostokąt, zaznaczenie, kadrowanie i cofnięcie zmiany wymiarów. Po kontroli poprawiono zachowanie zakończonego zaznaczenia przed wykonaniem poleceń.
 
 Pełne testy sprzętowe DPI, Surface Go, dotyku, rysika i pomiary wydajności pozostają na etapach 5–6. Architektura i plan: [docs/PLAN.md](docs/PLAN.md).
+
+Etap 4 dodaje testy zgodności krycia, wszystkich śladów, niezależności od częstości zdarzeń, redukcji drżenia, końcówki pociągnięcia, faktur, podglądu, zaznaczeń, cofania i nieruchomego aerografu. Porównanie pędzli i lokalny pomiar rasteryzacji można odtworzyć poleceniem `dotnet run --project tests/Paintly.Checks -c Release -- --brush-report`. Obraz i raport JSON trafiają do ignorowanego `tests/artifacts`. Wynik nie jest pomiarem wydajności Surface Go ani całego interfejsu.
 
 Aplikacja działa lokalnie bez AI, kont, chmury i telemetrii. Przywracanie pakietów podczas budowania wymaga NuGet.
 
