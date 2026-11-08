@@ -40,7 +40,7 @@ public static class ToolPickers
         panel.Children.Add(new TextBlock { Text="Narzędzia rysowania",FontWeight=FontWeight.SemiBold,Margin=new Thickness(8) });
         foreach(var item in vm.Tools.Where(t=>t.Group=="Rysowanie" && t.Name!="Gumka"))
         {
-            var button=new Button { HorizontalContentAlignment=HorizontalAlignment.Left,IsEnabled=item.IsAvailable };
+            var button=new Button { HorizontalAlignment=HorizontalAlignment.Stretch,HorizontalContentAlignment=HorizontalAlignment.Left,IsEnabled=item.IsAvailable };
             AutomationProperties.SetName(button,item.Name); ToolTip.SetTip(button,item.Hint);
             button.Content=new StackPanel { Orientation=Orientation.Horizontal,Spacing=12,Children={Icon(item.Path,button),new TextBlock { Text=item.Name,VerticalAlignment=VerticalAlignment.Center }} };
             button.Click+=(_,_)=>{ vm.SelectedTool=item; close(); }; panel.Children.Add(button);

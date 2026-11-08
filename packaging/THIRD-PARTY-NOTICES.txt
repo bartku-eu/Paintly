@@ -1,0 +1,34 @@
+Paintly includes third-party software. Original license and notice texts
+are in the licenses folder and in the .NET runtime's LICENSE.txt and
+THIRD-PARTY-NOTICES.txt distributed beside the application.
+
+Avalonia 12.1.4 (UI, Fluent theme, platform and rendering components)
+  MIT — licenses/Avalonia.txt
+  Source: https://github.com/AvaloniaUI/Avalonia/tree/12.1.4
+
+SkiaSharp / native Skia 3.119.4
+  licenses/SkiaSharp.txt, licenses/Skia-Native-Notices.txt
+  Copies from the corresponding NuGet packages.
+
+HarfBuzzSharp / native HarfBuzz 8.3.1.3
+  licenses/HarfBuzzSharp.txt, licenses/HarfBuzz-Native-Notices.txt
+  Copies from the corresponding NuGet packages.
+
+ANGLE Windows native libraries 2.1.27548.20260419
+  licenses/ANGLE.txt — copy from Avalonia.Angle.Windows.Natives.
+
+MicroCom.Runtime 0.11.6
+  MIT — licenses/MicroCom.txt
+  Source revision: 76785efcafd91b5902fd19dd11145f6dd655b7b4
+  https://github.com/kekekeks/MicroCom
+
+Tmds.DBus.Protocol 0.94.1
+  MIT — licenses/Tmds.DBus.txt
+  Source revision: b4a7fed0b878f74cb54f7cca84d2889af4e596ba
+  https://github.com/tmds/Tmds.DBus
+
+Microsoft .NET runtime
+  See the runtime's included LICENSE.txt and THIRD-PARTY-NOTICES.txt.
+
+These notices apply to the listed dependencies. They do not assign a
+license to the original Paintly application source or assets.

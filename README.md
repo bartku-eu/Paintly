@@ -1,6 +1,6 @@
 # Paintly
 
-Natywna aplikacja C# / .NET 10 / Avalonia 12.1.4 / SkiaSharp 3.119.4. Etapy 1–4 zaakceptowano i zapisano na GitHub. Etap 5 jest zaimplementowany lokalnie; oczekuje na próbę na Surface i ocenę użytkownika.
+Natywna aplikacja C# / .NET 10 / Avalonia 12.1.4 / SkiaSharp 3.119.4. Aktualny kandydat do wydania to Paintly 0.1.1, obejmujący etap 6 i poprawki szybkich kresek rysika. Opóźnienie śladu rysika, przebudowa UI i bogatsza paleta są zapisane jako zakres pierwszej aktualizacji w docs/PLAN.md. Próby sprzętowe pozostają do potwierdzenia przez użytkownika.
 
 ## Uruchomienie
 
@@ -11,12 +11,23 @@ dotnet run --project src/Paintly/Paintly.csproj
 Rozwiązanie: `Paintly.sln`. Kompilacja: `dotnet build Paintly.sln -c Release`.
 Gotowa aplikacja: `src/Paintly/bin/Release/net10.0/Paintly.exe`. Wymaga .NET 10 i całego katalogu wynikowego.
 
+## Paczka Windows — Release Candidate
+
+Lokalna paczka jest w `Releases/Pixicon-0.1.1`. Nazwa folderu Pixicon wynika z polecenia użytkownika; aplikacja nadal nazywa się Paintly. Folder wersji zawiera wyłącznie `App` i `Paintly.lnk`. Uruchom skrót lub `App/Paintly.exe`. Zachowaj wszystkie pliki w `App`.
+
+Paczka jest framework dependent, Release, win-x64. Wymaga zainstalowanego **.NET Runtime 10.0 x64** (`Microsoft.NETCore.App`, minimum 10.0.0 lub zgodna aktualizacja 10.0.x). Do uruchomienia wystarczy runtime; SDK służy do budowania. Program działa offline.
+
+Przygotowanie paczki: `powershell -NoProfile -File scripts/Publish-Windows.ps1 -PackageName Pixicon`. Skrypt odczytuje nazwę i wersję z projektu, buduje Release, uruchamia testy, publikuje do `Releases/<PackageName>-<Version>/App`, dodaje instrukcję i licencje oraz tworzy i sprawdza skrót obok `App`. Bez parametru PackageName używa nazwy aplikacji. Istniejący folder wersji nie jest nadpisywany. Opcja `-SkipChecks` służy do pakowania po osobno zakończonych testach. Skrypt nie usuwa starszych paczek ani wyników kompilacji; końcowe porządkowanie wykonuje się osobno po sprawdzeniu nowej paczki.
+
+Wyniki publikacji w `Releases` są lokalne i ignorowane przez Git. Repozytorium zawiera kod, dokumentację i sposób odtworzenia paczki. Skrót wskazuje na lokalną ścieżkę; po przeniesieniu folderu można uruchomić EXE z `App` lub utworzyć skrót ponownie. Szczegóły pomiarów i weryfikacji: [docs/RELEASE-CHECKS.md](docs/RELEASE-CHECKS.md).
+
 ## Narzędzia
 
 - Pędzel klasyczny, ołówek (1–8 px), gumka przywracająca tło dokumentu (białe lub przezroczyste), pipeta i wiadro z tolerancją 0–255.
 - Tusz, półprzezroczysty marker, aerograf, kredka, pastel, uproszczona akwarela i kaligrafia. Każdy wariant ma własny ślad, kolor, rozmiar i krycie. Aerograf zagęszcza kolor również podczas nieruchomego przytrzymania.
 - Tusz naśladuje pióro: cieniej w górę, pełniej w dół, z płynną zmianą grubości. Aerograf daje miękką mgiełkę z rozpryskiem; krycie reguluje jej intensywność także przy oddaleniu płótna.
 - Stabilizacja 0–100% dla pędzli, ołówka i gumki. Wyższa wartość łagodzi drobne drżenie kosztem lekkiego podążania śladu za wskaźnikiem. Po puszczeniu ślad dochodzi do rzeczywistej końcówki. Przy 0% nie działa filtr wygładzający.
+- Przycisk **Cały obraz** i Ctrl+0 dopasowują płótno do okna. W ustawieniach koloru można wpisać dokładny kod HEX #RRGGBB; niepełna wartość zachowuje ostatni prawidłowy kolor.
 - Tekst: treść wielowierszowa, rodzina i rozmiar czcionki, pogrubienie, kursywa, kolor i krycie. Kliknięcie płótna wyznacza początek linii bazowej tekstu. Tekst jest rasteryzowany; zmiany cofa się przez Cofnij.
 - Figury: linia, krzywa kwadratowa, prostokąt, zaokrąglony prostokąt, elipsa, trójkąt, strzałka, wielokąt, serce, gwiazda, romb, pięciokąt, sześciokąt, trapez, błyskawica, dymek i krzyżyk. Kontur korzysta z koloru, grubości i krycia narzędzia. Opcjonalne wypełnienie używa tego samego koloru.
 - Zaznaczanie prostokątne lub swobodne (lasso), przesuwanie, usuwanie pikseli oraz kadrowanie zaznaczenia. Zaznaczenie ogranicza rysowanie, tekst, gumkę i wiadro. Jest zachowywane przy zmianie narzędzia.
@@ -49,6 +60,7 @@ Otwieranie i zapis PNG, JPEG, BMP i WebP. Wybierz rozszerzenie w oknie Zapisz ja
 | Ctrl+Z / Y (lub Ctrl+Shift+Z) | Cofnij / Ponów |
 | Ctrl+C / X / V | Kopiuj / Wytnij / Wklej |
 | Ctrl+A / D | Zaznacz wszystko / Usuń zaznaczenie |
+| Ctrl+0 | Dopasuj cały obraz do okna |
 | Delete | Usuń piksele zaznaczenia lub całego obrazu |
 
 ## Architektura i ograniczenia
@@ -84,6 +96,8 @@ Kontrola w oknie Windows: rysowanie, Ctrl+Z/Ctrl+Y, pełne zaznaczenie, kopia do
 Pełne testy sprzętowe DPI, Surface Go, dotyku, rysika i pomiary wydajności pozostają na etapach 5–6. Architektura i plan: [docs/PLAN.md](docs/PLAN.md).
 
 Stage5Checks sprawdza nacisk wszystkich wariantów, interpolację jego zmian, bezpieczne wartości zastępcze, politykę dotyku i geometrię gestów. Stage5UiChecks uruchamia rzeczywiste kontrolki w Avalonia.Headless 12.1.4: generuje dotyk jedno- i dwupunktowy oraz zdarzenia rysika, sprawdza kotwicę zoomu, anulowanie śladu, historię, odroczone wiadro, ochronę podczas rysowania, odwróconą gumkę, układ pion/poziom i symulowane DPI. Testy te nie zastępują próby digitizera i sterowników Surface.
+
+Stage6Checks dodaje regresje wypełnienia dla BGRA/RGBA, premultiplikacji, formatu RGB565/Alpha8 i paddingu wierszy, zgodność kompozycji ze Skia, historię, kolor HEX i anulowanie zasobów pędzli. UI sprawdza oba motywy, dopasowanie obrazu i skalowania 100/125/150/200%. Część UI działa w osobnym procesie, aby uniezależnić wątek Avalonia od asynchronicznych testów konsolowych. Pomiar FHD/4K: `dotnet run --project tests/Paintly.Checks -c Release -- --performance` (raport w ignorowanym tests/artifacts).
 
 Etap 4 dodaje testy zgodności krycia, wszystkich śladów, niezależności od częstości zdarzeń, redukcji drżenia, końcówki pociągnięcia, faktur, podglądu, zaznaczeń, cofania i nieruchomego aerografu. Porównanie pędzli i lokalny pomiar rasteryzacji można odtworzyć poleceniem `dotnet run --project tests/Paintly.Checks -c Release -- --brush-report`. Obraz i raport JSON trafiają do ignorowanego `tests/artifacts`. Wynik nie jest pomiarem wydajności Surface Go ani całego interfejsu.
 

@@ -23,9 +23,9 @@
     </StackPanel>
     <StackPanel IsVisible="{Binding IsSelectionTool}" Spacing="8">
      <CheckBox IsVisible="{Binding !IsCropTool}" Content="Zaznaczenie swobodne (lasso)" IsChecked="{Binding Lasso}"/>
-     <Button Content="Zaznacz wszystko" Command="{Binding SelectAllCommand}"/>
-     <Button Content="Usuń zaznaczenie" Command="{Binding DeselectCommand}"/>
-     <Button Content="{Binding CropButtonText}" Command="{Binding CropCommand}"/><Button IsVisible="{Binding IsCropTool}" Content="Anuluj kadrowanie" Command="{Binding DeselectCommand}"/>
+     <local:IconButton Classes="action" Label="Zaznacz wszystko" Glyph="M3,3 L21,3 21,21 3,21 Z" Command="{Binding SelectAllCommand}"/>
+     <local:IconButton Classes="action" Label="Usuń zaznaczenie" Glyph="M5,5 L19,19 M19,5 L5,19" Command="{Binding DeselectCommand}"/>
+     <local:IconButton Classes="action" Label="{Binding CropButtonText}" Glyph="M6,2 L6,18 22,18 M2,6 L18,6 18,22" Command="{Binding CropCommand}"/><local:IconButton Classes="action" IsVisible="{Binding IsCropTool}" Label="Anuluj kadrowanie" Glyph="M5,5 L19,19 M19,5 L5,19" Command="{Binding DeselectCommand}"/>
      <TextBlock Text="Kadrowanie lassa zachowuje przezroczystość poza zaznaczeniem." FontSize="11" TextWrapping="Wrap" Opacity="0.6"/>
     </StackPanel>
    </StackPanel></Border>
@@ -36,8 +36,15 @@
     <CheckBox IsChecked="{Binding PalmProtection}"><TextBlock Text="Ogranicz przypadkowy dotyk dłoni" TextWrapping="Wrap"/></CheckBox>
     <TextBlock Text="Dwa palce przesuwają i powiększają płótno. Bez opcji Rysuj palcem jeden palec też przesuwa obraz. Rysik ma pierwszeństwo przed dotykiem płótna." TextWrapping="Wrap" FontSize="11" Opacity="0.7"/>
    </StackPanel></Border>
-   <Border Classes="panel"><StackPanel Spacing="10"><TextBlock Text="Kolor główny"/><Border Background="{Binding SelectedColor}" Height="32" CornerRadius="8"/><TextBlock Text="Paleta na dole · pipeta pobiera kolor obrazu" TextWrapping="Wrap" FontSize="12" Opacity="0.7"/></StackPanel></Border>
-   <Border Classes="panel"><StackPanel Spacing="8"><TextBlock Text="Obraz" FontWeight="SemiBold"/><Button Content="Zmień rozmiar…" Command="{Binding ResizeCommand}"/><Button Content="Obrót 90° w prawo" Command="{Binding RotateRightCommand}"/><Button Content="Obrót 90° w lewo" Command="{Binding RotateLeftCommand}"/><Button Content="Obrót 180°" Command="{Binding Rotate180Command}"/><Button Content="Odbij poziomo" Command="{Binding FlipHorizontalCommand}"/><Button Content="Odbij pionowo" Command="{Binding FlipVerticalCommand}"/></StackPanel></Border>
+   <Border Classes="panel"><StackPanel Spacing="10"><TextBlock Text="Kolor główny" FontWeight="SemiBold"/><Border Background="{Binding SelectedColor}" Height="28" CornerRadius="6"/><TextBlock Text="Własny kolor · HEX" FontSize="12"/><TextBox Text="{Binding ColorHex}" MaxLength="7" PlaceholderText="#RRGGBB" AutomationProperties.Name="Własny kolor HEX"/><TextBlock IsVisible="{Binding !IsColorHexValid}" Text="Wpisz # i sześć cyfr koloru, np. #399CFF." TextWrapping="Wrap" FontSize="11" Foreground="#E87979"/><TextBlock Text="Paleta na dole · pipeta pobiera kolor obrazu" TextWrapping="Wrap" FontSize="11" Opacity="0.65"/></StackPanel></Border>
+   <Border Classes="panel"><StackPanel Spacing="6"><TextBlock Text="Obraz" FontWeight="SemiBold"/>
+    <local:IconButton Classes="action" Label="Zmień rozmiar…" Glyph="M3,9 L3,3 9,3 M15,3 L21,3 21,9 M21,15 L21,21 15,21 M9,21 L3,21 3,15" Command="{Binding ResizeCommand}"/>
+    <local:IconButton Classes="action" Label="Obrót 90° w prawo" Glyph="M16,3 L21,8 16,13 M21,8 L12,8 A7,7 0 1 0 19,18" Command="{Binding RotateRightCommand}"/>
+    <local:IconButton Classes="action" Label="Obrót 90° w lewo" Glyph="M8,3 L3,8 8,13 M3,8 L12,8 A7,7 0 1 1 5,18" Command="{Binding RotateLeftCommand}"/>
+    <local:IconButton Classes="action" Label="Obrót 180°" Glyph="M3,8 L9,8 M3,8 L3,2 M3,8 A9,9 0 1 1 4,18" Command="{Binding Rotate180Command}"/>
+    <local:IconButton Classes="action" Label="Odbij poziomo" Glyph="M12,2 L12,22 M3,5 L9,12 3,19 Z M21,5 L15,12 21,19 Z" Command="{Binding FlipHorizontalCommand}"/>
+    <local:IconButton Classes="action" Label="Odbij pionowo" Glyph="M2,12 L22,12 M5,3 L12,9 19,3 Z M5,21 L12,15 19,21 Z" Command="{Binding FlipVerticalCommand}"/>
+   </StackPanel></Border>
   </StackPanel>
  </ScrollViewer>
 </UserControl>

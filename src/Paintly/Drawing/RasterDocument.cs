@@ -52,6 +52,12 @@ public sealed partial class RasterDocument : IDisposable
     private static SKColor DetectEraseColor(SKBitmap source)
     {
         if(source.AlphaType==SKAlphaType.Opaque) return SKColors.White;
+        if(source.ColorType is SKColorType.Bgra8888 or SKColorType.Rgba8888)
+        {
+            var pixels=source.GetPixelSpan(); int stride=source.RowBytes;
+            for(int y=0;y<source.Height;y++) for(int x=0;x<source.Width;x++) if(pixels[y*stride+x*4+3]<255) return SKColors.Transparent;
+            return SKColors.White;
+        }
         for(int y=0;y<source.Height;y++) for(int x=0;x<source.Width;x++) if(source.GetPixel(x,y).Alpha<255) return SKColors.Transparent;
         return SKColors.White;
     }

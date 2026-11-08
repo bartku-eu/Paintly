@@ -1,0 +1,32 @@
+{{APP_NAME}} {{VERSION}} — Release Candidate, Windows x64
+
+1. Zachowaj cały folder paczki, w tym folder App i skrót obok niego.
+2. Uruchom skrót {{APP_NAME}}.lnk w folderze wersji lub App\{{EXE}}.
+3. Zachowaj wszystkie pliki w App — są potrzebne do działania.
+4. Skrót jest przygotowany dla lokalnego położenia paczki. Po przeniesieniu
+   paczki na inny komputer uruchom EXE z App lub utwórz skrót ponownie.
+
+Paczka jest framework dependent i wymaga zainstalowanego .NET Runtime
+10.0 x64 (Microsoft.NETCore.App, minimum {{RUNTIME_VERSION}} lub zgodna
+aktualizacja 10.0.x). Do uruchamiania nie jest potrzebny SDK.
+Program działa offline. Nie wysyła obrazów do chmury.
+Paczka jest przeznaczona dla 64-bitowego Windows na procesorach Intel/AMD.
+
+Skróty: Ctrl+N nowy, Ctrl+O otwórz, Ctrl+S zapisz, Ctrl+Shift+S zapisz jako,
+Ctrl+Z/Y cofnij/ponów, Ctrl+C/X/V schowek, Ctrl+A/D zaznaczenie,
+Ctrl+0 dopasowanie obrazu do okna. Menu zawiera pozostałe operacje.
+
+Przytrzymaj przycisk grupy pędzli lub figur, aby wybrać wariant.
+Klawiatura: ustaw fokus na grupie, następnie Alt+strzałka w dół lub F4.
+Ustawienia narzędzia są w panelu po prawej albo pod ikoną w dolnej belce.
+Tekst pojawia się pod kursorem; kliknięcie umieszcza go na obrazie.
+Własny kolor można wpisać w ustawieniach jako #RRGGBB.
+
+Nacisk rysika i ograniczanie przypadkowego dotyku są domyślnie włączone.
+Opcjonalne rysowanie palcem można włączyć w ustawieniach. Dwa palce służą
+do przesuwania i powiększania płótna. Zachowanie sprzętowe nacisku,
+gestów i dłoni wymaga jeszcze potwierdzenia na Surface Go użytkownika.
+
+To lokalna paczka do oceny. Nie jest podpisana cyfrowo i nie ma
+instalatora ani automatycznych aktualizacji. Ustawienia nie są utrwalane
+między uruchomieniami. Zapisuj rysunki przed zamknięciem programu.

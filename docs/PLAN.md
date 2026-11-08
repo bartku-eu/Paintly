@@ -39,8 +39,30 @@ Zostawiono katalogi przyszłych modułów z opisami zamiast nieaktywnych atrap i
 2. **Raster i pliki — wykonano.** Bitmapa dokumentu, osobny podgląd pociągnięcia, transformacja współrzędnych DPI/zoom, podstawowy pędzel, nowe dokumenty, otwieranie i zapis PNG. Operacje plikowe poza wątkiem UI, kontrola niezapisanych zmian. Test round-trip plików i wymiarów obrazu.
 3. **Klasyczne narzędzia — wykonano.** Wspólny kontrakt i osobne implementacje: gumka, wiadro z tolerancją, pipeta, tekst, figury (linia, krzywa, prostokąt, zaokrąglony prostokąt, elipsa, trójkąt, strzałki, wielokąt), zaznaczenie prostokątne i swobodne, przesuwanie, kadrowanie. Schowek, historia ograniczona budżetem pamięci, rozmiar, obroty i odbicia. Format JPG/BMP/WebP po sprawdzeniu dostępnych kodeków. Testy zgodności operacji i undo/redo.
 4. **Pędzle artystyczne — wykonano i zaakceptowano.** Tusz, marker, aerograf, kredka, pastel, uproszczona akwarela i kaligrafia. Interpolacja próbek, stabilizacja, przezroczystość i ograniczenie alokacji. Porównanie efektów i czasu renderowania.
-5. **Dotyk i rysik — implementacja lokalna gotowa, próba sprzętowa i akceptacja do wykonania.** Sprawdzenie API Avalonia, nacisk z bezpieczną wartością zastępczą, opcjonalne rysowanie palcem, pan dwoma palcami, pinch-to-zoom, rozróżnianie wejść i ograniczanie przypadkowych dotknięć w granicach API. Testy Surface Go 2 i orientacji.
-6. **Optymalizacja i publikacja.** Pomiary 1920×1080 i 3840×2160, historia i zwalnianie zasobów, responsywność ciężkich operacji, DPI 100/125/150/200%, testy regresji oraz paczka Windows offline. Publikacja dopiero na tym etapie.
+5. **Dotyk i rysik — zaakceptowano implementację, próby sprzętowe odłożono na koniec.** Sprawdzenie API Avalonia, nacisk z bezpieczną wartością zastępczą, opcjonalne rysowanie palcem, pan dwoma palcami, pinch-to-zoom, rozróżnianie wejść i ograniczanie przypadkowych dotknięć w granicach API. Testy Surface Go 2 i orientacji.
+6. **Optymalizacja i paczka Windows — Release Candidate 0.1.1.** Pomiary 1920×1080 i 3840×2160, historia i zwalnianie zasobów, responsywność ciężkich operacji, DPI 100/125/150/200%, testy regresji oraz paczka Windows offline. 08.11.2026 użytkownik zlecił końcowe pakowanie aktualnego stanu i zapis na GitHub. Fizyczna próba Surface pozostaje do wykonania.
+
+## Pierwsza aktualizacja — plan po testach użytkownika (06.11.2026)
+
+Zakres zapisany na prośbę użytkownika. Implementacja nie została rozpoczęta; numer wersji aktualizacji pozostaje do ustalenia.
+
+1. **Priorytet: natychmiastowy i płynny ślad rysika.** Użytkownik zauważa delikatne opóźnienie śladu względem końcówki i brak płynności w porównaniu z OneNote na tym samym urządzeniu. Sprawdzić cały przebieg od próbek rysika do wyświetlenia śladu, wpływ stabilizacji i obciążenia renderowania, a następnie usunąć ustalone źródła opóźnienia. To osobne zgłoszenie od wcześniej poprawionego gubienia szybkich kresek. Kryterium odbioru: bezpośrednie, przyjemne rysowanie bez odczuwalnego ciągnięcia śladu za końcówką, ocenione przez użytkownika na urządzeniu. Zachować nacisk i ukrywanie ikon przy rysiku.
+2. **Przebudowa interfejsu (remake).** Przygotować nowocześniejszy, spójny wygląd i nowy zestaw czytelnych ikon. Usunąć ucięte suwaki i ich elementy oraz inne problemy rozmieszczenia i przycinania kontrolek. Zweryfikować pełne i kompaktowe okno, pion/poziom oraz skalowanie 100/125/150/200%. Kryterium odbioru: wszystkie elementy mieszczą się i są dostępne, a nowy wygląd uzyskuje akceptację użytkownika.
+3. **Bogatsza dolna paleta kolorów.** Rozszerzyć zestaw kolorów i dodać dostępny z dolnej palety wizualny wybór dowolnego koloru. Samo wpisywanie HEX nie spełnia tego wymagania. Kryterium odbioru: szybki wybór gotowej barwy oraz dowolnego koloru z wizualnego selektora, także w małym oknie.
+
+Kolejność prac: najpierw opóźnienie rysika, następnie przebudowa UI wraz z paletą. Ten wpis jest planem pierwszej aktualizacji, nie rozpoczęciem kolejnego etapu ani potwierdzeniem napraw.
+
+## Końcowe przygotowanie Release Candidate — zlecono 08.11.2026
+
+1. Odczytać nazwę i wersję z plików projektu. Aktualny projekt określa Paintly 0.1.1; status Release Candidate nie zmienia numeru wersji.
+2. Zbudować Release jako framework dependent, Windows x64. Przygotować zwykły folder, bez ZIP, zakładając zainstalowany wymagany .NET Runtime.
+3. Umieścić paczkę w `Releases/<NazwaFolderu>-<Wersja>`. Zgodnie z ostatnim poleceniem użytkownika ta paczka ma folder `Releases/Pixicon-0.1.1`; nazwa aplikacji pozostaje Paintly.
+4. Wszystkie pliki aplikacji umieścić w `App`, w tym `App/Paintly.exe`. Bezpośrednio w folderze wersji umieścić `Paintly.lnk`, wskazujący na ten EXE i używający jego ikony. Obok App pozostaje wyłącznie skrót.
+5. Po utworzeniu i sprawdzeniu nowej paczki usunąć zbędne pliki tymczasowe, bin/obj, stare foldery wyjściowe i wcześniejsze paczki testowe. Sprawdzić pełne ścieżki oraz brak plików śledzonych przez Git. Zachować źródła, dokumentację, konfigurację, repozytorium i nową paczkę.
+6. Po poprawnej kompilacji Release i odpowiednich testach zaktualizować STATUS.md, utworzyć czytelny commit Release Candidate i wykonać zwykły push do origin. Gotowa paczka i wyniki testów pozostają poza Git.
+7. Po porządkowaniu potwierdzić istnienie EXE i skrótu, cel, katalog roboczy i ikonę skrótu, architekturę x64 oraz framework dependent w runtimeconfig. Podać dokładny folder i wymagany .NET Runtime.
+
+To zlecenie dotyczy pakowania obecnego stanu. Poprawki pierwszej aktualizacji zapisane wyżej pozostają do osobnego rozpoczęcia.
 
 ## Ograniczenia etapu 1
 
@@ -147,3 +169,13 @@ Dodano Stage5Checks (nacisk, materiały, historia, polityka i geometria) oraz St
 - [Właściwości wskaźnika, wersja 12.1.4](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Base/Input/PointerPoint.cs)
 - [Próbki pośrednie i blokowanie gestów, wersja 12.1.4](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Base/Input/PointerEventArgs.cs)
 - [Headless: wielodotyk i symulacja DPI](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Headless/Avalonia.Headless/HeadlessWindowExtensions.cs)
+
+## Etap 6 — lokalna paczka do oceny (02.11.2026)
+
+Użytkownik zaakceptował implementację etapu 5 i odłożył próby nacisku na koniec; przed rozpoczęciem etapu 6 zapisano 28852af na GitHub. Nowe zmiany pozostają lokalne. Wykonano pomiary FHD i 4K, optymalizację wiadra, skanu alfa importu i zapisu BMP, regresje formatów pikseli/paddingu/premultiplikacji, kontrolę historii oraz anulowania zasobów. W pojedynczym lokalnym pomiarze całego wypełnienia 4K czas spadł z 6443 do 174 ms. To wynik diagnostyczny tego komputera, nie Surface.
+
+Ujednolicono motywy i stany przycisków, dodano IconButton do operacji obrazu i okien, zmniejszono suwaki ustawień, zachowując przyciski kompaktowe i stopkę. Usunięto oznaczenie etapu z produktu, dodano Cały obraz / Ctrl+0 i walidowany wybór koloru HEX. Testy Headless obejmują oba motywy, pion/poziom i 100/125/150/200% DPI; działają w osobnym procesie, aby uniknąć zależności od wątku kontynuacji testów konsolowych.
+
+WindowsPortable publikuje win-x64 z własnym .NET i bez przycinania. Publish-Windows.ps1 domyślnie uruchamia Release i testy, pakuje pełny folder, dodaje instrukcję/licencje oraz tworzy ZIP, SHA-256 i manifest z informacją o lokalnych zmianach. Artefakty są ignorowane przez Git. Uruchomiono program z rozpakowanego ZIP-a; proces ładował runtime i Skia z własnego katalogu. W zwykłym oknie sprawdzono rysowanie, cofanie, fit, HEX i motywy.
+
+Pełny zakres, wyniki, pamięć oraz ograniczenia zapisano w RELEASE-CHECKS.md. Etap 6 jest gotowy lokalnie do oceny. Pozostają próby fizycznego Surface odłożone przez użytkownika; nie wykonano publicznego wydania ani zapisu etapu 6 na GitHub. Dalsze poprawki lub wysłanie zależą od polecenia użytkownika.

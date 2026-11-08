@@ -135,4 +135,12 @@ public sealed class CanvasViewport : ScrollViewer
         foreach(var pointer in pointers) Release(pointer);
     }
     public void CancelInput() { CancelTouches(); Surface?.CancelInput(); if(policy.PenDown) policy.ReleasePen(Now); }
+    public void FitToView()
+    {
+        CancelInput();
+        if(model is null || Surface?.Document is not { } document) return;
+        double width=Math.Max(1,Bounds.Width-Padding.Left-Padding.Right),height=Math.Max(1,Bounds.Height-Padding.Top-Padding.Bottom);
+        model.Zoom=Math.Clamp(Math.Min(width/document.Width,height/document.Height)*100,10,100);
+        UpdateLayout(); Offset=default;
+    }
 }

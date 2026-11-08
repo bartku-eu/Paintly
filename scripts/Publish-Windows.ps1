@@ -1,0 +1,101 @@
+﻿[CmdletBinding()]
+param(
+    [switch]$SkipChecks,
+    [string]$PackageName
+)
+
+$ErrorActionPreference = 'Stop'
+$paintlyRepo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+Push-Location $paintlyRepo
+try {
+    if (-not $SkipChecks) {
+        & dotnet build Paintly.sln -c Release
+        if ($LASTEXITCODE -ne 0) { throw 'Kompilacja nie powiodła się.' }
+        & dotnet run --project tests/Paintly.Checks -c Release --no-build
+        if ($LASTEXITCODE -ne 0) { throw 'Testy nie przeszły.' }
+    }
+
+    $paintlyProject = Join-Path $paintlyRepo 'src/Paintly/Paintly.csproj'
+    $paintlyPropertiesJson = & dotnet msbuild $paintlyProject -nologo -getProperty:AssemblyName,Product,Version -p:Configuration=Release
+    if ($LASTEXITCODE -ne 0) { throw 'Nie można odczytać metadanych projektu.' }
+    $paintlyProperties = ($paintlyPropertiesJson -join "`n" | ConvertFrom-Json).Properties
+    $paintlyName = $paintlyProperties.Product
+    $paintlyAssembly = $paintlyProperties.AssemblyName
+    $paintlyVersion = $paintlyProperties.Version
+    if ([string]::IsNullOrWhiteSpace($PackageName)) { $PackageName = $paintlyName }
+    foreach ($paintlyPart in @($PackageName, $paintlyName, $paintlyAssembly, $paintlyVersion)) {
+        if ([string]::IsNullOrWhiteSpace($paintlyPart) -or $paintlyPart -in @('.', '..') -or
+            $paintlyPart.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or
+            $paintlyPart.EndsWith('.') -or $paintlyPart.EndsWith(' ')) {
+            throw 'Nazwa lub wersja nie nadaje się do użycia w nazwie pliku.'
+        }
+    }
+
+    $paintlyRelease = Join-Path $paintlyRepo "Releases/$PackageName-$paintlyVersion"
+    if (Test-Path -LiteralPath $paintlyRelease) {
+        throw "Folder już istnieje: $paintlyRelease. Zachowano go bez zmian; wybierz nową wersję lub przenieś poprzednią paczkę."
+    }
+    $paintlyApp = Join-Path $paintlyRelease 'App'
+    New-Item -ItemType Directory -Path $paintlyApp | Out-Null
+    & dotnet publish $paintlyProject -c Release -r win-x64 --self-contained false -p:PublishProfile=WindowsPortable -o $paintlyApp
+    if ($LASTEXITCODE -ne 0) { throw 'Przygotowanie paczki nie powiodło się.' }
+
+    foreach ($paintlyRequired in @("$paintlyAssembly.exe", "$paintlyAssembly.dll", "$paintlyAssembly.deps.json", "$paintlyAssembly.runtimeconfig.json", 'SkiaSharp.dll', 'libSkiaSharp.dll')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $paintlyApp $paintlyRequired) -PathType Leaf)) {
+            throw "Brakuje pliku: $paintlyRequired"
+        }
+    }
+    $paintlyRuntime = (Get-Content -LiteralPath (Join-Path $paintlyApp "$paintlyAssembly.runtimeconfig.json") -Raw | ConvertFrom-Json).runtimeOptions
+    $paintlyFrameworks = @($paintlyRuntime.framework) + @($paintlyRuntime.frameworks)
+    $paintlyFramework = $paintlyFrameworks | Where-Object { $_ -and $_.name -eq 'Microsoft.NETCore.App' } | Select-Object -First 1
+    if (-not $paintlyFramework -or $paintlyRuntime.includedFrameworks) {
+        throw 'Paczka nie ma oczekiwanej zależności od systemowego .NET Runtime.'
+    }
+    $paintlyBundledRuntime = Get-ChildItem -LiteralPath $paintlyApp -File -Recurse | Where-Object {
+        $_.Name -in @('coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll', 'System.Private.CoreLib.dll')
+    }
+    if ($paintlyBundledRuntime) { throw 'W paczce znaleziono nieoczekiwane pliki środowiska .NET.' }
+
+    $paintlyExe = Join-Path $paintlyApp "$paintlyAssembly.exe"
+    $paintlyReader = [IO.BinaryReader]::new([IO.File]::OpenRead($paintlyExe))
+    try {
+        $paintlyReader.BaseStream.Position = 0x3c
+        $paintlyReader.BaseStream.Position = $paintlyReader.ReadInt32()
+        if ($paintlyReader.ReadUInt32() -ne 0x00004550 -or $paintlyReader.ReadUInt16() -ne 0x8664) {
+            throw 'EXE nie jest aplikacją Windows x64.'
+        }
+    } finally { $paintlyReader.Dispose() }
+
+    $paintlyInstructions = [IO.File]::ReadAllText((Join-Path $paintlyRepo 'packaging/START.txt'))
+    $paintlyInstructions = $paintlyInstructions.Replace('{{APP_NAME}}', $paintlyName).Replace('{{VERSION}}', $paintlyVersion).Replace('{{EXE}}', "$paintlyAssembly.exe").Replace('{{RUNTIME_VERSION}}', $paintlyFramework.version)
+    [IO.File]::WriteAllText((Join-Path $paintlyApp 'START.txt'), $paintlyInstructions, [Text.UTF8Encoding]::new($true))
+    Copy-Item -LiteralPath (Join-Path $paintlyRepo 'packaging/THIRD-PARTY-NOTICES.txt') -Destination (Join-Path $paintlyApp 'THIRD-PARTY-NOTICES.txt')
+    Copy-Item -LiteralPath (Join-Path $paintlyRepo 'packaging/licenses') -Destination (Join-Path $paintlyApp 'licenses') -Recurse
+
+    $paintlyLink = Join-Path $paintlyRelease "$paintlyName.lnk"
+    $paintlyShell = New-Object -ComObject WScript.Shell
+    try {
+        $paintlyShortcut = $paintlyShell.CreateShortcut($paintlyLink)
+        $paintlyShortcut.TargetPath = $paintlyExe
+        $paintlyShortcut.WorkingDirectory = $paintlyApp
+        $paintlyShortcut.IconLocation = "$paintlyExe,0"
+        $paintlyShortcut.Description = "$paintlyName $paintlyVersion — Release Candidate"
+        $paintlyShortcut.Save()
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($paintlyShortcut)
+        $paintlyShortcut = $paintlyShell.CreateShortcut($paintlyLink)
+        if (-not (Test-Path -LiteralPath $paintlyLink -PathType Leaf) -or
+            $paintlyShortcut.TargetPath -ne $paintlyExe -or
+            $paintlyShortcut.WorkingDirectory -ne $paintlyApp -or
+            $paintlyShortcut.IconLocation -ne "$paintlyExe,0") {
+            throw 'Weryfikacja skrótu nie powiodła się.'
+        }
+    } finally {
+        if ($paintlyShortcut) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($paintlyShortcut) }
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($paintlyShell)
+    }
+    $paintlyRootEntries = @(Get-ChildItem -LiteralPath $paintlyRelease -Force)
+    if ($paintlyRootEntries.Count -ne 2) { throw 'Nieoczekiwane pliki obok folderu App i skrótu.' }
+    Write-Output "Gotowe: $paintlyRelease"
+    Write-Output "Skrót: $paintlyLink"
+    Write-Output "Wymagany .NET Runtime x64: $($paintlyFramework.version) (Microsoft.NETCore.App) lub zgodna aktualizacja tej wersji głównej."
+} finally { Pop-Location }

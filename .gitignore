@@ -3,6 +3,8 @@
 .vs/
 *.user
 tests/artifacts/
+artifacts/
+Releases/
 
 # Local machine and temporary files
 desktop.ini

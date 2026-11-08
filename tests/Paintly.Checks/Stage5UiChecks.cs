@@ -33,6 +33,10 @@ static class Stage5UiChecks
         try
         {
             Check(surface.Bounds.Width==1920 && viewport.Bounds.Width>600,"headless fixture lays out the real canvas and scroll viewer");
+            viewport.FitToView(); window.UpdateLayout();
+            Check(surface.Bounds.Width<=viewport.Bounds.Width-50 && surface.Bounds.Height<=viewport.Bounds.Height-50 && vm.Engine.Revision==0,
+                "fit-to-view uses available canvas space without changing pixels");
+            vm.Zoom=100; window.UpdateLayout();
             viewport.Offset=new Vector(200,100); window.UpdateLayout();
             using(var finger=window.TouchBegin(new(250,250)))
             {
@@ -78,7 +82,7 @@ static class Stage5UiChecks
 
             vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pędzel"); vm.DrawWithTouch=false; vm.UsePenPressure=true;
             var pen=new Pointer(Pointer.GetNextFreeId(),PointerType.Pen,true);
-            void Pen(int phase,Point point,float pressure,bool inverted=false)
+            void Pen(int phase,Point point,float pressure,bool inverted=false,bool pump=true)
             {
                 var mods=(phase==2?RawInputModifiers.None:RawInputModifiers.LeftMouseButton) | (inverted?RawInputModifiers.PenInverted|RawInputModifiers.PenEraser:RawInputModifiers.None);
                 var props=new PointerPointProperties(mods,phase==2?PointerUpdateKind.LeftButtonReleased:PointerUpdateKind.LeftButtonPressed,0,pressure,0,0);
@@ -86,8 +90,28 @@ static class Stage5UiChecks
                 if(phase==0) target.RaiseEvent(new PointerPressedEventArgs(target,pen,window,point,0,props,KeyModifiers.None));
                 if(phase==1) target.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent,target,pen,window,point,0,props,KeyModifiers.None));
                 if(phase==2) target.RaiseEvent(new PointerReleasedEventArgs(target,pen,window,point,0,props,KeyModifiers.None,MouseButton.Left));
-                Dispatcher.UIThread.RunJobs();
+                if(pump) Dispatcher.UIThread.RunJobs();
             }
+            var mouseCursor=surface.Cursor;
+            var firstPoint=new Point(260,295);
+            var secondPoint=new Point(440,295);
+            Pen(0,firstPoint,1,pump:false); Pen(2,new(300,295),0,pump:false);
+            Pen(0,secondPoint,1,pump:false); Pen(2,new(480,295),0,pump:false);
+            Pump(vm);
+            var rapidOrigin=surface.TranslatePoint(default,window)!.Value;
+            bool HasInk(Point point)=>vm.Engine.Sample((int)((point.X-rapidOrigin.X)*100/vm.Zoom),
+                (int)((point.Y-rapidOrigin.Y)*100/vm.Zoom))!=SKColors.White;
+            Check(HasInk(firstPoint) && HasInk(secondPoint),"consecutive pen strokes survive without a dispatcher turn between them");
+
+            using var hiddenCursor=new Cursor(StandardCursorType.None);
+            Pen(1,new(250,330),0);
+            Check(surface.Cursor?.ToString()==hiddenCursor.ToString() && !ReferenceEquals(surface.Cursor,mouseCursor),
+                "pen hover hides the drawing cursor");
+            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Ołówek");
+            Check(surface.Cursor?.ToString()==hiddenCursor.ToString(),"changing tools with a pen keeps the cursor hidden");
+            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pędzel");
+            window.MouseMove(new(260,330));
+            Check(ReferenceEquals(surface.Cursor,mouseCursor),"mouse movement restores the tool cursor");
             Pen(0,new(250,330),.1f); Pen(1,new(500,330),1);
             Check(vm.Engine.HasStroke,"pen pointer routes through the real pressure drawing path");
             double beforeTouchZoom=vm.Zoom; var beforeTouchOffset=viewport.Offset;
@@ -134,9 +158,16 @@ static class Stage5UiChecks
             main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(main.FindControl<ToolRail>("ToolList")!.Width==190 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "landscape layout restores labelled tools and the settings sidebar");
-            main.SetRenderScaling(1.5); main.UpdateLayout();
-            Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>0 && layoutModel.Engine.Width==1920,
-                "simulated 150% DPI keeps canvas layout and document dimensions separate");
+            foreach(double scale in new[]{1,1.25,1.5,2})
+            {
+                main.SetRenderScaling(scale); main.UpdateLayout();
+                Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>0 && layoutModel.Engine.Width==1920,
+                    $"simulated {scale*100}% DPI keeps canvas layout and document dimensions separate");
+            }
+            Avalonia.Application.Current!.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Light;
+            main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>0,"light theme preserves the editor layout");
+            Avalonia.Application.Current.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;
         }
         finally { main.Close(); Pump(layoutModel); }
     }

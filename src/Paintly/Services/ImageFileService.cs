@@ -66,9 +66,11 @@ public sealed class ImageFileService
         writer.Write(40); writer.Write(bitmap.Width); writer.Write(bitmap.Height); writer.Write((ushort)1); writer.Write((ushort)24);
         writer.Write(0); writer.Write(bytes); writer.Write(2835); writer.Write(2835); writer.Write(0); writer.Write(0);
         var row=new byte[stride];
+        var pixels=bitmap.GetPixelSpan();
         for(int y=bitmap.Height-1;y>=0;y--)
         {
-            for(int x=0;x<bitmap.Width;x++) { var c=bitmap.GetPixel(x,y); row[x*3]=c.Blue; row[x*3+1]=c.Green; row[x*3+2]=c.Red; }
+            int start=y*bitmap.RowBytes;
+            for(int x=0;x<bitmap.Width;x++) { row[x*3]=pixels[start+x*4]; row[x*3+1]=pixels[start+x*4+1]; row[x*3+2]=pixels[start+x*4+2]; }
             writer.Write(row);
         }
     }

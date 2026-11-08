@@ -1,4 +1,5 @@
 using SkiaSharp;
+using System.Runtime.InteropServices;
 namespace Paintly.Drawing;
 public sealed class SelectionRegion
 {
@@ -109,42 +110,71 @@ public sealed partial class RasterDocument
         var result=source.Copy() ?? throw new OutOfMemoryException();
         try
         {
+        // The normal engine format is BGRA8888. Span access also supports RGBA and padded rows.
+        // Uncommon imported formats are converted once, rather than crossing the native API per pixel.
+        SKBitmap? canonical=null;
+        if(source.ColorType is not (SKColorType.Bgra8888 or SKColorType.Rgba8888) || source.AlphaType==SKAlphaType.Unpremul)
+        {
+            canonical=CreateBitmap(width,height,SKColors.Transparent);
+            using var canvas=new SKCanvas(canonical); canvas.DrawBitmap(source,0,0);
+        }
+        using var converted=canonical;
+        var input=converted??source;
+        var pixels=MemoryMarshal.Cast<byte,uint>(input.GetPixelSpan()); int stride=input.RowBytes/4;
+        bool opaque=input.AlphaType==SKAlphaType.Opaque;
+        uint Packed(SKColor c)
+        {
+            uint a=c.Alpha;
+            uint r=(c.Red*a+127)/255,g=(c.Green*a+127)/255,b=(c.Blue*a+127)/255;
+            return a<<24 | g<<8 | (input.ColorType==SKColorType.Rgba8888?r | b<<16:b | r<<16);
+        }
+        uint targetPixel=pixels[y*stride+x] | (opaque?0xff000000u:0);
+        uint fillPixel=Packed(color.WithAlpha(opacity)), boundaryColor=Packed(color);
         var visited=new System.Collections.BitArray(width*height);
         var spans=new Stack<(int X,int Y)>(); spans.Push((x,y));
         using var clip=region?.CreatePath();
-        bool Matches(int px,int py)
+        bool Matches(int px,int py,ReadOnlySpan<uint> buffer)
         {
             if(visited[py*width+px] || (clip is not null && !clip.Contains(px+.5f,py+.5f))) return false;
-            var c=source.GetPixel(px,py);
-            int P(byte v,byte a)=>v*a/255;
-            return Math.Max(Math.Max(Math.Abs(P(c.Red,c.Alpha)-P(target.Red,target.Alpha)),Math.Abs(P(c.Green,c.Alpha)-P(target.Green,target.Alpha))),Math.Max(Math.Abs(P(c.Blue,c.Alpha)-P(target.Blue,target.Alpha)),Math.Abs(c.Alpha-target.Alpha)))<=tolerance;
+            uint c=buffer[py*stride+px] | (opaque?0xff000000u:0);
+            return Math.Abs((int)(c&255)-(int)(targetPixel&255))<=tolerance
+                && Math.Abs((int)((c>>8)&255)-(int)((targetPixel>>8)&255))<=tolerance
+                && Math.Abs((int)((c>>16)&255)-(int)((targetPixel>>16)&255))<=tolerance
+                && Math.Abs((int)(c>>24)-(int)(targetPixel>>24))<=tolerance;
         }
         while(spans.TryPop(out var seed))
         {
-            if(!Matches(seed.X,seed.Y)) continue;
+            if(!Matches(seed.X,seed.Y,pixels)) continue;
             int left=seed.X,right=seed.X;
-            while(left>0 && Matches(left-1,seed.Y)) left--;
-            while(right+1<width && Matches(right+1,seed.Y)) right++;
+            while(left>0 && Matches(left-1,seed.Y,pixels)) left--;
+            while(right+1<width && Matches(right+1,seed.Y,pixels)) right++;
             for(int px=left;px<=right;px++) { visited[seed.Y*width+px]=true; }
             for(int side=-1;side<=1;side+=2)
             {
                 int row=seed.Y+side;
                 if(row<0 || row>=height) continue;
                 bool inSpan=false;
-                for(int px=left;px<=right;px++) { bool match=Matches(px,row); if(match && !inSpan) spans.Push((px,row)); inSpan=match; }
+                for(int px=left;px<=right;px++) { bool match=Matches(px,row,pixels); if(match && !inSpan) spans.Push((px,row)); inSpan=match; }
             }
         }
         // Extend only one anti-aliased boundary pixel from the connected interior. Never flood
         // through a border: opaque foreign colours remain barriers, even at intersections.
-        bool Fringe(SKColor c)
+        bool Fringe(uint pixel)
         {
+            byte a=(byte)(pixel>>24);
+            SKColor c=new(a==0?(byte)0:(byte)Math.Min(255,((pixel>>16)&255)*255/a),a==0?(byte)0:(byte)Math.Min(255,((pixel>>8)&255)*255/a),a==0?(byte)0:(byte)Math.Min(255,(pixel&255)*255/a),a);
             if(target.Alpha<255) return c.Alpha>0 && c.Alpha<255;
             if(c.Alpha!=255) return false;
-            int[] a=[target.Red,target.Green,target.Blue], b=[color.Red,color.Green,color.Blue], v=[c.Red,c.Green,c.Blue];
-            int axis=Enumerable.Range(0,3).MaxBy(i=>Math.Abs(b[i]-a[i]));
-            if(b[axis]==a[axis]) return false;
-            double t=(double)(v[axis]-a[axis])/(b[axis]-a[axis]);
-            return t>0 && t<1 && Enumerable.Range(0,3).All(i=>Math.Abs(v[i]-(a[i]+t*(b[i]-a[i])))<=4);
+            int a0=(int)((targetPixel>>16)&255),a1=(int)((targetPixel>>8)&255),a2=(int)(targetPixel&255);
+            int b0=(int)((boundaryColor>>16)&255),b1=(int)((boundaryColor>>8)&255),b2=(int)(boundaryColor&255);
+            int d0=b0-a0,d1=b1-a1,d2=b2-a2;
+            int delta,value;
+            if(Math.Abs(d0)>=Math.Abs(d1) && Math.Abs(d0)>=Math.Abs(d2)) { delta=d0; value=c.Red-a0; }
+            else if(Math.Abs(d1)>=Math.Abs(d2)) { delta=d1; value=c.Green-a1; }
+            else { delta=d2; value=c.Blue-a2; }
+            if(delta==0) return false;
+            double t=(double)value/delta;
+            return t>0 && t<1 && Math.Abs(c.Red-(a0+t*d0))<=4 && Math.Abs(c.Green-(a1+t*d1))<=4 && Math.Abs(c.Blue-(a2+t*d2))<=4;
         }
         var expanded=new System.Collections.BitArray(visited);
         for(int py=0;py<height;py++) for(int px=0;px<width;px++)
@@ -152,20 +182,29 @@ public sealed partial class RasterDocument
             int i=py*width+px;
             if(visited[i] || (clip is not null && !clip.Contains(px+.5f,py+.5f))) continue;
             bool adjacent=px>0 && visited[i-1] || px+1<width && visited[i+1] || py>0 && visited[i-width] || py+1<height && visited[i+width];
-            if(adjacent && Fringe(source.GetPixel(px,py))) expanded[i]=true;
+            if(adjacent && Fringe(pixels[py*stride+px] | (opaque?0xff000000u:0))) expanded[i]=true;
         }
-        SKColor Blend(SKColor top,SKColor bottom)
+        static uint Blend(uint top,uint bottom)
         {
-            double a=top.Alpha/255d,b=bottom.Alpha/255d,alpha=a+b*(1-a);
-            if(alpha==0) return SKColors.Transparent;
-            byte Channel(byte t,byte u)=>(byte)Math.Clamp(Math.Round((t*a+u*b*(1-a))/alpha),0,255);
-            return new(Channel(top.Red,bottom.Red),Channel(top.Green,bottom.Green),Channel(top.Blue,bottom.Blue),(byte)Math.Round(alpha*255));
+            uint inverse=255-(top>>24);
+            uint Channel(int shift)=>Math.Min(255,((top>>shift)&255)+(((bottom>>shift)&255)*inverse+127)/255);
+            return Channel(24)<<24 | Channel(16)<<16 | Channel(8)<<8 | Channel(0);
         }
+        var output=MemoryMarshal.Cast<byte,uint>(result.GetPixelSpan()); int outputStride=result.RowBytes/4;
+        bool sameFormat=result.ColorType==input.ColorType && result.AlphaType!=SKAlphaType.Unpremul;
         for(int py=0;py<height;py++) for(int px=0;px<width;px++) if(expanded[py*width+px])
         {
-            var old=source.GetPixel(px,py); var fill=color.WithAlpha(opacity);
+            uint old=pixels[py*stride+px] | (opaque?0xff000000u:0);
             // Filling a transparent area goes under its partially covered outline.
-            result.SetPixel(px,py,target.Alpha<255 ? Blend(old,fill) : Blend(fill,old));
+            uint blended=target.Alpha<255 ? Blend(old,fillPixel) : Blend(fillPixel,old);
+            if(sameFormat) output[py*outputStride+px]=blended;
+            else
+            {
+                // Rare non-32-bit caller-owned input retains its original bitmap format.
+                byte a=(byte)(blended>>24);
+                byte C(int shift)=>(byte)(a==0?0:Math.Min(255,((blended>>shift)&255)*255/a));
+                result.SetPixel(px,py,input.ColorType==SKColorType.Rgba8888?new SKColor(C(0),C(8),C(16),a):new SKColor(C(16),C(8),C(0),a));
+            }
         }
         lock(sync) Install(result);
         result=null!; return true;

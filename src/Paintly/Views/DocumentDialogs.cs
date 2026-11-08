@@ -26,7 +26,7 @@ public sealed class DocumentDialogs(Window owner) : IDocumentDialogs, IDisposabl
         panel.Children.Add(new TextBlock { Text = "Szerokość" }); panel.Children.Add(width);
         panel.Children.Add(new TextBlock { Text = "Wysokość" }); panel.Children.Add(height);
         panel.Children.Add(transparent); panel.Children.Add(error);
-        var buttons = Actions(); var cancel = new Button { Content = "Anuluj" }; var create = new Button { Content = "Utwórz" };
+        var buttons = Actions(); var cancel = new Button { Content = "Anuluj" }; var create = new IconButton { Label = "Utwórz", Glyph="M12,3 L12,21 M3,12 L21,12",Classes={"primary"} };
         buttons.Children.Add(cancel); buttons.Children.Add(create); panel.Children.Add(buttons);
         var dialog = Create("Nowy dokument", panel, 450);
         cancel.Click += (_, _) => dialog.Close();
@@ -75,7 +75,7 @@ public sealed class DocumentDialogs(Window owner) : IDocumentDialogs, IDisposabl
         panel.Children.Add(new TextBlock { Text="Szerokość (px)" }); panel.Children.Add(w);
         panel.Children.Add(new TextBlock { Text="Wysokość (px)" }); panel.Children.Add(h); panel.Children.Add(aspect);
         var error=new TextBlock { Foreground=Avalonia.Media.Brushes.Salmon,TextWrapping=Avalonia.Media.TextWrapping.Wrap }; panel.Children.Add(error);
-        var actions=Actions(); var cancel=new Button { Content="Anuluj" }; var apply=new Button { Content="Skaluj" }; actions.Children.Add(cancel); actions.Children.Add(apply); panel.Children.Add(actions);
+        var actions=Actions(); var cancel=new Button { Content="Anuluj" }; var apply=new IconButton { Label="Skaluj",Glyph="M3,9 L3,3 9,3 M15,3 L21,3 21,9 M21,15 L21,21 15,21 M9,21 L3,21 3,15",Classes={"primary"} }; actions.Children.Add(cancel); actions.Children.Add(apply); panel.Children.Add(actions);
         var dialog=Create("Rozmiar obrazu",panel,470);
         cancel.Click+=(_,_)=>dialog.Close();
         apply.Click+=(_,_)=>{ try { if(w.Value is null || h.Value is null || w.Value!=decimal.Truncate(w.Value.Value) || h.Value!=decimal.Truncate(h.Value.Value)) throw new ArgumentException("Podaj całkowite wymiary."); int dw=(int)w.Value.Value,dh=(int)h.Value.Value; RasterDocument.ValidateSize(dw,dh); dialog.Close(new NewDocumentOptions(dw,dh,false)); } catch(ArgumentException e) { error.Text=e.Message; } };
@@ -106,7 +106,8 @@ public sealed class DocumentDialogs(Window owner) : IDocumentDialogs, IDisposabl
         var dialog = Create("Niezapisane zmiany", panel, 230);
         foreach (var (label, decision) in new[] { ("Anuluj", SaveDecision.Cancel), ("Nie zapisuj", SaveDecision.Discard), ("Zapisz", SaveDecision.Save) })
         {
-            var button = new Button { Content = label }; button.Click += (_, _) => dialog.Close(decision); actions.Children.Add(button);
+            Button button=decision==SaveDecision.Save ? new IconButton { Label=label,Glyph="M4,3 L18,3 21,6 21,21 3,21 3,3 Z M7,3 L7,10 17,10 17,3 M7,21 L7,14 17,14 17,21",Classes={"primary"} } : new Button { Content=label };
+            button.Click += (_, _) => dialog.Close(decision); actions.Children.Add(button);
         }
         return await dialog.ShowDialog<SaveDecision>(owner);
     }

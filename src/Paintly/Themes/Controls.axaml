@@ -1,10 +1,13 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:chrome="using:Avalonia.Controls.Chrome" xmlns:behavior="using:Paintly.Views.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="14,8"/></Style>
+  <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="12,7"/><Setter Property="Background" Value="{DynamicResource ControlBrush}"/><Setter Property="BorderThickness" Value="0"/></Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlPressedBrush}"/></Style>
+  <Style Selector="StackPanel.toolbar Button"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="ToggleButton"><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/></Style>
-  <Style Selector="Border.panel"><Setter Property="CornerRadius" Value="12"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#45657180"/><Setter Property="Padding" Value="16"/><Setter Property="Background" Value="{DynamicResource PanelBrush}"/></Style>
+  <Style Selector="Border.panel"><Setter Property="CornerRadius" Value="10"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/><Setter Property="Padding" Value="14"/><Setter Property="Background" Value="{DynamicResource PanelBrush}"/></Style>
   <Style Selector="TextBlock.muted"><Setter Property="Opacity" Value="0.6"/><Setter Property="FontSize" Value="12"/></Style>
   <Style Selector="ListBoxItem"><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Margin" Value="0,2"/></Style>
-  <Style Selector="Slider"><Setter Property="MinHeight" Value="44"/><Setter Property="Height" Value="44"/></Style><Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style> <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/>
+  <Style Selector="Slider"><Setter Property="MinHeight" Value="32"/><Setter Property="Height" Value="32"/></Style><Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style> <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/>
   <Setter Property="HorizontalContentAlignment" Value="Center"/>
   <Setter Property="VerticalContentAlignment" Value="Center"/>
  </Style>
@@ -15,7 +18,15 @@
  <Style Selector="ScrollViewer"><Setter Property="behavior:ScrollActivity.Enabled" Value="True"/><Setter Property="AllowAutoHide" Value="True"/></Style>
  <Style Selector="ScrollViewer /template/ ScrollBar"><Setter Property="Opacity" Value="0"/><Setter Property="IsHitTestVisible" Value="False"/></Style>
  <Style Selector="ScrollViewer.scrolling /template/ ScrollBar"><Setter Property="Opacity" Value="1"/><Setter Property="IsHitTestVisible" Value="True"/></Style>
-<Style Selector="Button:disabled Path.glyph"><Setter Property="Opacity" Value="0.45"/></Style><Style Selector="Button.chosen"><Setter Property="Background" Value="#2678C2"/><Setter Property="Foreground" Value="White"/></Style></Styles>
+ <Style Selector="Button.chosen"><Setter Property="Background" Value="#2678C2"/><Setter Property="Foreground" Value="White"/></Style>
+ <Style Selector="Button.chosen:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#348CD4"/><Setter Property="Foreground" Value="White"/></Style>
+ <Style Selector="Button:disabled Path.glyph"><Setter Property="Opacity" Value="0.45"/></Style>
+ <Style Selector="Button.action"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="MinHeight" Value="38"/></Style>
+ <Style Selector="Button.primary"><Setter Property="Background" Value="#2678C2"/><Setter Property="Foreground" Value="White"/></Style>
+ <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#348CD4"/></Style>
+ <Style Selector="Button.swatch:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}"/></Style>
+ <Style Selector="Button.swatch:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}"/></Style>
+</Styles>
 
 
 

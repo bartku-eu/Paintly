@@ -44,7 +44,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public double CanvasHeight => Document.Height * Zoom / 100;
     public string[] Palette { get; } = ["#399CFF", "#FFFFFF", "#17191E", "#83868D", "#FF514A", "#FFAB36", "#FFE34D", "#5DD177", "#20B6BE", "#497EFF", "#8A55E8", "#DF58D7", "#F5A0C5"];
     private IBrush color = Brush.Parse("#399CFF");
-    public IBrush SelectedColor { get => color; set { color = value; Changed(); } }
+    private string colorHex="#399CFF";
+    public IBrush SelectedColor { get => color; set { color=value; colorHex=value is ISolidColorBrush b?$"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}":"#399CFF"; Changed(); Changed(nameof(ColorHex)); Changed(nameof(IsColorHexValid)); } }
+    public string ColorHex
+    {
+        get=>colorHex;
+        set { colorHex=value??""; Changed(); Changed(nameof(IsColorHexValid)); if(IsColorHexValid) { color=Brush.Parse(colorHex); Changed(nameof(SelectedColor)); } }
+    }
+    public bool IsColorHexValid => colorHex.Length==7 && colorHex[0]=='#' && colorHex.Skip(1).All(Uri.IsHexDigit);
 }
 
 

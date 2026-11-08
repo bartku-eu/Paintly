@@ -25,7 +25,7 @@ public sealed class DrawingSurface : Control
     private MainViewModel? vm;
     private SKPoint? hover;
     private bool deferredTouchAction;
-    private bool penErasing;
+    private bool usingPen;
     private readonly DispatcherTimer airbrushTimer = new() { Interval=TimeSpan.FromMilliseconds(33) };
     public DrawingSurface()
     {
@@ -53,17 +53,25 @@ public sealed class DrawingSurface : Control
     }
     private void UpdateCursor()
     {
-        if(vm is not null) Cursor=penErasing ? ToolCursors.Get(vm.Tools.First(t=>t.Name=="Gumka"))
-            : vm.IsTextTool ? new Cursor(StandardCursorType.None) : ToolCursors.Get(vm.SelectedTool);
+        if(vm is not null) Cursor=usingPen || vm.IsTextTool ? ToolCursors.Hidden : ToolCursors.Get(vm.SelectedTool);
     }
-    private void UpdatePenCursor(PointerEventArgs e)
+    private void UpdatePointerAppearance(IPointer input)
     {
-        var properties=e.GetCurrentPoint(this).Properties;
-        bool erasing=e.Pointer.Type==PointerType.Pen && (properties.IsEraser || properties.IsInverted);
-        if(penErasing!=erasing) { penErasing=erasing; UpdateCursor(); }
+        if(input.Type==PointerType.Touch || (pointer is not null && pointer!=input)) return;
+        bool pen=input.Type==PointerType.Pen;
+        if(usingPen==pen) return;
+        usingPen=pen;
+        hover=null;
+        UpdateCursor();
+        InvalidateVisual();
     }
     private void OptionsChanged(object? sender,PropertyChangedEventArgs e) { if(e.PropertyName==nameof(MainViewModel.SelectedTool)) UpdateCursor(); InvalidateVisual(); }
-    protected override void OnPointerExited(PointerEventArgs e) { hover=null; if(pointer is null && penErasing) { penErasing=false; UpdateCursor(); } InvalidateVisual(); base.OnPointerExited(e); }
+    protected override void OnPointerEntered(PointerEventArgs e)
+    {
+        base.OnPointerEntered(e);
+        UpdatePointerAppearance(e.Pointer);
+    }
+    protected override void OnPointerExited(PointerEventArgs e) { hover=null; InvalidateVisual(); base.OnPointerExited(e); }
     public static SKPoint ToDocument(double x,double y,double viewWidth,double viewHeight,int imageWidth,int imageHeight)
         => new((float)(x*imageWidth/viewWidth),(float)(y*imageHeight/viewHeight));
     private SKPoint Position(PointerEventArgs e)
@@ -72,24 +80,24 @@ public sealed class DrawingSurface : Control
         return ToDocument(p.X,p.Y,Bounds.Width,Bounds.Height,Document!.Width,Document.Height);
     }
     private async void Fail(Exception error) { Cancel(); if(vm is not null) await vm.ReportErrorAsync(error); }
-    private ToolContext Context(MainViewModel model) => new(Document!,model.Options,model.Selection,
-        region=>model.Selection=region,model.Pick, action=>{ _=model.EditFromToolAsync(action); },InvalidateVisual);
+    private ToolContext Context(MainViewModel model, bool completeBeforeNextInput) => new(Document!,model.Options,model.Selection,
+        region=>model.Selection=region,model.Pick, action=>{ _=model.EditFromToolAsync(action,completeBeforeNextInput); },InvalidateVisual);
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        UpdatePointerAppearance(e.Pointer);
         if(pointer is not null || Document is null || vm is not { IsBusy:false } model) return;
         var properties=e.GetCurrentPoint(this).Properties;
         bool touch=e.Pointer.Type==PointerType.Touch;
         if(touch?!model.DrawWithTouch:!properties.IsLeftButtonPressed) return;
         e.PreventGestureRecognition();
-        UpdatePenCursor(e);
         try
         {
             hover=null; Focus();
             string name=e.Pointer.Type==PointerType.Pen && (properties.IsEraser || properties.IsInverted)?"Gumka":model.SelectedTool.Name;
             string key=$"{name}:{model.Shape}:{model.Lasso}";
             if(key!=toolKey) { Cancel(); tool=ToolFactory.Create(name,model.Shape,model.Lasso); toolKey=key; }
-            session=Context(model); var p=Position(e);
+            session=Context(model,e.Pointer.Type==PointerType.Pen && tool is BrushTool); var p=Position(e);
             session.Pressure=PointerPolicy.Pressure(properties.Pressure,e.Pointer.Type==PointerType.Pen,session.Options.UsePenPressure);
             deferredTouchAction=touch && tool is BucketTool or PickerTool or TextTool;
             if(deferredTouchAction) { pointer=e.Pointer; pointer.Capture(this); }
@@ -108,10 +116,11 @@ public sealed class DrawingSurface : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
+        UpdatePointerAppearance(e.Pointer);
         if(Document is null || vm?.IsBusy!=false) return;
         if(e.Pointer.Type==PointerType.Touch && pointer!=e.Pointer) return;
-        UpdatePenCursor(e);
-        hover=Position(e); InvalidateVisual();
+        bool penEraser=e.Pointer.Type==PointerType.Pen && (e.Properties.IsEraser || e.Properties.IsInverted);
+        hover=penEraser?null:Position(e); InvalidateVisual();
         if(session is null) return;
         if(pointer!=e.Pointer && tool is not PolygonTool { Pending:true } && tool is not CurveTool { Pending:true }) return;
         try
@@ -173,7 +182,8 @@ public sealed class DrawingSurface : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,vm?.IsBusy==false?hover:null,penErasing?"Gumka":vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true));
+        var preview=vm?.IsBusy==false && (!usingPen || vm.IsTextTool)?hover:null;
+        if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,preview,vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true));
     }
     private sealed class RasterOperation(Rect bounds,RasterDocument document,SelectionRegion? selection,SKPoint? hover,string? toolName,ToolOptions? options,bool crop) : ICustomDrawOperation
     {

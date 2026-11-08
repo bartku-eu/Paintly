@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Paintly.ViewModels;
@@ -41,6 +42,12 @@ public partial class MainWindow : Window
     private void MinimizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void MaximizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void CloseWindow(object? sender, RoutedEventArgs e) => Close();
+    private void FitCanvas(object? sender,RoutedEventArgs e) => Viewport.FitToView();
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if(e.Key==Key.D0 && e.KeyModifiers==KeyModifiers.Control) { Viewport.FitToView(); e.Handled=true; }
+        base.OnKeyDown(e);
+    }
     private void SelectColor(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: string hex } && DataContext is MainViewModel vm) vm.SelectedColor = Brush.Parse(hex);
@@ -55,7 +62,7 @@ public partial class MainWindow : Window
         if (Bounds.Width >= 1050) { SettingsPanel.IsVisible = !SettingsPanel.IsVisible; return; }
         var vm = (MainViewModel)DataContext!;
         ChromeDialog? dialog = null;
-        var close = new Button { Content="Gotowe", HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Right, Margin=new Thickness(12) };
+        var close = new IconButton { Label="Gotowe", Glyph="M4,12 L9,17 21,5", HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Right, Margin=new Thickness(12) };
         close.Click+=(_,_)=>dialog?.Close();
         var panel=new DockPanel(); DockPanel.SetDock(close,Dock.Bottom); panel.Children.Add(close);
         panel.Children.Add(new ToolSettingsView { DataContext=vm, Margin=new Thickness(12) }); dialog=new ChromeDialog(this,"Ustawienia",panel,340,Math.Min(650,Height*.9));

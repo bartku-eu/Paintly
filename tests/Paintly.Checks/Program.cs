@@ -6,6 +6,8 @@ using Paintly.ViewModels;
 using SkiaSharp;
 
 static void Check(bool ok, string label) { if (!ok) throw new Exception(label); Console.WriteLine("PASS " + label); }
+if(args.Contains("--ui")) { Stage5UiChecks.Run(); Console.WriteLine("UI CHECKS PASSED"); return; }
+if(args.Contains("--performance")) { Stage6Performance.Run(Path.GetFullPath("tests/artifacts"),args.Contains("--baseline")?"baseline":"current"); return; }
 var files = new ImageFileService();
 var temp = Path.Combine(Path.GetTempPath(), "Paintly-checks-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(temp);
@@ -14,6 +16,7 @@ try
     await InteractionChecks.RunAsync();
     Stage4Checks.Run(args.Contains("--brush-report") ? Path.GetFullPath("tests/artifacts") : null);
     Stage5Checks.Run();
+    Stage6Checks.Run();
     CursorAndShapeChecks.Run();
     Stage31Checks.Run();
     Stage3Checks.Run(temp);
@@ -86,7 +89,12 @@ try
     Check(!await failing.RequestCloseAsync() && failing.IsDirty && dialogs.ErrorSeen, "failed save retains dirty document and prevents closing");
 }
 finally { Directory.Delete(temp, true); }
-Stage5UiChecks.Run();
+// The UI dispatcher must be created on the same thread as the headless platform.
+// Keep the console suite's asynchronous continuations in a separate process.
+var uiStart=new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute=false };
+if(string.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath),"dotnet",StringComparison.OrdinalIgnoreCase)) uiStart.ArgumentList.Add(typeof(Stage5UiChecks).Assembly.Location);
+uiStart.ArgumentList.Add("--ui");
+using(var ui=System.Diagnostics.Process.Start(uiStart)??throw new Exception("Cannot start UI checks.")) { ui.WaitForExit(); Check(ui.ExitCode==0,"isolated UI regression suite"); }
 Console.WriteLine("ALL CHECKS PASSED");
 sealed class FakeDialogs : IDocumentDialogs
 {

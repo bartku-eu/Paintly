@@ -111,11 +111,20 @@ public sealed partial class MainViewModel
         });
         SetStatus("Wklejono w lewym górnym rogu zaznaczenia lub płótna.");
     }
-    public async Task EditFromToolAsync(Action action)
+    public async Task EditFromToolAsync(Action action, bool completeBeforeNextInput = false)
     {
         if(busy) return;
         SetBusy(true,transient:true);
-        try { await Modify(action); }
+        try
+        {
+            if(completeBeforeNextInput)
+            {
+                // Finish the pen stroke before a queued press can encounter the busy guard.
+                action();
+                RefreshDocument();
+            }
+            else await Modify(action);
+        }
         catch(Exception e) { engine.Cancel(); await dialogs.ShowErrorAsync(e.Message); }
         finally { SetBusy(false); VisualChanged?.Invoke(); }
     }

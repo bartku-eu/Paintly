@@ -8,6 +8,8 @@ namespace Paintly.Views;
 internal static class ToolCursors
 {
     private static readonly Dictionary<string,Cursor> cache=new();
+    private static Cursor? hidden;
+    public static Cursor Hidden => hidden ??= new Cursor(StandardCursorType.None);
     public static Cursor Get(ToolDescriptor tool)
     {
         if(cache.TryGetValue(tool.Name,out var cursor)) return cursor;

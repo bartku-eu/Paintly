@@ -1,8 +1,14 @@
 <Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Paintly.App" RequestedThemeVariant="Dark">
  <Application.Resources>
   <ResourceDictionary><ResourceDictionary.ThemeDictionaries>
-   <ResourceDictionary x:Key="Dark"><SolidColorBrush x:Key="ShellBrush">#1B2631</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#222F3B</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#121B24</SolidColorBrush></ResourceDictionary>
-   <ResourceDictionary x:Key="Light"><SolidColorBrush x:Key="ShellBrush">#F2F5F9</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#DCE3EC</SolidColorBrush></ResourceDictionary>
+   <ResourceDictionary x:Key="Dark">
+    <SolidColorBrush x:Key="ShellBrush">#192530</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#202F3C</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#101922</SolidColorBrush>
+    <SolidColorBrush x:Key="ControlBrush">#293B4A</SolidColorBrush><SolidColorBrush x:Key="ControlHoverBrush">#344D60</SolidColorBrush><SolidColorBrush x:Key="ControlPressedBrush">#254B6D</SolidColorBrush><SolidColorBrush x:Key="EdgeBrush">#354958</SolidColorBrush>
+   </ResourceDictionary>
+   <ResourceDictionary x:Key="Light">
+    <SolidColorBrush x:Key="ShellBrush">#EFF3F7</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#DDE5ED</SolidColorBrush>
+    <SolidColorBrush x:Key="ControlBrush">#E4EBF2</SolidColorBrush><SolidColorBrush x:Key="ControlHoverBrush">#D4E4F2</SolidColorBrush><SolidColorBrush x:Key="ControlPressedBrush">#BDD8EE</SolidColorBrush><SolidColorBrush x:Key="EdgeBrush">#CCD8E3</SolidColorBrush>
+   </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries></ResourceDictionary>
  </Application.Resources>
  <Application.Styles><FluentTheme/><StyleInclude Source="avares://Paintly/Themes/Controls.axaml"/></Application.Styles>
