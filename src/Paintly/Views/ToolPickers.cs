@@ -17,7 +17,7 @@ public static class ToolPickers
     public static string[] ShapePaths { get; } = ShapeCatalog.Items.Select(s=>s.IconPath).ToArray();
     public static Control Icon(string data,Control owner,double size=24)
     {
-        var icon=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Width=size,Height=size,Stretch=Stretch.Uniform,StrokeThickness=1.7,VerticalAlignment=VerticalAlignment.Center };
+        var icon=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Width=size,Height=size,Stretch=Stretch.Uniform,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center };
         icon.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,new Binding("Foreground") { Source=owner }); return icon;
     }
     public static Control Shapes(MainViewModel vm,Action? close=null)
@@ -36,23 +36,58 @@ public static class ToolPickers
     }
     public static Control Brushes(MainViewModel vm,Action close)
     {
-        var panel=new StackPanel { Spacing=4,Width=228 };
-        panel.Children.Add(new TextBlock { Text="Narzędzia rysowania",FontWeight=FontWeight.SemiBold,Margin=new Thickness(8) });
+        var panel=new StackPanel { Spacing=12,Width=300 };
+        var header=new Grid { ColumnDefinitions=new ColumnDefinitions("*,Auto") };
+        var titles=new StackPanel { Spacing=1 };
+        titles.Children.Add(new TextBlock { Text="Pędzle",FontSize=16,FontWeight=FontWeight.SemiBold });
+        titles.Children.Add(new TextBlock { Text="Wybierz wariant rysowania",FontSize=11,Opacity=.6 });
+        header.Children.Add(titles);
+        var count=new TextBlock { Text="9 wariantów",FontSize=10.5,Opacity=.5,VerticalAlignment=VerticalAlignment.Center };
+        Grid.SetColumn(count,1); header.Children.Add(count);
+        panel.Children.Add(header);
+        var grid=new WrapPanel { Orientation=Orientation.Horizontal,ItemWidth=98,ItemHeight=86 };
         foreach(var item in vm.Tools.Where(t=>t.Group=="Rysowanie" && t.Name!="Gumka"))
         {
-            var button=new Button { HorizontalAlignment=HorizontalAlignment.Stretch,HorizontalContentAlignment=HorizontalAlignment.Left,IsEnabled=item.IsAvailable };
+            var button=new Button { Width=94,Height=82,IsEnabled=item.IsAvailable,Classes={"brushTile"} };
+            button.Classes.Set("chosen",vm.ActiveBrush==item);
             AutomationProperties.SetName(button,item.Name); ToolTip.SetTip(button,item.Hint);
-            button.Content=new StackPanel { Orientation=Orientation.Horizontal,Spacing=12,Children={Icon(item.Path,button),new TextBlock { Text=item.Name,VerticalAlignment=VerticalAlignment.Center }} };
-            button.Click+=(_,_)=>{ vm.SelectedTool=item; close(); }; panel.Children.Add(button);
+            var stack=new StackPanel { Spacing=5,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center };
+            stack.Children.Add(Icon(item.Path,button,26));
+            stack.Children.Add(new TextBlock { Text=item.Name,FontSize=11,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=90 });
+            button.Content=stack;
+            button.Click+=(_,_)=>{ vm.SelectedTool=item; close(); };
+            grid.Children.Add(button);
         }
+        panel.Children.Add(grid);
+        panel.Children.Add(new Border { Height=1,Background=Resource("PopupEdgeBrush","#4D7FB8E8"),Margin=new Thickness(0,2) });
+        panel.Children.Add(new TextBlock { Text="Aktywny: "+vm.ActiveBrush.Name,FontSize=11,Opacity=.7,Margin=new Thickness(2,0) });
         return panel;
     }
     public static void Show(Control target,MainViewModel vm,bool shapes)
     {
         var flyout=new Flyout { Placement=PlacementMode.RightEdgeAlignedTop };
-        flyout.Content=new ScrollViewer { Content=shapes?Shapes(vm,flyout.Hide):Brushes(vm,flyout.Hide),MaxHeight=Math.Max(160,Math.Min(420,(TopLevel.GetTopLevel(target)?.Bounds.Height??600)*.75)),HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled };
+        var content=new ScrollViewer
+        {
+            Content=shapes?Shapes(vm,flyout.Hide):Brushes(vm,flyout.Hide),
+            MaxHeight=Math.Max(160,Math.Min(430,(TopLevel.GetTopLevel(target)?.Bounds.Height??600)*.72)),
+            HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility=ScrollBarVisibility.Auto
+        };
+        flyout.Content=Glass(content);
         flyout.ShowAt(target);
     }
+    public static Border Glass(Control content) => new()
+    {
+        Background=Resource("FlyoutBrush","#F21B2530"),
+        BorderBrush=Resource("PopupEdgeBrush","#4D7FB8E8"),
+        BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(16),Padding=new Thickness(14),
+        Margin=new Thickness(12),
+        BoxShadow=new BoxShadows(new BoxShadow { OffsetX=0,OffsetY=12,Blur=32,Spread=0,Color=Color.Parse("#70000000") }),
+        Child=content
+    };
+    private static IBrush Resource(string key,string fallback)
+        => Avalonia.Application.Current is { } app && app.TryGetResource(key,app.ActualThemeVariant,out var value) && value is IBrush brush
+            ? brush : Brush.Parse(fallback);
 }
 public sealed class ShapePicker : ContentControl
 {
@@ -97,32 +132,33 @@ public sealed class ToolRail : ScrollViewer
     {
         if(vm is null) return;
         panel.Children.Clear(); bool compact=Width<100;
-        var visible=new[]{vm.ActiveBrush}.Concat(vm.Tools.Where(t=>t.Group!="Rysowanie" || t.Name=="Gumka"));
-        foreach(var item in visible)
+        Add(vm.ActiveBrush);
+        Add(vm.Tools.First(t=>t.Name=="Gumka"));
+        foreach(var item in vm.Tools.Where(t=>t.Group!="Rysowanie")) Add(item);
+
+        void Add(ToolDescriptor item)
         {
             bool shapes=item.Name=="Figury",group=shapes||item==vm.ActiveBrush;
             var row=new Grid { Width=compact?44:Width };
-            var main=new HoldToolButton { Padding=new Thickness(compact?10:10,8),HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch,HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=44,Height=44,Tag=item.Name };
+            var main=new HoldToolButton { Padding=compact?new Thickness(0):new Thickness(10,8),HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=44,Height=44,Tag=item.Name };
             var label=shapes?vm.Shapes[vm.ShapeIndex]:item.Name;
             AutomationProperties.SetName(main,label); ToolTip.SetTip(main,group?label+" · przytrzymaj, aby wybrać wariant (klawiatura: Alt+↓)":label);
             main.Classes.Set("chosen",vm.SelectedTool==item);
-            var body=new StackPanel { Orientation=Orientation.Horizontal,Spacing=12 };
-            body.Children.Add(ToolPickers.Icon(shapes?ToolPickers.ShapePaths[vm.ShapeIndex]:item.Path,main,compact?20:24));
+            var body=new StackPanel { Orientation=Orientation.Horizontal,Spacing=12,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=compact?HorizontalAlignment.Center:HorizontalAlignment.Left };
+            body.Children.Add(ToolPickers.Icon(shapes?ToolPickers.ShapePaths[vm.ShapeIndex]:item.Path,main,compact?20:22));
             if(!compact) body.Children.Add(new TextBlock { Text=label,VerticalAlignment=VerticalAlignment.Center,MaxWidth=110,TextTrimming=TextTrimming.CharacterEllipsis });
             var face=new Grid(); face.Children.Add(body);
+            Border? indicator=null;
             if(group)
-            {
-                var indicator=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse("M0,0 L6,0 6,6 Z"),Width=6,Height=6,Stretch=Stretch.Fill,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,1,1) };
-                indicator.Bind(Avalonia.Controls.Shapes.Shape.FillProperty,new Binding("Foreground") { Source=main }); face.Children.Add(indicator);
-            }
+                indicator=new Border { Width=8,Height=8,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,
+                    CornerRadius=new CornerRadius(4,0,5,0),
+                    Background=vm.SelectedTool==item?Avalonia.Media.Brushes.White:Avalonia.Media.Brush.Parse("#399CFF"),Opacity=vm.SelectedTool==item?1:.6 };
             main.Content=face;
             main.Click+=(_,_)=>{ vm.SelectedTool=item; panel.Children.OfType<Grid>().SelectMany(g=>g.Children).OfType<HoldToolButton>().FirstOrDefault(b=>Equals(b.Tag,item.Name))?.Focus(); };
-            if(group)
-            {
-                main.Hold=()=>ToolPickers.Show(main,vm,shapes);
-
-            }
-            row.Children.Add(main); panel.Children.Add(row);
+            if(group) main.Hold=()=>ToolPickers.Show(main,vm,shapes);
+            row.Children.Add(main);
+            if(indicator is not null) row.Children.Add(indicator);
+            panel.Children.Add(row);
         }
     }
 }

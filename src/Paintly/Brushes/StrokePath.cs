@@ -6,20 +6,23 @@ namespace Paintly.Brushes;
 public sealed class StrokePath
 {
     private readonly Action<SKPoint, float, float> stamp;
-    private readonly float spacing, smoothing;
-    private SKPoint raw, filtered, output, lastStamp;
+    private readonly float spacing, smoothing, maxLag;
+    private SKPoint raw, filtered, output, lastStamp, lastMoveDirection;
     private float rawRemaining = 1, dabRemaining, distance;
     private float rawPressure, filteredPressure, outputPressure;
-    private bool finished;
+    private float directionRun = 2;
+    private bool limitLag = true, moved, finished;
 
     public StrokePath(SKPoint start, float spacing, float stabilization, Action<SKPoint, float> stamp)
         : this(start, spacing, stabilization, (point, distance, _) => stamp(point, distance), 1) { }
 
-    public StrokePath(SKPoint start, float spacing, float stabilization, Action<SKPoint, float, float> stamp, float pressure = 1)
+    public StrokePath(SKPoint start, float spacing, float stabilization, Action<SKPoint, float, float> stamp,
+        float pressure = 1, float maxLag = float.PositiveInfinity)
     {
         this.stamp = stamp;
         this.spacing = Math.Max(.1f, spacing);
         dabRemaining = this.spacing;
+        this.maxLag = float.IsFinite(maxLag) && maxLag > 0 ? maxLag : float.PositiveInfinity;
         float strength = Math.Clamp(stabilization, 0, 100) / 100;
         smoothing = strength == 0 ? 1 : 1 - MathF.Exp(-1 / (.25f + strength * strength * 18));
         raw = filtered = output = lastStamp = start;
@@ -29,6 +32,8 @@ public sealed class StrokePath
 
     public SKPoint Position => filtered;
     public float Pressure => filteredPressure;
+    /// <summary>Distance between the newest raw sample and the smoothed pen tip.</summary>
+    public float VisualLag => SKPoint.Distance(raw, filtered);
     private static SKPoint Scale(SKPoint point, float amount) => new(point.X * amount, point.Y * amount);
     public void Move(SKPoint point, float pressure = 1)
     {
@@ -39,11 +44,20 @@ public sealed class StrokePath
         if (length < .0001f) { rawPressure = filteredPressure = pressure; return; }
         float total = length, initialPressure = rawPressure;
         var direction = Scale(point - from, 1 / length);
+        // A real stroke keeps moving in one direction; hand jitter reverses it. Heavy smoothing is
+        // valuable for the latter and harmful for the former, so the lag bound only engages when
+        // the pointer has moved consistently for a few samples.
+        bool consistent = lastMoveDirection != default && direction.X * lastMoveDirection.X + direction.Y * lastMoveDirection.Y > .5f;
+        directionRun = consistent ? directionRun + 1 : 1;
+        lastMoveDirection = direction;
+        limitLag = !moved || directionRun >= 2;
+        moved = true;
         while (length >= rawRemaining)
         {
             from += Scale(direction, rawRemaining);
             length -= rawRemaining;
             filtered += Scale(from - filtered, smoothing);
+            LimitLag(from);
             float sampledPressure = initialPressure + (pressure - initialPressure) * (1 - length / total);
             filteredPressure += (sampledPressure - filteredPressure) * smoothing;
             Deposit(filtered, filteredPressure);
@@ -52,6 +66,19 @@ public sealed class StrokePath
         rawRemaining -= length;
         raw = point;
         rawPressure = pressure;
+    }
+
+    /// <summary>
+    /// Stabilization still removes tremor, but the drawn tip may never trail the raw sample by more
+    /// than <see cref="maxLag"/>. Without this bound the low-pass lag grows with speed and the ink
+    /// visibly follows the pen instead of staying under its tip.
+    /// </summary>
+    private void LimitLag(SKPoint target)
+    {
+        if (!limitLag || float.IsPositiveInfinity(maxLag)) return;
+        var lag = filtered - target;
+        float distance = SKPoint.Distance(filtered, target);
+        if (distance > maxLag) filtered = target + Scale(lag, maxLag / distance);
     }
 
     private void Deposit(SKPoint point, float pressure)

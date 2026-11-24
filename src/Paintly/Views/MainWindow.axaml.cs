@@ -52,6 +52,13 @@ public partial class MainWindow : Window
     {
         if (sender is Button { Tag: string hex } && DataContext is MainViewModel vm) vm.SelectedColor = Brush.Parse(hex);
     }
+    private async void OpenColorPicker(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        var current = vm.SelectedColor is ISolidColorBrush brush ? brush.Color : Colors.Black;
+        var chosen = await ColorPickerDialog.ShowAsync(this, current, vm.Palette);
+        if (chosen is { } color) vm.SelectedColor = new SolidColorBrush(color);
+    }
     private void ToggleTheme(object? sender, RoutedEventArgs e)
     {
         if (Application.Current is { } app) app.RequestedThemeVariant = app.ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;

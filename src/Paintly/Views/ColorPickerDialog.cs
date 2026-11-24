@@ -1,0 +1,25 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+
+namespace Paintly.Views;
+
+/// <summary>Visual HSV picker opened from the bottom palette; HEX stays available for precision.</summary>
+public static class ColorPickerDialog
+{
+    public static async Task<Color?> ShowAsync(Window owner, Color initial, IReadOnlyList<string>? quickColors = null)
+    {
+        var view = new ColorPickerView(initial, quickColors);
+        var actions = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Spacing = 8, Margin = new Avalonia.Thickness(18, 12, 18, 18) };
+        var cancel = new Button { Content = "Anuluj" };
+        var apply = new IconButton { Label = "Zastosuj", Glyph = "M4,12 L9,17 21,5", Classes = { "primary" } };
+        actions.Children.Add(cancel); actions.Children.Add(apply);
+        var body = new DockPanel();
+        DockPanel.SetDock(actions, Dock.Bottom);
+        body.Children.Add(actions);
+        body.Children.Add(new ScrollViewer { Content = new StackPanel { Margin = new Avalonia.Thickness(18, 16, 18, 0), Children = { view } }, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
+        var dialog = new ChromeDialog(owner, "Kolor", body, 380, 580);
+        cancel.Click += (_, _) => dialog.Close(null);
+        apply.Click += (_, _) => { Color? result = view.Value; dialog.Close(result); };
+        return await dialog.ShowDialog<Color?>(owner);
+    }
+}

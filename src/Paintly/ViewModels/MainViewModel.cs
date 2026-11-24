@@ -9,18 +9,18 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));
     public DocumentInfo Document => new(Engine.Width, Engine.Height);
     public IReadOnlyList<ToolDescriptor> Tools { get; } = new[] {
-        new ToolDescriptor("Pędzel", "M3,20 L7,14 17,4 21,8 11,18 Z M7,14 L11,18", "Rysowanie"),
-        new("Ołówek", "M4,20 L5,15 17,3 21,7 9,19 Z", "Rysowanie"),
-        new("Tusz", "M12,2 L20,15 12,22 4,15 Z M12,8 L12,17", "Rysowanie"),
-        new("Marker", "M4,19 L7,13 17,3 21,7 11,17 Z M3,22 L11,22", "Rysowanie"),
-        new("Aerograf", "M4,15 L14,5 19,10 9,20 Z M18,3 L21,2 M21,6 L24,6", "Rysowanie"),
-        new("Kredka", "M4,21 L6,14 16,4 20,8 10,18 Z", "Rysowanie"),
-        new("Pastel", "M3,17 L14,6 21,13 10,24 Z M14,6 L17,3 24,10 21,13", "Rysowanie"),
-        new("Akwarela", "M12,2 C12,8 4,11 4,16 A8,8 0 0 0 20,16 C20,11 12,8 12,2 Z", "Rysowanie"),
-        new("Kaligrafia", "M12,2 L17,17 22,21 2,21 7,17 Z M12,8 L12,21", "Rysowanie"),
-        new("Gumka", "M3,15 L14,4 22,12 11,23 3,15 Z M8,10 L16,18", "Rysowanie"),
-        new("Wiadro", "M3,12 L12,3 21,12 12,21 Z M3,12 L21,12 M20,16 L22,21", "Edycja"),
-        new("Pipeta", "M3,21 L6,15 17,4 21,8 10,19 Z M14,3 L22,11", "Edycja"),
+        new ToolDescriptor("Pędzel", "M3,21 C3,18 4,16 6,15 L15,6 19,10 10,19 C9,21 7,22 4,22 Z M15,6 L19,10 M6,15 L10,19", "Rysowanie"),
+        new("Ołówek", "M4,20 L4.8,15.8 16,4.6 19.4,8 8.2,19.2 Z M4.8,15.8 L8.2,19.2 M14.8,6 L18.2,9.4", "Rysowanie"),
+        new("Tusz", "M12,2 L18,14 12,22 6,14 Z M12,8 L12,17", "Rysowanie"),
+        new("Marker", "M5,20 L7,14 16,5 20,9 11,18 Z M4,22 L12,22 M17,4 L20,7", "Rysowanie"),
+        new("Aerograf", "M9,8 L9,21 16,21 16,8 Z M9,8 L9,5 16,5 16,8 M12.5,3 L12.5,5 M19,4 L21,2 M20,9 L22,9 M19,13 L21,15", "Rysowanie"),
+        new("Kredka", "M5,21 L7,14 16,5 20,9 11,18 Z M7,14 L11,18 M9,10 L13,14", "Rysowanie"),
+        new("Pastel", "M6,19 L14,11 17,14 9,22 Z M14,11 L16,8 20,12 17,15", "Rysowanie"),
+        new("Akwarela", "M12,3 C12,9 5,12 5,16 A7,7 0 0 0 19,16 C19,12 12,9 12,3 Z M9,16 A3,3 0 0 0 12,19", "Rysowanie"),
+        new("Kaligrafia", "M12,2 L16,9 12,22 8,9 Z M12,2 L12,22 M8,9 L16,9", "Rysowanie"),
+        new("Gumka", "M3,16 L13,6 21,14 14,21 10,21 3,17 Z M9,10 L17,18", "Rysowanie"),
+        new("Wiadro", "M4,12 L12,4 20,12 12,20 Z M4,12 L20,12 M6,11 C7,5 17,5 18,11 M18,16 L20,21", "Edycja"),
+        new("Pipeta", "M3,21 L3,17 13,7 17,11 7,21 Z M12,4 L20,12 M16,2 L22,8 20,10 14,4 Z", "Edycja"),
         new("Tekst", "M3,4 L21,4 M12,4 L12,22 M8,22 L16,22", "Edycja"),
         new("Figury", "M3,3 L14,3 14,14 3,14 Z M17,12 L23,23 11,23 Z", "Edycja"),
         new("Zaznaczanie", "M3,8 L3,3 8,3 M16,3 L21,3 21,8 M21,16 L21,21 16,21 M8,21 L3,21 3,16", "Edycja"),
@@ -42,7 +42,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public bool PalmProtection { get=>palmProtection; set { if(palmProtection==value) return; palmProtection=value; Changed(); CancelInteraction?.Invoke(); } }
     public double CanvasWidth => Document.Width * Zoom / 100;
     public double CanvasHeight => Document.Height * Zoom / 100;
-    public string[] Palette { get; } = ["#399CFF", "#FFFFFF", "#17191E", "#83868D", "#FF514A", "#FFAB36", "#FFE34D", "#5DD177", "#20B6BE", "#497EFF", "#8A55E8", "#DF58D7", "#F5A0C5"];
+    public string[] Palette { get; } =
+    [
+        "#17191E", "#4A4A4A", "#8A8A8A", "#D9D9D9", "#FFFFFF",
+        "#7F1D1D", "#DC2626", "#FF514A", "#F97316", "#FFAB36", "#FFE34D",
+        "#14532D", "#5DD177", "#20B6BE", "#22D3EE",
+        "#1E3A8A", "#2563EB", "#399CFF", "#6366F1", "#8A55E8", "#DF58D7",
+        "#92400E", "#C08457", "#F5A0C5"
+    ];
     private IBrush color = Brush.Parse("#399CFF");
     private string colorHex="#399CFF";
     public IBrush SelectedColor { get => color; set { color=value; colorHex=value is ISolidColorBrush b?$"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}":"#399CFF"; Changed(); Changed(nameof(ColorHex)); Changed(nameof(IsColorHexValid)); } }

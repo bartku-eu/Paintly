@@ -7,6 +7,7 @@ using SkiaSharp;
 
 static void Check(bool ok, string label) { if (!ok) throw new Exception(label); Console.WriteLine("PASS " + label); }
 if(args.Contains("--ui")) { Stage5UiChecks.Run(); Console.WriteLine("UI CHECKS PASSED"); return; }
+if(args.Contains("--screenshot")) { ScreenshotMode.Run(Path.GetFullPath("tests/artifacts/ui")); return; }
 if(args.Contains("--performance")) { Stage6Performance.Run(Path.GetFullPath("tests/artifacts"),args.Contains("--baseline")?"baseline":"current"); return; }
 var files = new ImageFileService();
 var temp = Path.Combine(Path.GetTempPath(), "Paintly-checks-" + Guid.NewGuid().ToString("N"));
@@ -15,6 +16,8 @@ try
 {
     await InteractionChecks.RunAsync();
     Stage4Checks.Run(args.Contains("--brush-report") ? Path.GetFullPath("tests/artifacts") : null);
+    StrokeLatencyChecks.Run();
+    ColorPickerChecks.Run();
     Stage5Checks.Run();
     Stage6Checks.Run();
     CursorAndShapeChecks.Run();

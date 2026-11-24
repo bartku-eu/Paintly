@@ -20,7 +20,9 @@ Przytrzymaj przycisk grupy pędzli lub figur, aby wybrać wariant.
 Klawiatura: ustaw fokus na grupie, następnie Alt+strzałka w dół lub F4.
 Ustawienia narzędzia są w panelu po prawej albo pod ikoną w dolnej belce.
 Tekst pojawia się pod kursorem; kliknięcie umieszcza go na obrazie.
-Własny kolor można wpisać w ustawieniach jako #RRGGBB.
+Dolna paleta ma 24 kolory. Własny kolor można wpisać w ustawieniach jako
+#RRGGBB albo wybrać wizualnie przyciskiem z gradientem w stopce lub
+przyciskiem „Wybierz kolor…” w ustawieniach.
 
 Nacisk rysika i ograniczanie przypadkowego dotyku są domyślnie włączone.
 Opcjonalne rysowanie palcem można włączyć w ustawieniach. Dwa palce służą

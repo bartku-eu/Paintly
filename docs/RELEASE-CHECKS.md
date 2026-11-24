@@ -1,6 +1,16 @@
 # Paintly — Release Candidate Windows
 
-## Aktualna paczka — 08.11.2026
+## Aktualna paczka — 23.11.2026
+
+Paintly 0.1.2 to lokalna paczka testowa pierwszej aktualizacji. Folder `Releases/Paintly-0.1.2` zawiera `App` z 45 plikami (w tym `START.txt`, notices i licencje) oraz `Paintly.lnk` bezpośrednio obok. Skrót wskazuje `App/Paintly.exe`, używa jego ikony i ma katalog roboczy `App`; cel, katalog i ikonę odczytano ponownie po utworzeniu. Obok `App` nie ma innych plików.
+
+Publikacja Release, win-x64, framework dependent, bez ZIP i bez dołączonego .NET. `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` 10.0.0; w `App` nie ma `coreclr.dll`, `hostfxr.dll` ani `hostpolicy.dll`. Wymagany jest .NET Runtime 10.0 x64 (minimum 10.0.0 lub zgodna aktualizacja 10.0.x). EXE sprawdzono jako PE x64.
+
+Kompilacja Release zakończyła się bez błędów i ostrzeżeń. Pełny zestaw Paintly.Checks, w tym izolowany proces UI oraz nowe `StrokeLatencyChecks` i `ColorPickerChecks`, przeszedł. Po pakowaniu usunięto bin/obj, `tests/artifacts` i core dumpy; obie paczki (`Paintly-0.1.2` i `Pixicon-0.1.1`) zachowano zgodnie z decyzją użytkownika. Paczki są ignorowane przez Git.
+
+Zakres 0.1.2: ograniczenie opóźnienia śladu rysika, odświeżenie interfejsu oraz paleta 24 kolorów z wizualnym wyborem koloru. Po pierwszych testach paczkę odświeżono: picker koloru na końcu palety, panel pędzli 3×3 z półprzezroczystym tłem, własny pasek zoomu bez ucięcia oraz menu z ikonami i skrótami. Zrzuty ekranu: [SCREENSHOTS.md](SCREENSHOTS.md). Fizyczne opóźnienie, nacisk, gesty i palm rejection pozostają do potwierdzenia na Surface; nie deklarujemy ich wyniku. Procedura: [SURFACE-TESTS.md](SURFACE-TESTS.md).
+
+## Paczka 0.1.1 — 08.11.2026
 
 Paintly 0.1.1 ma status Release Candidate. Paczka jest zwykłym folderem `Releases/Pixicon-0.1.1`, zgodnie z nazwą folderu wskazaną przez użytkownika. Wszystkie pliki aplikacji, instrukcja i licencje są w `App`; obok znajduje się wyłącznie `Paintly.lnk`, wskazujący na `App/Paintly.exe` i korzystający z jego ikony. Nazwa aplikacji w projekcie pozostaje Paintly.
 
@@ -9,8 +19,6 @@ Publikacja Release, win-x64, framework dependent, bez ZIP i bez dołączonego .N
 Kompilacja Release zakończyła się bez błędów i ostrzeżeń. Pełny zestaw Paintly.Checks, w tym izolowany proces UI i regresja kolejnych szybkich kresek rysika, przeszedł. Paczka jest ignorowana przez Git; zapis Release Candidate w repozytorium dotyczy źródeł, dokumentacji, profilu i skryptu publikowania.
 
 Po końcowym porządkowaniu ponownie potwierdzono istnienie EXE i skrótu, jego cel, katalog roboczy oraz ikonę, architekturę x64 i zależność od systemowego runtime. App zawiera 45 plików wraz z instrukcją i licencjami; folder wersji zawiera tylko App i Paintly.lnk. Foldery bin/obj obu projektów, poprzednią paczkę Paintly-0.1.1 oraz lokalne pliki pomocnicze z artifacts przeniesiono do Kosza po sprawdzeniu ścieżek i braku plików śledzonych przez Git. Oczyszczony katalog wymaga ponownej kompilacji przed uruchamianiem testów ze źródeł.
-
-Opóźnienie śladu rysika, remake interfejsu i bogatsza wizualna paleta pozostają zakresem pierwszej aktualizacji. Nie zostały naprawione przez samo przygotowanie RC. Weryfikacja sprzętowa pozostaje w [SURFACE-TESTS.md](SURFACE-TESTS.md).
 
 ## Historia pierwszej paczki i pomiarów
 

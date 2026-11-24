@@ -1,0 +1,124 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Paintly.Services;
+using Paintly.ViewModels;
+using Paintly.Views;
+
+static class ScreenshotMode
+{
+    public static void Run(string directory)
+    {
+        AppBuilder.Configure<Paintly.App>().UseSkia()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            .SetupWithoutStarting();
+        Directory.CreateDirectory(directory);
+        using var vm = new MainViewModel(new Dialogs());
+        var window = new MainWindow { DataContext = vm, Width = 1240, Height = 820 };
+        window.Show(); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-dark.png"));
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-light.png"));
+        window.Width = 800; window.Height = 1050; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-compact.png"));
+        var dialog = new ChromeDialog(window, "Ustawienia", new ToolSettingsView { DataContext = vm, Margin = new Thickness(12) }, 340, Math.Min(650, window.Height * .9));
+        dialog.Show(); dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(dialog, Path.Combine(directory, "settings.png"));
+        if (dialog.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is { } settingsScroll)
+        {
+            settingsScroll.Offset = new Vector(0, settingsScroll.Extent.Height);
+            dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Capture(dialog, Path.Combine(directory, "settings-color.png"));
+        }
+        dialog.Close();
+        var pickerView = new ColorPickerView(Avalonia.Media.Color.Parse("#399CFF"), vm.Palette);
+        var pickerActions = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(18, 12, 18, 18) };
+        pickerActions.Children.Add(new Button { Content = "Anuluj" });
+        pickerActions.Children.Add(new IconButton { Label = "Zastosuj", Glyph = "M4,12 L9,17 21,5", Classes = { "primary" } });
+        var pickerBody = new DockPanel();
+        DockPanel.SetDock(pickerActions, Dock.Bottom);
+        pickerBody.Children.Add(pickerActions);
+        pickerBody.Children.Add(new ScrollViewer { Content = new StackPanel { Margin = new Thickness(18, 16, 18, 0), Children = { pickerView } }, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
+        var colorDialog = new ChromeDialog(window, "Kolor", pickerBody, 380, 580);
+        colorDialog.Show(); colorDialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(colorDialog, Path.Combine(directory, "color-picker.png"));
+        colorDialog.Close();
+        var brushes = new Window { Width = 380, Height = 540, Background = Avalonia.Media.Brush.Parse("#31465A"), Content = ToolPickers.Glass(ToolPickers.Brushes(vm, () => { })) };
+        brushes.Show(); brushes.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(brushes, Path.Combine(directory, "brushes.png"));
+        brushes.Close();
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        window.Width = 1240; window.Height = 820; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        var darkBrushes = new Window { Width = 380, Height = 540, Background = Avalonia.Media.Brush.Parse("#31465A"), Content = ToolPickers.Glass(ToolPickers.Brushes(vm, () => { })) };
+        darkBrushes.Show(); darkBrushes.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(darkBrushes, Path.Combine(directory, "brushes-dark.png"));
+        darkBrushes.Close();
+        if (window.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Menu aplikacji") is { Flyout: MenuFlyout menuFlyout } menuButton)
+        {
+            menuFlyout.ShowAt(menuButton); Dispatcher.UIThread.RunJobs();
+            Thread.Sleep(400); Dispatcher.UIThread.RunJobs();
+            if (TopLevel.GetTopLevel(menuFlyout.Popup.Child) is { } menuPopup)
+                Capture(menuPopup, Path.Combine(directory, "menu.png"));
+            menuFlyout.Hide(); Dispatcher.UIThread.RunJobs();
+        }
+        window.Close();
+        // The Skia headless backend can crash in native shutdown after a successful capture on Linux.
+        Environment.Exit(0);
+    }
+    private static MenuItem MenuItem(string header, string? gesture = null, string? icon = null)
+    {
+        var item = new MenuItem { Header = header };
+        if (gesture is not null) item.InputGesture = Avalonia.Input.KeyGesture.Parse(gesture);
+        if (icon is not null)
+            item.Icon = new Avalonia.Controls.Shapes.Path
+            {
+                Data = Avalonia.Media.Geometry.Parse(icon), Width = 16, Height = 16,
+                Stretch = Avalonia.Media.Stretch.Uniform, Stroke = Avalonia.Media.Brush.Parse("#CFE3F5"), StrokeThickness = 1.6
+            };
+        return item;
+    }
+    private static void CropScaled(SkiaSharp.SKBitmap source, int left, int top, int width, int height, string path, float scale)
+    {
+        using var crop = new SkiaSharp.SKBitmap((int)(width * scale), (int)(height * scale));
+        using (var canvas = new SkiaSharp.SKCanvas(crop))
+        {
+            canvas.Scale(scale);
+            canvas.DrawBitmap(source, -left, -top);
+        }
+        using var image = SkiaSharp.SKImage.FromBitmap(crop);
+        using var data = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        using var output = File.Create(path); data.SaveTo(output);
+    }
+    private static void Crop(SkiaSharp.SKBitmap source, int left, int top, int width, int height, string path)
+    {
+        using var crop = new SkiaSharp.SKBitmap(width, height);
+        using (var canvas = new SkiaSharp.SKCanvas(crop)) canvas.DrawBitmap(source, -left, -top);
+        using var image = SkiaSharp.SKImage.FromBitmap(crop);
+        using var data = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        using var output = File.Create(path); data.SaveTo(output);
+    }
+    private static void Capture(TopLevel window, string path)
+    {
+        var frame = window.CaptureRenderedFrame() ?? throw new Exception("No rendered frame.");
+        using var stream = File.Create(path); frame.Save(stream, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        using (var bitmap = SkiaSharp.SKBitmap.Decode(path))
+        {
+            Crop(bitmap, 0, Math.Max(0, bitmap.Height - 100), bitmap.Width, 100, path.Replace(".png", "-footer.png"));
+            Crop(bitmap, Math.Max(0, bitmap.Width - 290), 50, 290, Math.Min(560, bitmap.Height - 50), path.Replace(".png", "-panel.png"));
+            Crop(bitmap, 0, 70, Math.Min(220, bitmap.Width), Math.Min(420, bitmap.Height - 70), path.Replace(".png", "-sidebar.png"));
+            CropScaled(bitmap, Math.Max(0, bitmap.Width - 380), 0, 380, Math.Min(52, bitmap.Height), path.Replace(".png", "-titlebar.png"), 3);
+        }
+        Console.WriteLine("saved " + path);
+    }
+    sealed class Dialogs : IDocumentDialogs
+    {
+        public Task<NewDocumentOptions?> NewDocumentAsync() => Task.FromResult<NewDocumentOptions?>(null);
+        public Task<string?> OpenPathAsync() => Task.FromResult<string?>(null);
+        public Task<string?> SavePathAsync(string name) => Task.FromResult<string?>(null);
+        public Task<SaveDecision> ConfirmChangesAsync() => Task.FromResult(SaveDecision.Discard);
+        public Task ShowErrorAsync(string message) => throw new Exception(message);
+    }
+}

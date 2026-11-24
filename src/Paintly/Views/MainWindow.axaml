@@ -14,22 +14,49 @@
   <KeyBinding Gesture="Ctrl+D" Command="{Binding DeselectCommand}"/>
   <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}"/>
  </Window.KeyBindings>
- <Grid RowDefinitions="Auto,*,48">
-  <Border chrome:WindowDecorationProperties.ElementRole="TitleBar" Background="{DynamicResource ShellBrush}" Padding="16,8,8,8" BorderBrush="#35657180" BorderThickness="0,0,0,1">
+ <Grid RowDefinitions="Auto,*,50">
+  <Border chrome:WindowDecorationProperties.ElementRole="TitleBar" Background="{DynamicResource ShellBrush}" Padding="14,0,6,0" Height="52" BorderBrush="#35657180" BorderThickness="0,0,0,1">
    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"><Image Source="/Assets/logo.png" Width="38" Height="38" Stretch="Uniform"/><TextBlock Text="Paintly" FontWeight="SemiBold" FontSize="19" VerticalAlignment="Center"/></StackPanel>
-    <StackPanel x:Name="FileCommands" Classes="toolbar" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6"><Button Command="{Binding NewCommand}" AutomationProperties.Name="Nowy"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M6,2 L15,2 21,8 21,22 6,22 Z M15,2 L15,8 21,8"/><TextBlock Text="Nowy" VerticalAlignment="Center"/></StackPanel></Button><Button Command="{Binding OpenCommand}" AutomationProperties.Name="Otwórz"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M3,7 L10,7 12,10 22,10 19,21 3,21 Z M3,16 L3,4 10,4 12,7 20,7"/><TextBlock Text="Otwórz" VerticalAlignment="Center"/></StackPanel></Button><Button Command="{Binding SaveCommand}" AutomationProperties.Name="Zapisz"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M4,3 L18,3 21,6 21,21 3,21 3,3 Z M7,3 L7,10 17,10 17,3 M7,21 L7,14 17,14 17,21"/><TextBlock Text="Zapisz" VerticalAlignment="Center"/></StackPanel></Button><Button Command="{Binding UndoCommand}" AutomationProperties.Name="Cofnij"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M8,4 L3,9 8,14 M3,9 L15,9 C24,9 24,21 15,21 L10,21"/><TextBlock Text="Cofnij" VerticalAlignment="Center"/></StackPanel></Button><Button Command="{Binding RedoCommand}" AutomationProperties.Name="Ponów"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M16,4 L21,9 16,14 M21,9 L9,9 C0,9 0,21 9,21 L14,21"/><TextBlock Text="Ponów" VerticalAlignment="Center"/></StackPanel></Button></StackPanel>
-    <Button Grid.Column="2" AutomationProperties.Name="Menu aplikacji" AutomationProperties.HelpText="Menu"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M4,6 L20,6 M4,12 L20,12 M4,18 L20,18"/><TextBlock Text="Menu" VerticalAlignment="Center"/></StackPanel><Button.Flyout><MenuFlyout><MenuItem Header="Nowy" Command="{Binding NewCommand}"/><MenuItem Header="Otwórz" Command="{Binding OpenCommand}"/><MenuItem Header="Zapisz" Command="{Binding SaveCommand}"/><MenuItem Header="Zapisz jako…" Command="{Binding SaveAsCommand}"/><MenuItem Header="Edycja">
- <MenuItem Header="Cofnij" Command="{Binding UndoCommand}"/><MenuItem Header="Ponów" Command="{Binding RedoCommand}"/>
- <Separator/><MenuItem Header="Kopiuj" Command="{Binding CopyCommand}"/><MenuItem Header="Wytnij" Command="{Binding CutCommand}"/><MenuItem Header="Wklej" Command="{Binding PasteCommand}"/><MenuItem Header="Usuń piksele" Command="{Binding DeleteCommand}"/>
- <Separator/><MenuItem Header="Zaznacz wszystko" Command="{Binding SelectAllCommand}"/><MenuItem Header="Usuń zaznaczenie" Command="{Binding DeselectCommand}"/>
-</MenuItem>
-<MenuItem Header="Obraz">
- <MenuItem Header="Zmień rozmiar…" Command="{Binding ResizeCommand}"/><MenuItem Header="Kadruj zaznaczenie" Command="{Binding CropCommand}"/>
- <MenuItem Header="Obrót 90° w prawo" Command="{Binding RotateRightCommand}"/><MenuItem Header="Obrót 90° w lewo" Command="{Binding RotateLeftCommand}"/><MenuItem Header="Obrót 180°" Command="{Binding Rotate180Command}"/>
- <MenuItem Header="Odbij poziomo" Command="{Binding FlipHorizontalCommand}"/><MenuItem Header="Odbij pionowo" Command="{Binding FlipVerticalCommand}"/>
-</MenuItem>
-<MenuItem Header="Jasny / ciemny motyw" Click="ToggleTheme"/><MenuItem Header="Pełny ekran" Click="ToggleFullscreen"/><MenuItem Header="Ustawienia narzędzia" Click="ShowSettings"/></MenuFlyout></Button.Flyout></Button><StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" Margin="14,0,0,0">
+    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"><Image Source="/Assets/logo.png" Width="34" Height="34" Stretch="Uniform"/><TextBlock Text="Paintly" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center"/></StackPanel>
+    <StackPanel x:Name="FileCommands" Classes="toolbar" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4"><Button Command="{Binding NewCommand}" ToolTip.Tip="Nowy obraz (Ctrl+N)" AutomationProperties.Name="Nowy"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M6,2 L15,2 21,8 21,22 6,22 Z M15,2 L15,8 21,8"/><TextBlock Text="Nowy" VerticalAlignment="Center"/></StackPanel></Button><Button Command="{Binding OpenCommand}" ToolTip.Tip="Otwórz obraz (Ctrl+O)" AutomationProperties.Name="Otwórz"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M3,7 L10,7 12,10 22,10 19,21 3,21 Z M3,16 L3,4 10,4 12,7 20,7"/><TextBlock Text="Otwórz" VerticalAlignment="Center"/></StackPanel></Button><Button Command="{Binding SaveCommand}" ToolTip.Tip="Zapisz obraz (Ctrl+S)" AutomationProperties.Name="Zapisz"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M4,3 L18,3 21,6 21,21 3,21 3,3 Z M7,3 L7,10 17,10 17,3 M7,21 L7,14 17,14 17,21"/><TextBlock Text="Zapisz" VerticalAlignment="Center"/></StackPanel></Button><Border Width="1" Height="24" Background="#35657180" Margin="4,0" VerticalAlignment="Center"/><Button Command="{Binding UndoCommand}" ToolTip.Tip="Cofnij (Ctrl+Z)" AutomationProperties.Name="Cofnij"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M8,4 L3,9 8,14 M3,9 L15,9 C24,9 24,21 15,21 L10,21"/><TextBlock Text="Cofnij" VerticalAlignment="Center"/></StackPanel></Button><Button Command="{Binding RedoCommand}" ToolTip.Tip="Ponów (Ctrl+Y)" AutomationProperties.Name="Ponów"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M16,4 L21,9 16,14 M21,9 L9,9 C0,9 0,21 9,21 L14,21"/><TextBlock Text="Ponów" VerticalAlignment="Center"/></StackPanel></Button></StackPanel>
+    <Button Grid.Column="2" Classes="menuButton" Width="40" Height="40" MinHeight="40" Padding="0" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Menu aplikacji" AutomationProperties.Name="Menu aplikacji" AutomationProperties.HelpText="Menu">
+     <Path Classes="glyph" Data="M4,4 L20,4 M4,12 L20,12 M4,20 L20,20"/>
+     <Button.Flyout>
+      <MenuFlyout>
+       <MenuItem Header="Nowy" Command="{Binding NewCommand}" InputGesture="Ctrl+N"><MenuItem.Icon><Path Classes="menuGlyph" Data="M6,2 L15,2 21,8 21,22 6,22 Z M15,2 L15,8 21,8"/></MenuItem.Icon></MenuItem>
+       <MenuItem Header="Otwórz…" Command="{Binding OpenCommand}" InputGesture="Ctrl+O"><MenuItem.Icon><Path Classes="menuGlyph" Data="M3,7 L10,7 12,10 22,10 19,21 3,21 Z M3,16 L3,4 10,4 12,7 20,7"/></MenuItem.Icon></MenuItem>
+       <MenuItem Header="Zapisz" Command="{Binding SaveCommand}" InputGesture="Ctrl+S"><MenuItem.Icon><Path Classes="menuGlyph" Data="M4,3 L18,3 21,6 21,21 3,21 3,3 Z M7,3 L7,10 17,10 17,3 M7,21 L7,14 17,14 17,21"/></MenuItem.Icon></MenuItem>
+       <MenuItem Header="Zapisz jako…" Command="{Binding SaveAsCommand}" InputGesture="Ctrl+Shift+S"><MenuItem.Icon><Path Classes="menuGlyph" Data="M4,3 L17,3 20,6 20,19 3,19 3,3 Z M7,3 L7,9 16,9 16,3 M3,23 L21,23 M12,15 L12,25 M8,19 L12,15 16,19"/></MenuItem.Icon></MenuItem>
+       <Separator/>
+       <MenuItem Header="Edycja"><MenuItem.Icon><Path Classes="menuGlyph" Data="M4,20 L5,16 16,5 19,8 8,19 Z M14,7 L17,10"/></MenuItem.Icon>
+        <MenuItem Header="Cofnij" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z"/>
+        <MenuItem Header="Ponów" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y"/>
+        <Separator/>
+        <MenuItem Header="Kopiuj" Command="{Binding CopyCommand}" InputGesture="Ctrl+C"/>
+        <MenuItem Header="Wytnij" Command="{Binding CutCommand}" InputGesture="Ctrl+X"/>
+        <MenuItem Header="Wklej" Command="{Binding PasteCommand}" InputGesture="Ctrl+V"/>
+        <MenuItem Header="Usuń piksele" Command="{Binding DeleteCommand}" InputGesture="Delete"/>
+        <Separator/>
+        <MenuItem Header="Zaznacz wszystko" Command="{Binding SelectAllCommand}" InputGesture="Ctrl+A"/>
+        <MenuItem Header="Usuń zaznaczenie" Command="{Binding DeselectCommand}" InputGesture="Ctrl+D"/>
+       </MenuItem>
+       <MenuItem Header="Obraz"><MenuItem.Icon><Path Classes="menuGlyph" Data="M3,4 L21,4 21,20 3,20 Z M3,16 L8,11 12,15 16,10 21,15 M15,8 A1.6,1.6 0 1 0 15,8.1"/></MenuItem.Icon>
+        <MenuItem Header="Zmień rozmiar…" Command="{Binding ResizeCommand}"/>
+        <MenuItem Header="Kadruj zaznaczenie" Command="{Binding CropCommand}"/>
+        <Separator/>
+        <MenuItem Header="Obrót 90° w prawo" Command="{Binding RotateRightCommand}"/>
+        <MenuItem Header="Obrót 90° w lewo" Command="{Binding RotateLeftCommand}"/>
+        <MenuItem Header="Obrót 180°" Command="{Binding Rotate180Command}"/>
+        <MenuItem Header="Odbij poziomo" Command="{Binding FlipHorizontalCommand}"/>
+        <MenuItem Header="Odbij pionowo" Command="{Binding FlipVerticalCommand}"/>
+       </MenuItem>
+       <Separator/>
+       <MenuItem Header="Jasny / ciemny motyw" Click="ToggleTheme"><MenuItem.Icon><Path Classes="menuGlyph" Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 0 0 12,3 Z M12,3 L12,21"/></MenuItem.Icon></MenuItem>
+       <MenuItem Header="Pełny ekran" Click="ToggleFullscreen"><MenuItem.Icon><Path Classes="menuGlyph" Data="M3,9 L3,3 9,3 M15,3 L21,3 21,9 M21,15 L21,21 15,21 M9,21 L3,21 3,15"/></MenuItem.Icon></MenuItem>
+       <MenuItem Header="Ustawienia narzędzia" Click="ShowSettings"><MenuItem.Icon><Path Classes="menuGlyph" Data="M4,6 L20,6 M4,12 L20,12 M4,18 L20,18 M8,3 L8,9 M16,9 L16,15 M10,15 L10,21"/></MenuItem.Icon></MenuItem>
+      </MenuFlyout>
+     </Button.Flyout>
+    </Button><StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" Margin="14,0,0,0" VerticalAlignment="Center">
  <Button Classes="caption" Click="MinimizeWindow" ToolTip.Tip="Minimalizuj" AutomationProperties.Name="Minimalizuj"><Rectangle Width="16" Height="1.7" RadiusX="0.8" RadiusY="0.8" Fill="#7FD5A5" VerticalAlignment="Center"/></Button>
  <Button x:Name="MaximizeButton" Classes="caption" Click="MaximizeWindow" ToolTip.Tip="Maksymalizuj / Przywróć" AutomationProperties.Name="Maksymalizuj lub przywróć"><Path x:Name="MaximizeIcon" Classes="glyph" Stroke="#70B8FF" Data="M4,4 L20,4 20,20 4,20 Z"/></Button>
  <Button Classes="caption" Click="CloseWindow" ToolTip.Tip="Zamknij" AutomationProperties.Name="Zamknij"><Path Classes="glyph" Stroke="#EC9199" Data="M5,5 L19,19 M19,5 L5,19"/></Button>
@@ -49,15 +76,24 @@
    </Grid>
    <Border x:Name="SettingsPanel" Grid.Column="2" Width="280" Padding="12"><local:ToolSettingsView/></Border>
   </Grid>
-  <Border Grid.Row="2" Padding="8,3" BorderBrush="#35657180" BorderThickness="0,1,0,0" ToolTip.Tip="{Binding Status}">
+  <Border Grid.Row="2" Padding="8,3,8,4" BorderBrush="#35657180" BorderThickness="0,1,0,0" ToolTip.Tip="{Binding Status}">
    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
-    <Border Background="{Binding SelectedColor}" Width="28" Height="28" CornerRadius="14" BorderBrush="#92CFFF" BorderThickness="2"/>
+    <Border Background="{Binding SelectedColor}" Width="28" Height="28" CornerRadius="14" BorderBrush="#92CFFF" BorderThickness="2" VerticalAlignment="Center" ToolTip.Tip="Aktualny kolor"/>
     <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center">
-     <ItemsControl ItemsSource="{Binding Palette}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Button Classes="swatch" Background="{Binding}" Width="30" Height="30" MinHeight="30" CornerRadius="15" Margin="2" Padding="0" Click="SelectColor" Tag="{Binding}" AutomationProperties.Name="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     <StackPanel Orientation="Horizontal" Spacing="2">
+      <ItemsControl ItemsSource="{Binding Palette}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Button Classes="swatch" Background="{Binding}" Width="30" Height="30" MinHeight="30" CornerRadius="15" Margin="2" Padding="0" Click="SelectColor" Tag="{Binding}" AutomationProperties.Name="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      <Button Classes="pickerSwatch" Width="32" Height="32" MinHeight="32" CornerRadius="16" Margin="4,0,0,0" Padding="0" Click="OpenColorPicker" ToolTip.Tip="Wybierz dowolny kolor z koła barw" AutomationProperties.Name="Wybierz dowolny kolor"><Path Classes="glyph" Data="M12,4 L12,20 M4,12 L20,12" Stroke="White" StrokeThickness="2.2"/></Button>
+     </StackPanel>
     </ScrollViewer>
     <Button Grid.Column="2" Height="36" MinHeight="36" Width="36" Padding="7" Click="ShowSettings" ToolTip.Tip="Ustawienia narzędzia" AutomationProperties.Name="Ustawienia"><Path Classes="glyph" Data="M4,6 L20,6 M4,12 L20,12 M4,18 L20,18 M8,3 L8,9 M16,9 L16,15 M10,15 L10,21"/></Button>
     <TextBlock x:Name="ImageDimensions" Grid.Column="3" Text="{Binding Document.Dimensions}" FontSize="11" VerticalAlignment="Center"/>
-    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Slider Width="80" Height="32" MinHeight="32" Minimum="10" Maximum="150" Value="{Binding Zoom}" AutomationProperties.Name="Powiększenie"/><TextBlock Text="{Binding Zoom, StringFormat='{}{0:0}%'}" FontSize="12" Width="38" VerticalAlignment="Center"/></StackPanel>
+    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+     <Path Classes="glyph" Data="M10,3 A7,7 0 1 0 10,17 A7,7 0 1 0 10,3 M15,15 L21,21" Width="15" Height="15" Margin="0,1,0,0" Opacity=".55" VerticalAlignment="Center" IsHitTestVisible="False"/>
+     <local:ZoomBar Width="112" Height="32" Minimum="10" Maximum="150" Value="{Binding Zoom, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="Powiększenie 10–150%" AutomationProperties.Name="Powiększenie"/>
+     <Border Background="{DynamicResource ControlBrush}" CornerRadius="8" Padding="7,0" Height="28" MinWidth="46" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Zoom, StringFormat='{}{0:0}%'}" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+    </StackPanel>
    </Grid>
   </Border>
  </Grid>

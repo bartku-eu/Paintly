@@ -47,7 +47,9 @@ public sealed partial class MainViewModel
     public bool Bold { get=>bold; set { bold=value; Changed(); } }
     public bool Italic { get=>italic; set { italic=value; Changed(); } }
     public SKColor ActiveColor => SelectedColor is ISolidColorBrush b ? new(b.Color.R,b.Color.G,b.Color.B) : SKColors.Black;
-    public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic,(float)Stabilization,UsePenPressure);
+    // Stabilization is allowed to smooth tremor but not to trail the pen tip by more than one screen pixel.
+    public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic,(float)Stabilization,UsePenPressure,
+        (float)(1.0/Math.Max(.1,Zoom/100)));
     public AsyncCommand UndoCommand { get; private set; } = null!;
     public AsyncCommand RedoCommand { get; private set; } = null!;
     public AsyncCommand CopyCommand { get; private set; } = null!;

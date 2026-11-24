@@ -6,20 +6,22 @@ Status: do wykonania na fizycznym urządzeniu. Testy automatyczne i kontrola mys
 
 Użytkownik zgłosił wrażenie pomijania ruchów i nakładanie się ikony narzędzia, fizycznej końcówki i kropki. Test z symulowanym wejściem rysika odtworzył zgubienie kolejnego krótkiego pociągnięcia podczas zapisu poprzedniego. Wersja 0.1.1 kończy zapis kreski przed obsługą następnego kontaktu i chowa ikonę oraz obrys rozmiaru przy rysiku. Testy automatyczne sprawdzają obie kreski oraz powrót ikony po ruchu myszy. Zgodność z zachowaniem konkretnego rysika pozostaje do potwierdzenia na Surface.
 
-## Uwagi użytkownika z 06.11.2026 — do pierwszej aktualizacji
+## Uwagi użytkownika z 06.11.2026 — poprawka wdrożona lokalnie 23.11.2026
 
-Ślad rysika w Paintly ciągnie się z delikatnym opóźnieniem i nie daje wrażenia płynnego rysowania. W OneNote użytkownik odbiera ślad jako natychmiastowy i przyjemny. Zaplanowano diagnozę oraz poprawę jako pierwszy priorytet aktualizacji. Przyczyna nie jest jeszcze ustalona; wcześniejsza poprawka gubienia szybkich kresek nie potwierdza rozwiązania tego problemu.
+Ślad rysika w Paintly ciągnął się z delikatnym opóźnieniem i nie dawał wrażenia płynnego rysowania. W OneNote użytkownik odbiera ślad jako natychmiastowy i przyjemny.
 
-Podczas weryfikacji porównać na tym samym urządzeniu szybkie i wolne kreski w Paintly oraz OneNote. W Paintly sprawdzić stabilizację wyłączoną i włączoną oraz różne narzędzia i rozmiary płótna. Zapisać ustawienia i odczuwalny odstęp śladu od końcówki. Odbiór poprawki wymaga oceny użytkownika na urządzeniu.
+Wdrożona poprawka ogranicza odległość wygładzonej końcówki od rzeczywistej próbki do około jednego piksela ekranu, niezależnie od zoomu. Przy drżeniu o naprzemiennym kierunku stabilizacja nadal działa pełną siłą, więc anti-jitter nie został usunięty. Test automatyczny sprawdza 60/120/240 Hz, stabilizację 50/100%, redukcję drgań i dokładny punkt puszczenia. To wynik symulacji; nie zastępuje próby na Surface.
+
+Podczas weryfikacji porównać na tym samym urządzeniu szybkie i wolne kreski w Paintly oraz OneNote. W Paintly sprawdzić stabilizację 0/50/100%, zoom 35/100/150%, rozmiary 8/24/80 px oraz pędzel, ołówek i gumkę. Ocenić, czy ślad pozostaje pod końcówką i czy wygładzanie nadal usuwa drżenie. Zapisać ustawienia i odczuwalny odstęp. Odbiór poprawki wymaga oceny użytkownika na urządzeniu.
 
 ## Lista prób
 
-Uruchom `Releases/Pixicon-0.1.1/Paintly.lnk` lub `Releases/Pixicon-0.1.1/App/Paintly.exe`. Zachowaj wszystkie pliki w App. Paczka wymaga .NET Runtime 10.0 x64. Utwórz obraz z białym tłem. Ustaw pędzel 24–40 px i krycie 100%. Sekcja Dotyk i rysik jest w ustawieniach narzędzia, również pod przyciskiem w stopce małego okna.
+Uruchom bieżącą kompilację lokalną (`dotnet run --project src/Paintly/Paintly.csproj -c Release`) albo, jeśli oceniasz ostatnią paczkę, `Releases/Pixicon-0.1.1/Paintly.lnk`. Paczka 0.1.1 nie zawiera jeszcze poprawek pierwszej aktualizacji. Zachowaj wszystkie pliki w App. Paczka wymaga .NET Runtime 10.0 x64. Utwórz obraz z białym tłem. Ustaw pędzel 24–40 px i krycie 100%. Sekcja Dotyk i rysik jest w ustawieniach narzędzia, również pod przyciskiem w stopce małego okna.
 
 | Próba | Oczekiwany wynik | Wynik sprzętowy |
 |---|---|---|
 | Rysik: lekko, mocniej, ponownie lekko | Ciągła kreska zmienia grubość. Brak dużej kropki przy podniesieniu pióra. | Do sprawdzenia |
-| Szybkie i wolne kreski, porównanie z OneNote | Ślad nadąża za końcówką, bez odczuwalnego opóźnienia i utraty płynności. | Użytkownik zgłosił opóźnienie 06.11.2026; poprawka zaplanowana |
+| Szybkie i wolne kreski, porównanie z OneNote, stabilizacja 0/50/100%, zoom 35/100/150% | Ślad pozostaje pod końcówką (limit ok. 1 px ekranu), bez odczuwalnego opóźnienia; wyższa stabilizacja nadal łagodzi drżenie. | Poprawka wdrożona lokalnie 23.11.2026; do potwierdzenia na Surface |
 | Kilka krótkich kresek lub kropek rysikiem w szybkim tempie | Każdy kontakt zostawia własny ślad. | Do sprawdzenia |
 | Zbliż rysik do płótna, narysuj kreskę i przejdź na mysz | Podczas pracy rysikiem aplikacja chowa ikonę i obrys rozmiaru. Ruch myszy przywraca jej kursor. | Do sprawdzenia |
 | Wyłącz nacisk, narysuj tę samą kreskę | Stały wybrany rozmiar niezależnie od siły. | Do sprawdzenia |

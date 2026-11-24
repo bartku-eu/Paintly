@@ -44,13 +44,23 @@ Zostawiono katalogi przyszłych modułów z opisami zamiast nieaktywnych atrap i
 
 ## Pierwsza aktualizacja — plan po testach użytkownika (06.11.2026)
 
-Zakres zapisany na prośbę użytkownika. Implementacja nie została rozpoczęta; numer wersji aktualizacji pozostaje do ustalenia.
+Zakres zapisany na prośbę użytkownika. Realizacja lokalna opisana w sekcji z 23.11.2026 jako **Paintly 0.1.2**; stan czeka na akceptację.
 
 1. **Priorytet: natychmiastowy i płynny ślad rysika.** Użytkownik zauważa delikatne opóźnienie śladu względem końcówki i brak płynności w porównaniu z OneNote na tym samym urządzeniu. Sprawdzić cały przebieg od próbek rysika do wyświetlenia śladu, wpływ stabilizacji i obciążenia renderowania, a następnie usunąć ustalone źródła opóźnienia. To osobne zgłoszenie od wcześniej poprawionego gubienia szybkich kresek. Kryterium odbioru: bezpośrednie, przyjemne rysowanie bez odczuwalnego ciągnięcia śladu za końcówką, ocenione przez użytkownika na urządzeniu. Zachować nacisk i ukrywanie ikon przy rysiku.
 2. **Przebudowa interfejsu (remake).** Przygotować nowocześniejszy, spójny wygląd i nowy zestaw czytelnych ikon. Usunąć ucięte suwaki i ich elementy oraz inne problemy rozmieszczenia i przycinania kontrolek. Zweryfikować pełne i kompaktowe okno, pion/poziom oraz skalowanie 100/125/150/200%. Kryterium odbioru: wszystkie elementy mieszczą się i są dostępne, a nowy wygląd uzyskuje akceptację użytkownika.
 3. **Bogatsza dolna paleta kolorów.** Rozszerzyć zestaw kolorów i dodać dostępny z dolnej palety wizualny wybór dowolnego koloru. Samo wpisywanie HEX nie spełnia tego wymagania. Kryterium odbioru: szybki wybór gotowej barwy oraz dowolnego koloru z wizualnego selektora, także w małym oknie.
 
 Kolejność prac: najpierw opóźnienie rysika, następnie przebudowa UI wraz z paletą. Ten wpis jest planem pierwszej aktualizacji, nie rozpoczęciem kolejnego etapu ani potwierdzeniem napraw.
+
+## Pierwsza aktualizacja — realizacja lokalna (23.11.2026)
+
+Użytkownik zlecił wdrożenie wszystkich oczekujących elementów pierwszej aktualizacji. Zrealizowano lokalnie, do oceny; stan nie został opublikowany.
+
+1. **Opóźnienie śladu rysika.** `StrokePath` ogranicza odległość wygładzonej końcówki od rzeczywistej próbki do około jednego piksela ekranu (limit przeliczany przez zoom). Ograniczenie działa, gdy wskaźnik porusza się w spójnym kierunku; przy drżeniu o naprzemiennym kierunku stabilizacja pozostaje pełna. Test `StrokeLatencyChecks` mierzy 60/120/240 Hz, stabilizację 50/100%, redukcję drżenia i dokładny koniec kreski.
+2. **Interfejs.** Płaski pasek narzędzi bez podziału na sekcje, spójne ikony, nowe kolory obu motywów, ikonowy przycisk menu, podpowiedzi skrótów i większe odstępy suwaków. Zintegrowany wybór koloru jest zawsze widoczny w stopce, również w układzie kompaktowym.
+3. **Paleta.** 24 kolory, wizualny picker HSV z szybką paletą, podglądem i polem HEX. HEX pozostaje dokładną alternatywą.
+
+Kryterium odbioru pozostaje bez zmian: ocena użytkownika na Surface oraz akceptacja wyglądu. Fizyczna weryfikacja opóźnienia, nacisku i gestów jest nadal otwarta.
 
 ## Końcowe przygotowanie Release Candidate — zlecono 08.11.2026
 
@@ -119,7 +129,7 @@ Nowe testy oraz dotychczasowe testy etapów 2–3 przechodzą. Kontrola okna: wy
 
 CursorArtwork definiuje osobne wektorowe sylwetki i punkty działania kursora. Ołówek używa punktu grafitu, wiadro dolnej części kropli; nie ma dodatkowego krzyżyka ani przesuniętej obok ikony. ToolCursors przekazuje te punkty do natywnych kursorów Avalonia. DrawingSurface dalej przelicza rzeczywiste współrzędne wejścia, bez dodatkowego przesuwania pociągnięć.
 
-ToolRail ma jeden przycisk na grupę: zwykłe kliknięcie aktywuje wybraną pozycję, przytrzymanie otwiera warianty. Osobny przycisk strzałki został usunięty; mały trójkąt w rogu ma IsHitTestVisible=false. Fokus klawiatury zostaje przy aktywowanym przycisku; Alt+↓ lub F4 otwiera to samo menu. Alt+F4 zachowuje zamykanie okna.
+ToolRail ma jeden przycisk na grupę: zwykłe kliknięcie aktywuje wybraną pozycję, przytrzymanie otwiera warianty. Osobny przycisk strzałki został usunięty; wypełniony narożnik w prawym dolnym rogu (biały dla aktywnego narzędzia, akcentowy dla pozostałych grup) ma IsHitTestVisible=false i działa w obu szerokościach paska. Fokus klawiatury zostaje przy aktywowanym przycisku; Alt+↓ lub F4 otwiera to samo menu. Alt+F4 zachowuje zamykanie okna.
 
 ShapeCatalog rozszerza dotychczasowe osiem figur o dziewięć nowych: Heart, Star, Diamond, Pentagon, Hexagon, Trapezoid, Lightning, SpeechBubble, Plus. Dotychczasowe indeksy pozostały zachowane. Nowe figury używają jednej geometrii dla ikony i skalowanego rastra. Testy sprawdzają cały katalog, wszystkie nowe figury w obu trybach, podgląd, cofanie i pozycje hotspotów. Kontrola Windows: brak osobnych strzałek, siatka figur, wybór i rysowanie serca. Etap 4 nadal nierozpoczęty.
 

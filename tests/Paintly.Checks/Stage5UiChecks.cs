@@ -5,6 +5,8 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Paintly.Models;
 using Paintly.Services;
 using Paintly.ViewModels;
 using Paintly.Views;
@@ -148,16 +150,63 @@ static class Stage5UiChecks
         }
         finally { viewport.CancelInput(); window.Close(); }
         using var layoutModel=new MainViewModel(new Dialogs());
+        void CheckToolIcons(MainWindow window, double size, bool centered)
+        {
+            var rail = window.FindControl<ToolRail>("ToolList")!;
+            var icons = rail.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()
+                .Where(icon => Math.Abs(icon.Width - size) < .1).ToArray();
+            Check(icons.Length >= 9, $"tool rail renders {icons.Length} icons at {size} px");
+            var centers = icons.Select(icon => icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), rail)!.Value).ToArray();
+            Check(centers.Max(point => point.X) - centers.Min(point => point.X) < .6,
+                "all tool icons share one vertical column");
+            foreach (var icon in icons)
+            {
+                var button = icon.FindAncestorOfType<Button>()!;
+                var center = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), button)!.Value;
+                Check(Math.Abs(center.Y - button.Bounds.Height / 2) < .6,
+                    "tool icon is vertically centred in its button");
+            }
+            if (centered)
+                Check(centers.All(point => Math.Abs(point.X - rail.Bounds.Width / 2) < .8),
+                    "compact tool icons have equal left and right margins");
+        }
         var main=new MainWindow { DataContext=layoutModel,Width=800,Height=1050 };
         main.Show(); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         try
         {
+            bool HasVisualPicker() => main.GetVisualDescendants().OfType<Control>()
+                .Any(control => Avalonia.Automation.AutomationProperties.GetName(control) == "Wybierz dowolny kolor");
             Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && !main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "portrait layout uses compact tools and hides the settings sidebar");
+            Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
+            CheckToolIcons(main, 20, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
             main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(main.FindControl<ToolRail>("ToolList")!.Width==190 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "landscape layout restores labelled tools and the settings sidebar");
+            Check(HasVisualPicker(), "full layout exposes the visual colour picker");
+            CheckToolIcons(main, 22, centered: false);
+            var zoomBar = main.GetVisualDescendants().OfType<ZoomBar>().First();
+            var zoomOrigin = zoomBar.TranslatePoint(default, main)!.Value;
+            Check(zoomBar.Bounds.Width >= 110 && zoomOrigin.X + zoomBar.Bounds.Width <= main.ClientSize.Width,
+                "footer zoom bar has full width inside the window");
+            Check(zoomBar.Bounds.Height >= 32 && zoomOrigin.Y + zoomBar.Bounds.Height <= main.ClientSize.Height - 5,
+                "footer zoom bar sits fully above the bottom edge");
+            double CenterY(Control control) => control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), main)!.Value.Y;
+            var settingsButton = main.GetVisualDescendants().OfType<Button>()
+                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Ustawienia");
+            Check(Math.Abs(CenterY(zoomBar) - CenterY(settingsButton)) < 1,
+                "footer zoom bar is vertically aligned with the footer icons");
+            var titleButtons = new[] { "Menu aplikacji", "Minimalizuj", "Maksymalizuj lub przywróć", "Zamknij" }
+                .Select(name => main.GetVisualDescendants().OfType<Button>()
+                    .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == name)).ToArray();
+            var titleCenters = titleButtons.Select(CenterY).ToArray();
+            Check(titleCenters.Max() - titleCenters.Min() < 1,
+                "title bar hamburger and window buttons share one centre line");
+            var zoomPoint = zoomBar.TranslatePoint(new Point(zoomBar.Bounds.Width * .8, zoomBar.Bounds.Height / 2), main)!.Value;
+            main.MouseDown(zoomPoint, MouseButton.Left); main.MouseUp(zoomPoint, MouseButton.Left); Dispatcher.UIThread.RunJobs();
+            Check(layoutModel.Zoom > 100, "footer zoom bar responds to pointer input");
+            layoutModel.Zoom = 35; main.UpdateLayout();
             foreach(double scale in new[]{1,1.25,1.5,2})
             {
                 main.SetRenderScaling(scale); main.UpdateLayout();
@@ -168,6 +217,42 @@ static class Stage5UiChecks
             main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>0,"light theme preserves the editor layout");
             Avalonia.Application.Current.RequestedThemeVariant=Avalonia.Styling.ThemeVariant.Dark;
+
+            var flyoutAnchor = new Button { Content = "Pędzle" };
+            var flyoutHost = new Window { Width = 460, Height = 460, Content = flyoutAnchor };
+            flyoutHost.Show(); flyoutHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            try
+            {
+                ToolPickers.Show(flyoutAnchor, layoutModel, false);
+                Dispatcher.UIThread.RunJobs();
+                Check(true, "modern brush flyout opens without errors");
+            }
+            finally { flyoutHost.Close(); }
+
+            var picker = new ColorPickerView(Avalonia.Media.Color.Parse("#399CFF"), layoutModel.Palette);
+            var pickerWindow = new ChromeDialog(main, "Kolor", picker, 380, 600);
+            pickerWindow.Show(); pickerWindow.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            try
+            {
+                Check(picker.HexBox.Text == "#399CFF" && picker.Value == Avalonia.Media.Color.Parse("#399CFF"), "picker opens on the current colour");
+                picker.EnterHex("#FF0000");
+                Check(picker.Value == Avalonia.Media.Colors.Red && Math.Abs(picker.Field.Saturation - 1) < .01 && Math.Abs(picker.Field.Value - 1) < .01,
+                    "HEX entry drives the visual picker");
+                picker.EnterHex("invalid");
+                Check(picker.Error.IsVisible && picker.Value == Avalonia.Media.Colors.Red, $"invalid HEX keeps the last valid colour (error {picker.Error.IsVisible}, value {picker.Value}, hex {picker.HexBox.Text})");
+                picker.SelectQuick(layoutModel.Palette[^1]);
+                Check(Paintly.Models.ColorMath.ToHex(picker.Value) == layoutModel.Palette[^1], "quick palette selects an exact colour");
+                var point = picker.Field.TranslatePoint(default, pickerWindow)!.Value;
+                pickerWindow.MouseDown(new Point(point.X + picker.Field.Bounds.Width * .2, point.Y + picker.Field.Bounds.Height * .8), MouseButton.Left);
+                pickerWindow.MouseUp(new Point(point.X + picker.Field.Bounds.Width * .2, point.Y + picker.Field.Bounds.Height * .8), MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+                Check(Math.Abs(picker.Field.Saturation - .2) < .03 && Math.Abs(picker.Field.Value - .2) < .03,
+                    "pointer drag on the colour field updates saturation and brightness");
+                var saturation = picker.Field.Saturation;
+                picker.Field.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Right });
+                Check(picker.Field.Saturation > saturation, "keyboard adjusts the colour field");
+            }
+            finally { pickerWindow.Close(); }
         }
         finally { main.Close(); Pump(layoutModel); }
     }

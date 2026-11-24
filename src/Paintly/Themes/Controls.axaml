@@ -1,31 +1,73 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:chrome="using:Avalonia.Controls.Chrome" xmlns:behavior="using:Paintly.Views.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="12,7"/><Setter Property="Background" Value="{DynamicResource ControlBrush}"/><Setter Property="BorderThickness" Value="0"/></Style>
+  <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="12,7"/><Setter Property="Background" Value="{DynamicResource ControlBrush}"/><Setter Property="BorderThickness" Value="0"/></Style>
   <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
   <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlPressedBrush}"/></Style>
-  <Style Selector="StackPanel.toolbar Button"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="StackPanel.toolbar Button"><Setter Property="Background" Value="Transparent"/><Setter Property="MinHeight" Value="40"/><Setter Property="Height" Value="40"/><Setter Property="Padding" Value="10,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
   <Style Selector="ToggleButton"><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/></Style>
-  <Style Selector="Border.panel"><Setter Property="CornerRadius" Value="10"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/><Setter Property="Padding" Value="14"/><Setter Property="Background" Value="{DynamicResource PanelBrush}"/></Style>
+  <Style Selector="Border.panel"><Setter Property="CornerRadius" Value="12"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/><Setter Property="Padding" Value="14"/><Setter Property="Background" Value="{DynamicResource PanelBrush}"/></Style>
   <Style Selector="TextBlock.muted"><Setter Property="Opacity" Value="0.6"/><Setter Property="FontSize" Value="12"/></Style>
-  <Style Selector="ListBoxItem"><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Margin" Value="0,2"/></Style>
-  <Style Selector="Slider"><Setter Property="MinHeight" Value="32"/><Setter Property="Height" Value="32"/></Style><Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style> <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/>
+  <Style Selector="ListBoxItem"><Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Margin" Value="0,2"/></Style>
+  <Style Selector="Slider"><Setter Property="MinHeight" Value="36"/><Setter Property="Height" Value="36"/><Setter Property="Margin" Value="2,0"/></Style><Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style> <Style Selector="Button"><Setter Property="chrome:WindowDecorationProperties.ElementRole" Value="User"/>
   <Setter Property="HorizontalContentAlignment" Value="Center"/>
   <Setter Property="VerticalContentAlignment" Value="Center"/>
  </Style>
  <Style Selector="StackPanel.buttonContent"><Setter Property="Orientation" Value="Horizontal"/><Setter Property="Spacing" Value="8"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
  <Style Selector="Path.glyph"><Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/><Setter Property="StrokeThickness" Value="1.7"/><Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
- <Style Selector="Button.caption"><Setter Property="Width" Value="46"/><Setter Property="Height" Value="44"/><Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
+ <Style Selector="Button.caption"><Setter Property="Width" Value="42"/><Setter Property="Height" Value="40"/><Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
  <Style Selector="Button.caption:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#187F9DB8"/></Style>
  <Style Selector="ScrollViewer"><Setter Property="behavior:ScrollActivity.Enabled" Value="True"/><Setter Property="AllowAutoHide" Value="True"/></Style>
  <Style Selector="ScrollViewer /template/ ScrollBar"><Setter Property="Opacity" Value="0"/><Setter Property="IsHitTestVisible" Value="False"/></Style>
  <Style Selector="ScrollViewer.scrolling /template/ ScrollBar"><Setter Property="Opacity" Value="1"/><Setter Property="IsHitTestVisible" Value="True"/></Style>
- <Style Selector="Button.chosen"><Setter Property="Background" Value="#2678C2"/><Setter Property="Foreground" Value="White"/></Style>
- <Style Selector="Button.chosen:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#348CD4"/><Setter Property="Foreground" Value="White"/></Style>
+ <Style Selector="Button.chosen"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/></Style>
+ <Style Selector="Button.chosen:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#54ADFF"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/></Style>
  <Style Selector="Button:disabled Path.glyph"><Setter Property="Opacity" Value="0.45"/></Style>
  <Style Selector="Button.action"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="MinHeight" Value="38"/></Style>
  <Style Selector="Button.primary"><Setter Property="Background" Value="#2678C2"/><Setter Property="Foreground" Value="White"/></Style>
  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#348CD4"/></Style>
  <Style Selector="Button.swatch:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}"/></Style>
  <Style Selector="Button.swatch:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource AncestorType=Button}}"/></Style>
+ <Style Selector="Button.pickerSwatch">
+  <Setter Property="Background">
+   <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#FF514A"/><GradientStop Offset="0.35" Color="#FFE34D"/><GradientStop Offset="0.65" Color="#5DD177"/><GradientStop Offset="1" Color="#497EFF"/>
+   </LinearGradientBrush>
+  </Setter>
+ </Style>
+ <Style Selector="Button.pickerSwatch:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Setter Property="Background">
+   <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#FF7A74"/><GradientStop Offset="0.35" Color="#FFEC7D"/><GradientStop Offset="0.65" Color="#8DE3A5"/><GradientStop Offset="1" Color="#7AA5FF"/>
+   </LinearGradientBrush>
+  </Setter>
+ </Style>
+ <Style Selector="Path.menuGlyph"><Setter Property="Width" Value="16"/><Setter Property="Height" Value="16"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/><Setter Property="StrokeThickness" Value="1.6"/><Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+ <Style Selector="Button.menuButton"><Setter Property="Background" Value="Transparent"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+ <Style Selector="Button.menuButton:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
+ <Style Selector="FlyoutPresenter"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/></Style>
+ <Style Selector="MenuFlyoutPresenter">
+  <Setter Property="Background" Value="{DynamicResource PopupBrush}"/>
+  <Setter Property="BorderBrush" Value="{DynamicResource PopupEdgeBrush}"/>
+  <Setter Property="BorderThickness" Value="1"/>
+  <Setter Property="CornerRadius" Value="14"/>
+  <Setter Property="Padding" Value="6"/>
+  <Setter Property="MinWidth" Value="260"/>
+ </Style>
+ <Style Selector="MenuFlyoutPresenter MenuItem">
+  <Setter Property="CornerRadius" Value="8"/>
+  <Setter Property="Padding" Value="10,7"/>
+ </Style>
+ <Style Selector="MenuFlyoutPresenter MenuItem:pointerover /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource PopupHoverBrush}"/></Style>
+ <Style Selector="Button.brushTile">
+  <Setter Property="Background" Value="Transparent"/>
+  <Setter Property="BorderThickness" Value="1"/>
+  <Setter Property="BorderBrush" Value="Transparent"/>
+  <Setter Property="CornerRadius" Value="12"/>
+  <Setter Property="MinHeight" Value="0"/>
+  <Setter Property="Padding" Value="4"/>
+ </Style>
+ <Style Selector="Button.brushTile:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource PopupHoverBrush}"/></Style>
+ <Style Selector="Button.brushTile.chosen"><Setter Property="Background" Value="#26399CFF"/><Setter Property="BorderBrush" Value="#80399CFF"/><Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/></Style>
+ <Style Selector="Button.brushTile.chosen:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#33399CFF"/></Style>
 </Styles>
 
 

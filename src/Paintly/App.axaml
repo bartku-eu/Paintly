@@ -2,12 +2,16 @@
  <Application.Resources>
   <ResourceDictionary><ResourceDictionary.ThemeDictionaries>
    <ResourceDictionary x:Key="Dark">
-    <SolidColorBrush x:Key="ShellBrush">#192530</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#202F3C</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#101922</SolidColorBrush>
-    <SolidColorBrush x:Key="ControlBrush">#293B4A</SolidColorBrush><SolidColorBrush x:Key="ControlHoverBrush">#344D60</SolidColorBrush><SolidColorBrush x:Key="ControlPressedBrush">#254B6D</SolidColorBrush><SolidColorBrush x:Key="EdgeBrush">#354958</SolidColorBrush>
+    <SolidColorBrush x:Key="ShellBrush">#151E27</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#1E2A35</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#0C1218</SolidColorBrush>
+    <SolidColorBrush x:Key="ControlBrush">#26343F</SolidColorBrush><SolidColorBrush x:Key="ControlHoverBrush">#314555</SolidColorBrush><SolidColorBrush x:Key="ControlPressedBrush">#223F57</SolidColorBrush><SolidColorBrush x:Key="EdgeBrush">#324552</SolidColorBrush>
+    <SolidColorBrush x:Key="AccentBrush">#399CFF</SolidColorBrush><SolidColorBrush x:Key="AccentTextBrush">#FFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="PopupBrush">#FF1B2530</SolidColorBrush><SolidColorBrush x:Key="PopupEdgeBrush">#4D7FB8E8</SolidColorBrush><SolidColorBrush x:Key="PopupHoverBrush">#1F7FB8E8</SolidColorBrush><SolidColorBrush x:Key="FlyoutBrush">#F21B2530</SolidColorBrush>
    </ResourceDictionary>
    <ResourceDictionary x:Key="Light">
-    <SolidColorBrush x:Key="ShellBrush">#EFF3F7</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#DDE5ED</SolidColorBrush>
-    <SolidColorBrush x:Key="ControlBrush">#E4EBF2</SolidColorBrush><SolidColorBrush x:Key="ControlHoverBrush">#D4E4F2</SolidColorBrush><SolidColorBrush x:Key="ControlPressedBrush">#BDD8EE</SolidColorBrush><SolidColorBrush x:Key="EdgeBrush">#CCD8E3</SolidColorBrush>
+    <SolidColorBrush x:Key="ShellBrush">#F2F6FA</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#E3EAF1</SolidColorBrush>
+    <SolidColorBrush x:Key="ControlBrush">#E7EDF3</SolidColorBrush><SolidColorBrush x:Key="ControlHoverBrush">#D9E7F3</SolidColorBrush><SolidColorBrush x:Key="ControlPressedBrush">#C3DBEF</SolidColorBrush><SolidColorBrush x:Key="EdgeBrush">#D2DDE7</SolidColorBrush>
+    <SolidColorBrush x:Key="AccentBrush">#1F7AE0</SolidColorBrush><SolidColorBrush x:Key="AccentTextBrush">#FFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="PopupBrush">#FDFFFFFF</SolidColorBrush><SolidColorBrush x:Key="PopupEdgeBrush">#6689A9C6</SolidColorBrush><SolidColorBrush x:Key="PopupHoverBrush">#1F1F7AE0</SolidColorBrush><SolidColorBrush x:Key="FlyoutBrush">#FBFFFFFF</SolidColorBrush>
    </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries></ResourceDictionary>
  </Application.Resources>

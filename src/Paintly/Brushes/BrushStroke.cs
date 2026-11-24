@@ -19,7 +19,7 @@ public sealed class BrushStroke : IDisposable
     private float inkWidth = .2f;
     private bool finished;
 
-    public BrushStroke(SKCanvas canvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed, float pressure = 1)
+    public BrushStroke(SKCanvas canvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed, float pressure = 1, float maxLag = float.PositiveInfinity)
     {
         this.canvas = canvas; this.kind = kind; this.color = color.WithAlpha(255);
         this.size = BrushCatalog.Get(kind).EffectiveSize(size);
@@ -42,7 +42,7 @@ public sealed class BrushStroke : IDisposable
                     [this.color.WithAlpha(60), this.color.WithAlpha(34), this.color.WithAlpha(8), this.color.WithAlpha(0)],
                     [0, .4f, .75f, 1], SKShaderTileMode.Clamp);
             }
-            path = new StrokePath(start, BrushCatalog.Get(kind).Spacing(this.size), stabilization, Stamp, pressure);
+            path = new StrokePath(start, BrushCatalog.Get(kind).Spacing(this.size), stabilization, Stamp, pressure, maxLag);
         }
         catch { Dispose(); throw; }
     }
