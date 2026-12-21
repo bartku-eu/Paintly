@@ -33,9 +33,10 @@
   <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
-  <Style Selector="Button:disabled"><Setter Property="Background" Value="{DynamicResource ControlBrush}"/></Style>
+  <Style Selector="Button:disabled"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="#35657180"/><Setter Property="BorderThickness" Value="1"/></Style>
+  <Style Selector="StackPanel.toolbar Button:disabled"><Setter Property="BorderBrush" Value="Transparent"/></Style>
   <Style Selector="StackPanel.toolbar Button:disabled"><Setter Property="Background" Value="Transparent"/></Style>
-  <Style Selector="Button.subtle:disabled"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Button.subtle:disabled"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
 
   <Style Selector="Button.flat /template/ Border#PART_Hit"><Setter Property="Padding" Value="0"/></Style>
   <Style Selector="Button.flat /template/ Border#PART_Visual"><Setter Property="MinHeight" Value="0"/></Style>
@@ -90,6 +91,35 @@
   <Style Selector="ScrollViewer /template/ ScrollBar"><Setter Property="Opacity" Value="0"/><Setter Property="IsHitTestVisible" Value="False"/></Style>
   <Style Selector="ScrollViewer.scrolling /template/ ScrollBar"><Setter Property="Opacity" Value="1"/><Setter Property="IsHitTestVisible" Value="True"/></Style>
 
+  <Style Selector="ComboBox">
+    <Setter Property="Height" Value="36"/><Setter Property="MinHeight" Value="36"/>
+    <Setter Property="CornerRadius" Value="6"/><Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="12,0,34,0"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+  </Style>
+  <Style Selector="ComboBox /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource ControlBrush}"/><Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="6"/>
+  </Style>
+  <Style Selector="ComboBox:pointerover /template/ Border#Background"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
+  <Style Selector="ComboBox:pressed /template/ Border#Background"><Setter Property="Background" Value="{DynamicResource ControlPressedBrush}"/></Style>
+  <Style Selector="ComboBox:focus-visible /template/ Border#Background"><Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}"/><Setter Property="BorderThickness" Value="2"/></Style>
+  <Style Selector="ComboBox:disabled"><Setter Property="Opacity" Value="0.5"/></Style>
+  <Style Selector="ComboBox /template/ Border#HighlightBackground">
+    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="6"/>
+  </Style>
+  <Style Selector="ComboBox /template/ Border#DropDownOverlay"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="ComboBox /template/ PathIcon#DropDownGlyph"><Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/></Style>
+  <Style Selector="ComboBox /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource PopupBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource PopupEdgeBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="4"/>
+  </Style>
+  <Style Selector="ComboBoxItem"><Setter Property="MinHeight" Value="34"/><Setter Property="Padding" Value="10,6"/><Setter Property="Margin" Value="2,1"/></Style>
+  <Style Selector="ComboBoxItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="CornerRadius" Value="6"/></Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource PopupHoverBrush}"/></Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ChosenTileBrush}"/></Style>
   <Style Selector="Button.pickerSwatch">
     <Setter Property="Background">
       <Setter.Value>

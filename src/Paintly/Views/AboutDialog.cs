@@ -13,7 +13,7 @@ public static class AboutDialog
         DockPanel.SetDock(close, Dock.Bottom);
         body.Children.Add(close);
         body.Children.Add(new AboutView());
-        var dialog = new ChromeDialog(owner, Localizer.T("O programie"), body, 420, 560);
+        var dialog = new ChromeDialog(owner, Localizer.T("O programie"), body, 420, 620);
         close.Click += (_, _) => dialog.Close();
         await dialog.ShowDialog(owner);
     }

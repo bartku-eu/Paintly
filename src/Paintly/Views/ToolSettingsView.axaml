@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:vm="using:Paintly.ViewModels" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.ToolSettingsView" x:DataType="vm:MainViewModel">
  <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Spacing="10">
+  <StackPanel Spacing="10" Margin="0,0,10,0">
    <Border Classes="panel"><StackPanel Spacing="8">
     <TextBlock Text="{Binding ToolTitle}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
     <TextBlock Text="{Binding ToolHelp}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
@@ -30,17 +30,15 @@
 
     <StackPanel IsVisible="{Binding IsTextTool}" Spacing="6">
      <TextBox Text="{Binding Text}" AcceptsReturn="True" MinHeight="60" PlaceholderText="{loc:L 'Wpisz tekst, potem kliknij płótno'}" AutomationProperties.Name="{loc:L Tekst}"/>
-     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-      <TextBox Text="{Binding FontFamily}" PlaceholderText="{loc:L Segoe UI}" AutomationProperties.Name="{loc:L Czcionka}"/>
-      <NumericUpDown Grid.Column="1" Minimum="6" Maximum="300" Value="{Binding FontSize}" Width="110" AutomationProperties.Name="{loc:L Wielkość czcionki (px)}"/>
-     </Grid>
+     <TextBox Text="{Binding FontFamily}" PlaceholderText="{loc:L Segoe UI}" AutomationProperties.Name="{loc:L Czcionka}"/>
      <StackPanel Orientation="Horizontal" Spacing="6">
-      <ToggleButton IsChecked="{Binding Bold}" Content="B" FontWeight="Bold" Width="40" AutomationProperties.Name="{loc:L Pogrubienie}" ToolTip.Tip="{loc:L Pogrubienie}"/>
-      <ToggleButton IsChecked="{Binding Italic}" Content="I" FontStyle="Italic" Width="40" AutomationProperties.Name="{loc:L Kursywa}" ToolTip.Tip="{loc:L Kursywa}"/>
+      <NumericUpDown Minimum="6" Maximum="300" Value="{Binding FontSize}" Width="110" AutomationProperties.Name="{loc:L Wielkość czcionki (px)}"/>
+      <ToggleButton IsChecked="{Binding Bold}" Content="B" FontWeight="Bold" Width="40" Height="36" AutomationProperties.Name="{loc:L Pogrubienie}" ToolTip.Tip="{loc:L Pogrubienie}"/>
+      <ToggleButton IsChecked="{Binding Italic}" Content="I" FontStyle="Italic" Width="40" Height="36" AutomationProperties.Name="{loc:L Kursywa}" ToolTip.Tip="{loc:L Kursywa}"/>
      </StackPanel>
     </StackPanel>
 
-    <Button Classes="action subtle" IsVisible="{Binding ShowsOpacity}" Content="{loc:L Przywróć ustawienia narzędzia}" Command="{Binding ResetToolCommand}" ToolTip.Tip="{loc:L Przywróć ustawienia narzędzia}"/>
+    <Button Classes="action subtle" IsVisible="{Binding ShowsOpacity}" Content="{loc:L Przywróć domyślne}" Command="{Binding ResetToolCommand}" ToolTip.Tip="{loc:L Przywróć ustawienia narzędzia}"/>
     <StackPanel IsVisible="{Binding IsSelectionTool}" Spacing="6">
      <CheckBox IsVisible="{Binding !IsCropTool}" Content="{loc:L Zaznaczenie swobodne (lasso)}" IsChecked="{Binding Lasso}"/>
      <local:IconButton Classes="action" Label="{Binding CropButtonText}" Glyph="M6,2 L6,18 22,18 M2,6 L18,6 18,22" Command="{Binding CropCommand}"/>

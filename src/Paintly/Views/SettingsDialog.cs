@@ -16,7 +16,7 @@ public static class SettingsDialog
         DockPanel.SetDock(done, Dock.Bottom);
         body.Children.Add(done);
         body.Children.Add(view);
-        var dialog = new ChromeDialog(owner, Localizer.T("Ustawienia"), body, 420, 520);
+        var dialog = new ChromeDialog(owner, Localizer.T("Ustawienia"), body, 420, 600);
         done.Click += (_, _) => dialog.Close();
         await dialog.ShowDialog(owner);
     }

@@ -10,6 +10,9 @@
     <SolidColorBrush x:Key="CaptionHoverBrush">#187F9DB8</SolidColorBrush>
     <SolidColorBrush x:Key="ChosenTileBrush">#26399CFF</SolidColorBrush><SolidColorBrush x:Key="ChosenTileEdgeBrush">#80399CFF</SolidColorBrush>
     <SolidColorBrush x:Key="PopupBrush">#FF1B2530</SolidColorBrush><SolidColorBrush x:Key="PopupEdgeBrush">#4D7FB8E8</SolidColorBrush><SolidColorBrush x:Key="PopupHoverBrush">#1F7FB8E8</SolidColorBrush><SolidColorBrush x:Key="FlyoutBrush">#F21B2530</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground">#FF1B2530</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#4D7FB8E8</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground">#E8F1F8</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled">#80E8F1F8</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused">#E8F1F8</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed">#E8F1F8</SolidColorBrush>
    </ResourceDictionary>
    <ResourceDictionary x:Key="Light">
     <SolidColorBrush x:Key="ShellBrush">#F2F6FA</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#E3EAF1</SolidColorBrush>
@@ -20,6 +23,9 @@
     <SolidColorBrush x:Key="CaptionHoverBrush">#1A5A7A9A</SolidColorBrush>
     <SolidColorBrush x:Key="ChosenTileBrush">#1F1F7AE0</SolidColorBrush><SolidColorBrush x:Key="ChosenTileEdgeBrush">#801F7AE0</SolidColorBrush>
     <SolidColorBrush x:Key="PopupBrush">#FDFFFFFF</SolidColorBrush><SolidColorBrush x:Key="PopupEdgeBrush">#6689A9C6</SolidColorBrush><SolidColorBrush x:Key="PopupHoverBrush">#1F1F7AE0</SolidColorBrush><SolidColorBrush x:Key="FlyoutBrush">#FBFFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground">#FDFFFFFF</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#6689A9C6</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground">#1B2733</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled">#801B2733</SolidColorBrush>
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused">#1B2733</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed">#1B2733</SolidColorBrush>
    </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries></ResourceDictionary>
  </Application.Resources>

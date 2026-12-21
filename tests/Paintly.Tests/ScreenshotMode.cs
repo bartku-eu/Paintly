@@ -22,24 +22,41 @@ static class ScreenshotMode
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-light.png"));
+        vm.Language = "en";
+        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-en.png"));
+        vm.Language = "pl";
+        foreach (var (tool, file) in new[] { ("Tekst", "tool-text.png"), ("Figury", "tool-shapes.png"), ("Zaznaczanie", "tool-selection.png"), ("Wiadro", "tool-bucket.png") })
+        {
+            vm.SelectedTool = vm.Tools.First(t => t.Name == tool);
+            window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Capture(window, Path.Combine(directory, file));
+        }
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Pędzel");
+        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         window.FindControl<Button>("RailToggle")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-slim.png"));
         window.Width = 800; window.Height = 1050; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-compact.png"));
-        var appSettings = new ChromeDialog(window, "Ustawienia", new SettingsView { DataContext = vm }, 420, 520);
+        var appSettings = new ChromeDialog(window, "Ustawienia", WithDialogFooter(new SettingsView { DataContext = vm }, "Gotowe", "M4,12 L9,17 21,5", true), 420, 600);
         appSettings.Show(); appSettings.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(appSettings, Path.Combine(directory, "settings-app.png"));
         appSettings.Close();
-        var about = new ChromeDialog(window, "O programie", new AboutView(), 420, 560);
+        var about = new ChromeDialog(window, "O programie", WithDialogFooter(new AboutView(), "Zamknij", "M5,5 L19,19 M19,5 L5,19", false), 420, 620);
         about.Show(); about.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(about, Path.Combine(directory, "about.png"));
         about.Close();
-        Localizer.SetLanguage("en");
-        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-        Capture(window, Path.Combine(directory, "main-en.png"));
-        Localizer.SetLanguage("pl");
-        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        var darkSettings = new ChromeDialog(window, "Ustawienia", WithDialogFooter(new SettingsView { DataContext = vm }, "Gotowe", "M4,12 L9,17 21,5", true), 420, 600);
+        darkSettings.Show(); darkSettings.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(darkSettings, Path.Combine(directory, "settings-app-dark.png"));
+        var darkCombo = darkSettings.GetVisualDescendants().OfType<ComboBox>().First();
+        darkCombo.IsDropDownOpen = true; darkSettings.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        if (darkCombo.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Popup>().First().Child is Control popupChild && TopLevel.GetTopLevel(popupChild) is { } popupRoot)
+        { popupRoot.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Capture(popupRoot, Path.Combine(directory, "settings-dropdown.png")); }
+        darkCombo.IsDropDownOpen = false; darkSettings.Close();
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         var dialog = new ChromeDialog(window, "Ustawienia", new ToolSettingsView { DataContext = vm, Margin = new Thickness(12) }, 340, Math.Min(650, window.Height * .9));
         dialog.Show(); dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(dialog, Path.Combine(directory, "settings.png"));
@@ -80,10 +97,25 @@ static class ScreenshotMode
                 Capture(menuPopup, Path.Combine(directory, "menu.png"));
             menuFlyout.Hide(); Dispatcher.UIThread.RunJobs();
         }
+        window.Width = 1240; window.Height = 560; vm.SelectedTool = vm.Tools.First(t => t.Name == "Figury"); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        var panelScroll = window.GetVisualDescendants().OfType<ToolSettingsView>().First().GetVisualDescendants().OfType<ScrollViewer>().First();
+        panelScroll.Classes.Add("scrolling"); panelScroll.Offset = new Vector(0, 40); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "panel-scroll.png"));
         window.Close();
         // The Skia headless backend can crash in native shutdown after a successful capture on Linux.
         Environment.Exit(0);
     }
+    private static DockPanel WithDialogFooter(Control view, string label, string glyph, bool primary)
+    {
+        var button = new IconButton { Label = label, Glyph = glyph, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Margin = new Thickness(16, 0, 16, 16) };
+        if (primary) button.Classes.Add("primary");
+        var body = new DockPanel();
+        DockPanel.SetDock(button, Dock.Bottom);
+        body.Children.Add(button);
+        body.Children.Add(view);
+        return body;
+    }
+
     private static MenuItem MenuItem(string header, string? gesture = null, string? icon = null)
     {
         var item = new MenuItem { Header = header };

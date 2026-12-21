@@ -31,7 +31,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public ToolDescriptor ActiveBrush => activeBrush ?? Tools[0];
     private ToolDescriptor? selectedTool;
     public ToolDescriptor SelectedTool { get => selectedTool ?? Tools[0]; set { if (value is null || !value.IsAvailable) return; if(selectedTool is not null) StoreToolPreset(selectedTool.Name); if(value.Group=="Rysowanie" && value.Name!="Gumka") { activeBrush=value; Changed(nameof(ActiveBrush)); } selectedTool = value; LoadToolPreset(value.Name); SaveSettings(); Changed(); Changed(nameof(ToolTitle)); ToolChanged(); } }
-    public string ToolTitle => SelectedTool.Name;
+    public string ToolTitle => Localizer.T(SelectedTool.Name);
     private double size = 24, opacity = 80, stabilization = 50, zoom = 35;
     public double BrushSize { get => size; set { size = Math.Clamp(value,1,150); Changed(); } }
     public double Opacity { get => opacity; set { opacity = Math.Clamp(value,1,100); Changed(); } }
@@ -42,7 +42,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public bool DrawWithTouch { get=>Settings.DrawWithTouch; set { if(Settings.DrawWithTouch==value) return; Settings.DrawWithTouch=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
     public bool UsePenPressure { get=>Settings.UsePenPressure; set { if(Settings.UsePenPressure==value) return; Settings.UsePenPressure=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
     public bool PalmProtection { get=>Settings.PalmProtection; set { if(Settings.PalmProtection==value) return; Settings.PalmProtection=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
-    public string Language { get=>Settings.Language; set { if(Settings.Language==value) return; Settings.Language=value; Localizer.SetLanguage(value); SaveSettings(); Changed(); Changed(nameof(ToolHelp)); } }
+    public string Language { get=>Settings.Language; set { if(Settings.Language==value) return; Settings.Language=value; Localizer.SetLanguage(value); SaveSettings(); Changed(); Changed(nameof(ToolHelp)); Changed(nameof(ToolTitle)); Changed(nameof(DocumentTitle)); } }
     public string Theme { get=>Settings.Theme; set { if(Settings.Theme==value) return; Settings.Theme=value; SaveSettings(); Changed(); ThemeChanged?.Invoke(); } }
     public event Action? ThemeChanged;
     public void ApplySettings(AppSettings settings, Action<AppSettings>? persist = null)
