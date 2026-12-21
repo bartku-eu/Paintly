@@ -74,6 +74,7 @@ static class Stage9Checks
             vm.RemoveCustomColor("#123456");
             Check(!vm.CustomColors.Contains("#123456"), "custom colours can be removed");
             Check(vm.Palette.Length == 24 && vm.FooterPalette.Count == 12, "footer shows half of the default palette");
+            Check(vm.FooterPalette.Take(8).Contains("#399CFF") && vm.FooterPalette.Take(8).Contains("#8A55E8") && vm.FooterPalette.Take(8).Contains("#5DD177"), "footer palette includes blue, purple and green basics");
             Check(vm.FooterRecentColors.Count == 6, "footer shows half of the recent colours");
             vm.CompactLayout = true;
             Check(vm.FooterPalette.Count == 8 && !vm.ShowFooterExtras, "compact footer shows fewer swatches and hides custom/recent groups");

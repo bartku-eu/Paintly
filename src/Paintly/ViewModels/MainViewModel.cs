@@ -55,13 +55,13 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private void SaveSettings() => persistSettings?.Invoke(Settings);
     public double CanvasWidth => Document.Width * Zoom / 100;
     public double CanvasHeight => Document.Height * Zoom / 100;
+    // First 12 are the basic colours shown in the footer (first 8 in compact mode); the rest are extra shades.
     public string[] Palette { get; } =
     [
-        "#17191E", "#4A4A4A", "#8A8A8A", "#D9D9D9", "#FFFFFF",
-        "#7F1D1D", "#DC2626", "#FF514A", "#F97316", "#FFAB36", "#FFE34D",
-        "#14532D", "#5DD177", "#20B6BE", "#22D3EE",
-        "#1E3A8A", "#2563EB", "#399CFF", "#6366F1", "#8A55E8", "#DF58D7",
-        "#92400E", "#C08457", "#F5A0C5"
+        "#17191E", "#FFFFFF", "#8A8A8A", "#DC2626", "#FFE34D", "#5DD177",
+        "#399CFF", "#8A55E8", "#F97316", "#22D3EE", "#F5A0C5", "#C08457",
+        "#4A4A4A", "#D9D9D9", "#7F1D1D", "#FF514A", "#FFAB36", "#14532D",
+        "#20B6BE", "#1E3A8A", "#2563EB", "#6366F1", "#DF58D7", "#92400E"
     ];
     private IBrush color = Brush.Parse("#399CFF");
     private string colorHex="#399CFF";
