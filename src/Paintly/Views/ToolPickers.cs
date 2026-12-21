@@ -18,8 +18,13 @@ public static class ToolPickers
     public static string[] ShapePaths { get; } = ShapeCatalog.Items.Select(s=>s.IconPath).ToArray();
     public static Control Icon(string data,Control owner,double size=24)
     {
-        var icon=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Width=size,Height=size,Stretch=Stretch.Uniform,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center };
-        icon.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,new Binding("Foreground") { Source=owner }); return icon;
+        // Scale the geometry to the icon box and centre it, so narrow or wide glyphs do not sit off-centre.
+        var geometry=Geometry.Parse(data); var bounds=geometry.Bounds;
+        double scale=bounds.Width>0 && bounds.Height>0 ? size/Math.Max(bounds.Width,bounds.Height) : 1;
+        var icon=new Avalonia.Controls.Shapes.Path { Data=geometry,Width=bounds.Width*scale,Height=bounds.Height*scale,Stretch=Stretch.Fill,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center };
+        icon.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,new Binding("Foreground") { Source=owner });
+        var box=new Grid { Width=size,Height=size,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center };
+        box.Children.Add(icon); return box;
     }
     /// <summary>Shape tiles for the side panel (compact) or the hold flyout (larger touch targets, fixed column grid).</summary>
     public static Control Shapes(MainViewModel vm, Action? close=null, bool flyout=false)
