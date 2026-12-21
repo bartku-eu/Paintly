@@ -84,7 +84,7 @@
   <Style Selector="TextBlock.muted"><Setter Property="Opacity" Value="0.6"/><Setter Property="FontSize" Value="12"/></Style>
   <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value="0.8"/></Style>
   <Style Selector="ListBoxItem"><Setter Property="MinHeight" Value="36"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Margin" Value="0,2"/></Style>
-  <Style Selector="Slider"><Setter Property="MinHeight" Value="24"/><Setter Property="Height" Value="24"/><Setter Property="Margin" Value="2,0"/></Style>
+  <Style Selector="Slider"><Setter Property="MinHeight" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Margin" Value="2,0"/></Style>
 
   <Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style>
   <!-- Slim, inset scrollbar: full rounded pill, wide hit area, expands on hover without layout shift. -->
@@ -138,7 +138,7 @@
   <Style Selector="ScrollBar:vertical /template/ Thumb#PART_Thumb">
     <Setter Property="Template">
       <ControlTemplate>
-        <Border x:Name="ThumbVisual" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="3" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,3"/>
+        <Border x:Name="ThumbVisual" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="3" Width="6" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,3,2,3"/>
       </ControlTemplate>
     </Setter>
   </Style>
@@ -150,16 +150,16 @@
     </Setter>
   </Style>
   <Style Selector="ScrollBar:vertical:pointerover /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
-    <Setter Property="Width" Value="10"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+    <Setter Property="Width" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
   </Style>
   <Style Selector="ScrollBar:horizontal:pointerover /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
-    <Setter Property="Height" Value="10"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+    <Setter Property="Height" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
   </Style>
   <Style Selector="ScrollBar:vertical:pressed /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
-    <Setter Property="Width" Value="10"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+    <Setter Property="Width" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
   </Style>
   <Style Selector="ScrollBar:horizontal:pressed /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
-    <Setter Property="Height" Value="10"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+    <Setter Property="Height" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
   </Style>
   <Style Selector="ScrollViewer"><Setter Property="behavior:ScrollActivity.Enabled" Value="True"/><Setter Property="AllowAutoHide" Value="True"/></Style>
   <Style Selector="ScrollViewer /template/ ScrollBar"><Setter Property="Opacity" Value="0"/><Setter Property="IsHitTestVisible" Value="False"/></Style>

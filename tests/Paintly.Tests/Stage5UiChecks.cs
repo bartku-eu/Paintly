@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless;
@@ -234,6 +235,56 @@ static class Stage5UiChecks
                 Check(true, "modern brush flyout opens without errors");
             }
             finally { flyoutHost.Close(); }
+
+            var holdType = typeof(Paintly.Views.ToolPickers).Assembly.GetType("Paintly.Views.HoldToolButton")!;
+            var holdField = holdType.GetField("Hold")!;
+            var completeHold = holdType.GetMethod("CompleteHold", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var holdDelay = (TimeSpan)holdType.GetField("HoldDelay", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+            var timerField = holdType.GetField("timer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            Button FindHoldButton() => main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && AutomationProperties.GetName(b) == "Prostokąt");
+            int holds = 0;
+            var counter = new Action(() => holds++);
+            var holdButton = FindHoldButton();
+            var originalHold = holdField.GetValue(holdButton);
+            try
+            {
+                Check(holdDelay <= TimeSpan.FromMilliseconds(400), "hold delay is short enough for touch use");
+                holdField.SetValue(holdButton, counter);
+                var center = holdButton.TranslatePoint(new Point(holdButton.Bounds.Width / 2, holdButton.Bounds.Height / 2), main)!.Value;
+                using (var tap = main.TouchBegin(center)) { Dispatcher.UIThread.RunJobs(); main.TouchEnd(tap, center); Dispatcher.UIThread.RunJobs(); }
+                Check(holds == 0, "quick touch tap selects the tool without opening the hold menu");
+                // Selecting a tool rebuilds the rail, so locate the current button again before holding.
+                holdButton = FindHoldButton();
+                holdField.SetValue(holdButton, counter);
+                center = holdButton.TranslatePoint(new Point(holdButton.Bounds.Width / 2, holdButton.Bounds.Height / 2), main)!.Value;
+                using (var finger = main.TouchBegin(center))
+                {
+                    main.TouchMove(finger, new Point(center.X + 6, center.Y + 5));
+                    Check(((DispatcherTimer)timerField.GetValue(holdButton)!).IsEnabled, "touch press keeps the hold pending despite small finger drift");
+                    completeHold.Invoke(holdButton, null);
+                    Check(holds == 1, "completing the hold opens the variant menu for touch");
+                    main.TouchEnd(finger, new Point(center.X + 6, center.Y + 5));
+                    Dispatcher.UIThread.RunJobs();
+                    Check(holds == 1, "releasing after a hold does not fire a second hold");
+                }
+                holdButton = FindHoldButton();
+                holdField.SetValue(holdButton, counter);
+                center = holdButton.TranslatePoint(new Point(holdButton.Bounds.Width / 2, holdButton.Bounds.Height / 2), main)!.Value;
+                main.MouseDown(center, MouseButton.Left);
+                Check(((DispatcherTimer)timerField.GetValue(holdButton)!).IsEnabled, "mouse press starts the hold timer");
+                completeHold.Invoke(holdButton, null);
+                Check(holds == 2, "completing the hold opens the variant menu for mouse");
+                main.MouseUp(center, MouseButton.Left);
+                Dispatcher.UIThread.RunJobs();
+                using (var swipe = main.TouchBegin(center))
+                {
+                    main.TouchMove(swipe, new Point(center.X + 40, center.Y));
+                    Check(!((DispatcherTimer)timerField.GetValue(holdButton)!).IsEnabled, "dragging a finger off a hold button cancels the hold");
+                    main.TouchEnd(swipe, new Point(center.X + 40, center.Y));
+                    Dispatcher.UIThread.RunJobs();
+                }
+            }
+            finally { holdField.SetValue(FindHoldButton(), originalHold); }
 
             var picker = new ColorPickerView(Avalonia.Media.Color.Parse("#399CFF"), layoutModel.Palette);
             var pickerWindow = new ChromeDialog(main, "Kolor", picker, 380, 600);

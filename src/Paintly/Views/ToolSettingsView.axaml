@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:vm="using:Paintly.ViewModels" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.ToolSettingsView" x:DataType="vm:MainViewModel">
  <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Spacing="10" Margin="0,0,16,0">
+  <StackPanel Spacing="8" Margin="0,0,10,0">
    <Border Classes="panel"><StackPanel Spacing="8">
     <TextBlock Text="{Binding ToolTitle}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
     <TextBlock Text="{Binding ToolHelp}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
@@ -22,9 +22,9 @@
      <Slider Minimum="0" Maximum="255" Value="{Binding Tolerance}" AutomationProperties.Name="{loc:L Tolerancja wiadra}"/>
     </StackPanel>
 
-    <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="10">
+    <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="8">
      <TextBlock Classes="label" Text="{loc:L Figura}"/>
-     <local:ShapePicker Margin="0,2,0,0"/>
+     <local:ShapePicker/>
      <CheckBox Content="{loc:L Wypełnienie kolorem konturu}" IsChecked="{Binding FillShape}"/>
     </StackPanel>
 

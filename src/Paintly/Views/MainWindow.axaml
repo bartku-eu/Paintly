@@ -91,7 +91,7 @@
       <local:DrawingSurface Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Document="{Binding Engine}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Płótno do rysowania"/>
      </local:CanvasViewport>
     </Grid>
-    <Border x:Name="SettingsPanel" Grid.Column="2" Width="240" BorderBrush="#35657180" BorderThickness="1,0,0,0" Padding="10"><local:ToolSettingsView/></Border>
+    <Border x:Name="SettingsPanel" Grid.Column="2" Width="240" BorderBrush="#35657180" BorderThickness="1,0,0,0" Padding="10,10,0,10"><local:ToolSettingsView/></Border>
    </Grid>
    <Border Grid.Row="2" Padding="10,4" BorderBrush="#35657180" BorderThickness="0,1,0,0" ToolTip.Tip="{Binding Status}">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">

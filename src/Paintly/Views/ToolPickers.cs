@@ -25,7 +25,7 @@ public static class ToolPickers
     public static Control Shapes(MainViewModel vm, Action? close=null, bool flyout=false)
     {
         int columns=flyout?5:4;
-        double tileWidth=flyout?52:42, tileHeight=flyout?60:50, margin=flyout?2:0.5, iconSize=flyout?22:20, fontSize=flyout?10:8.5;
+        double tileWidth=flyout?52:42, tileHeight=flyout?60:46, margin=flyout?2:0.5, iconSize=flyout?22:20, fontSize=flyout?10:8.5;
         var wrap=new WrapPanel { Orientation=Orientation.Horizontal, Width=columns*(tileWidth+margin*2) };
         for(int i=0;i<vm.Shapes.Length;i++)
         {
@@ -116,13 +116,37 @@ public sealed class ShapePicker : ContentControl
 internal sealed class HoldToolButton : Button
 {
     protected override Type StyleKeyOverride => typeof(Button);
-    private readonly DispatcherTimer timer=new() { Interval=TimeSpan.FromMilliseconds(550) };
+    private static readonly TimeSpan HoldDelay = TimeSpan.FromMilliseconds(350);
+    private readonly DispatcherTimer timer=new() { Interval=HoldDelay };
     public Action? Hold;
     private bool held;
     private Point start;
-    public HoldToolButton() { timer.Tick+=(_,_)=>{ timer.Stop(); held=true; Hold?.Invoke(); }; DetachedFromVisualTree+=(_,_)=>timer.Stop(); }
-    protected override void OnPointerPressed(PointerPressedEventArgs e) { held=false; start=e.GetPosition(this); if(Hold is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) timer.Start(); base.OnPointerPressed(e); }
-    protected override void OnPointerMoved(PointerEventArgs e) { if(Math.Pow(e.GetPosition(this).X-start.X,2)+Math.Pow(e.GetPosition(this).Y-start.Y,2)>64) timer.Stop(); base.OnPointerMoved(e); }
+    private double tolerance=8;
+    public HoldToolButton() { timer.Tick+=(_,_)=>CompleteHold(); DetachedFromVisualTree+=(_,_)=>timer.Stop(); }
+    private void CompleteHold() { timer.Stop(); held=true; Hold?.Invoke(); }
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        held=false; start=e.GetPosition(this);
+        bool touch=e.Pointer.Type==PointerType.Touch;
+        bool primary=touch || e.GetCurrentPoint(this).Properties.IsLeftButtonPressed;
+        if(Hold is not null && primary)
+        {
+            tolerance=touch?24:8;
+            // Keep a finger press from being taken over by the rail's scroll gesture before the hold delay elapses.
+            if(touch) e.PreventGestureRecognition();
+            timer.Stop(); timer.Start();
+        }
+        base.OnPointerPressed(e);
+    }
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        if(timer.IsEnabled)
+        {
+            double dx=e.GetPosition(this).X-start.X, dy=e.GetPosition(this).Y-start.Y;
+            if(dx*dx+dy*dy>tolerance*tolerance) timer.Stop();
+        }
+        base.OnPointerMoved(e);
+    }
     protected override void OnPointerReleased(PointerReleasedEventArgs e) { timer.Stop(); base.OnPointerReleased(e); }
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { timer.Stop(); base.OnPointerCaptureLost(e); }
     protected override void OnKeyDown(KeyEventArgs e) { held=false; if(Hold is not null && (e.Key==Key.F4 && e.KeyModifiers==KeyModifiers.None || e.Key==Key.Down && e.KeyModifiers.HasFlag(KeyModifiers.Alt))) { timer.Stop(); Hold(); e.Handled=true; return; } base.OnKeyDown(e); }
