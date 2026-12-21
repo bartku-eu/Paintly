@@ -38,7 +38,7 @@ public partial class MainWindow : Window
         Classes.Set("compact", compact);
         FileCommands.IsVisible = Bounds.Width >= 1120;
         ImageDimensions.IsVisible = Bounds.Width >= 760;
-        ToolList.Width = (railCollapsed ?? compact) ? 44 : 190;
+        ToolList.Width = (railCollapsed ?? compact) ? 44 : 156;
         SettingsPanel.IsVisible = !compact;
         ToolOptionsButton.IsVisible = compact;
         if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;

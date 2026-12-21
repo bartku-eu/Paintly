@@ -193,7 +193,7 @@ static class Stage5UiChecks
             CheckToolIcons(main, 20, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
             main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(main.FindControl<ToolRail>("ToolList")!.Width==190 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==156 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "landscape layout restores labelled tools and the settings sidebar");
             Check(HasVisualPicker(), "full layout exposes the visual colour picker");
             CheckToolIcons(main, 22, centered: false);
