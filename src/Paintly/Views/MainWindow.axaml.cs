@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         ToolList.Width = (railCollapsed ?? compact) ? 44 : 190;
         SettingsPanel.IsVisible = !compact;
         ToolOptionsButton.IsVisible = compact;
+        if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;
     }
     private void MinimizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void MaximizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
@@ -114,7 +115,7 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainViewModel vm) return;
         var current = vm.SelectedColor is ISolidColorBrush brush ? brush.Color : Colors.Black;
-        var chosen = await ColorPickerDialog.ShowAsync(this, current, vm.Palette);
+        var chosen = await ColorPickerDialog.ShowAsync(this, current, vm.Palette, vm.CustomColors, vm.RecentColors);
         if (chosen is { } color) vm.SelectedColor = new SolidColorBrush(color);
     }
     private void SetTheme(object? sender, RoutedEventArgs e)

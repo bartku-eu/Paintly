@@ -69,18 +69,25 @@ static class Stage9Checks
             vm.SetPrimaryHex("#123456");
             vm.AddCustomColor(); vm.AddCustomColor();
             Check(vm.CustomColors.Count(c => c == "#123456") == 1, "custom palette does not add duplicates");
+            for (int i = 0; i < 12; i++) { vm.SetPrimaryHex($"#{i + 1:X2}{i + 1:X2}{i + 1:X2}"); vm.AddCustomColor(); }
+            Check(vm.CustomColors.Count == AppSettings.MaxCustomColors && AppSettings.MaxCustomColors == 8, "custom palette is limited to eight colours");
             vm.RemoveCustomColor("#123456");
             Check(!vm.CustomColors.Contains("#123456"), "custom colours can be removed");
+            Check(vm.Palette.Length == 24 && vm.FooterPalette.Count == 12, "footer shows half of the default palette");
+            Check(vm.FooterRecentColors.Count == 6, "footer shows half of the recent colours");
+            vm.CompactLayout = true;
+            Check(vm.FooterPalette.Count == 8 && !vm.ShowFooterExtras, "compact footer shows fewer swatches and hides custom/recent groups");
+            vm.CompactLayout = false;
             Check(persisted, "colour changes are persisted through the settings callback");
         }
 
         var normalized = new AppSettings
         {
             SecondaryColor = "red",
-            CustomPalette = new() { "#AABBCC", "bogus", "#aabbcc" },
+            CustomPalette = Enumerable.Range(1, 12).Select(i => $"#{i * 16:X2}{i * 8:X2}{i * 4:X2}").Concat(new[] { "bogus" }).ToList(),
             RecentColors = Enumerable.Range(0, 30).Select(i => $"#{i:X6}").ToList(),
         }.Normalized();
-        Check(normalized.SecondaryColor == "#FFFFFF" && normalized.CustomPalette.Count == 1 && normalized.RecentColors.Count == AppSettings.MaxRecentColors,
+        Check(normalized.SecondaryColor == "#FFFFFF" && normalized.CustomPalette.Count == AppSettings.MaxCustomColors && normalized.RecentColors.Count == AppSettings.MaxRecentColors,
             "invalid colours are dropped and lists are capped when settings load");
     }
 }

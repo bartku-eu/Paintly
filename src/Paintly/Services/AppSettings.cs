@@ -20,7 +20,7 @@ public sealed class AppSettings
     /// <summary>Per tool or brush variant: size, opacity and stabilisation, remembered between selections.</summary>
     public Dictionary<string, ToolPreset> ToolPresets { get; set; } = new();
 
-    public const int MaxCustomColors = 24;
+    public const int MaxCustomColors = 8;
     public const int MaxRecentColors = 12;
 
     public static bool IsHexColor(string? value) =>

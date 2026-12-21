@@ -186,7 +186,7 @@ static class Stage5UiChecks
         try
         {
             bool HasVisualPicker() => main.GetVisualDescendants().OfType<Control>()
-                .Any(control => Avalonia.Automation.AutomationProperties.GetName(control) == "Wybierz dowolny kolor");
+                .Any(control => Avalonia.Automation.AutomationProperties.GetName(control) == "Pełna paleta kolorów");
             Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && !main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "portrait layout uses compact tools and hides the settings sidebar");
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");

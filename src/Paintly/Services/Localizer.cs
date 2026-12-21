@@ -259,6 +259,8 @@ public static class Localizer
         ["Ostatnio używane"] = "Recently used",
         ["Paleta własna"] = "Custom palette",
         ["Paleta domyślna"] = "Default palette",
+        ["Pełna paleta kolorów"] = "Full colour palette",
+        ["Szybka paleta"] = "Quick palette",
     };
 }
 

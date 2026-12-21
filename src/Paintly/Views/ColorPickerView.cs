@@ -19,7 +19,7 @@ public sealed class ColorPickerView : UserControl
     public TextBlock Error { get; } = new() { Foreground = Brush.Parse("#E87979"), FontSize = 11, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     public Color Value => ColorMath.FromHsv(Field.Hue, Field.Saturation, Field.Value);
 
-    public ColorPickerView(Color initial, IReadOnlyList<string>? quickColors = null)
+    public ColorPickerView(Color initial, IReadOnlyList<string>? quickColors = null, IReadOnlyList<string>? customColors = null, IReadOnlyList<string>? recentColors = null)
     {
         AutomationProperties.SetName(HexBox, "Kolor HEX");
         var panel = new StackPanel { Spacing = 10 };
@@ -31,7 +31,9 @@ public sealed class ColorPickerView : UserControl
         hexPanel.Children.Add(new TextBlock { Text = "HEX", VerticalAlignment = VerticalAlignment.Center, FontSize = 12 }); hexPanel.Children.Add(HexBox);
         Grid.SetColumn(hexPanel, 1); row.Children.Add(hexPanel);
         panel.Children.Add(row); panel.Children.Add(Error);
-        if (quickColors is { Count: > 0 }) panel.Children.Add(QuickPalette(quickColors));
+        if (quickColors is { Count: > 0 }) panel.Children.Add(QuickPalette("Szybka paleta", quickColors));
+        if (customColors is { Count: > 0 }) panel.Children.Add(QuickPalette("Paleta własna", customColors));
+        if (recentColors is { Count: > 0 }) panel.Children.Add(QuickPalette("Ostatnio używane", recentColors));
         Content = panel;
 
         Field.Picked += () => { Bar.Hue = Field.Hue; Refresh(); };
@@ -49,18 +51,18 @@ public sealed class ColorPickerView : UserControl
         Set(initial);
     }
 
-    private Control QuickPalette(IReadOnlyList<string> quickColors)
+    private Control QuickPalette(string title, IReadOnlyList<string> quickColors)
     {
         var section = new StackPanel { Spacing = 4 };
-        section.Children.Add(new TextBlock { Text = "Szybka paleta", FontSize = 12, Opacity = .7, Margin = new Thickness(0, 4, 0, 0) });
-        var wrap = new WrapPanel { ItemWidth = 30, ItemHeight = 30 };
+        section.Children.Add(new TextBlock { Text = Localizer.T(title), FontSize = 12, Opacity = .7, Margin = new Thickness(0, 4, 0, 0) });
+        var wrap = new WrapPanel { ItemWidth = 34, ItemHeight = 34 };
         foreach (var quick in quickColors)
         {
             if (!ColorMath.TryParseHex(quick, out var quickColor)) continue;
             var swatch = new Button
             {
-                Width = 26, Height = 26, MinHeight = 26, Padding = new Thickness(0),
-                CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(quickColor), Margin = new Thickness(2), Tag = quick
+                Width = 30, Height = 30, MinHeight = 30, Padding = new Thickness(0),
+                CornerRadius = new CornerRadius(15), Background = new SolidColorBrush(quickColor), Margin = new Thickness(2), Tag = quick
             };
             AutomationProperties.SetName(swatch, quick);
             ToolTip.SetTip(swatch, quick);

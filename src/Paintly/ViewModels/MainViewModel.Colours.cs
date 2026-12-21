@@ -11,8 +11,15 @@ public sealed partial class MainViewModel
 
     public string SecondaryColorHex => secondaryHex;
     public IBrush SecondaryColor => Brush.Parse(secondaryHex);
-    public IReadOnlyList<string> CustomColors => Settings.CustomPalette;
-    public IReadOnlyList<string> RecentColors => Settings.RecentColors;
+    public IReadOnlyList<string> CustomColors => Settings.CustomPalette.ToArray();
+    public IReadOnlyList<string> RecentColors => Settings.RecentColors.ToArray();
+    private bool compactLayout;
+    /// <summary>Narrow windows hide the custom/recent groups and show fewer palette swatches in the footer.</summary>
+    public bool CompactLayout { get => compactLayout; set { if (compactLayout == value) return; compactLayout = value; Changed(nameof(CompactLayout)); Changed(nameof(FooterPalette)); Changed(nameof(ShowFooterExtras)); Changed(nameof(HasFooterRecent)); } }
+    public bool ShowFooterExtras => !compactLayout;
+    public IReadOnlyList<string> FooterPalette => Palette.Take(compactLayout ? 8 : Palette.Length / 2).ToArray();
+    public IReadOnlyList<string> FooterRecentColors => RecentColors.Take(AppSettings.MaxRecentColors / 2).ToArray();
+    public bool HasFooterRecent => FooterRecentColors.Count > 0;
     public SKColor SecondarySkColor => SKColor.Parse(secondaryHex);
 
     public void SetPrimaryHex(string hex)
@@ -58,7 +65,7 @@ public sealed partial class MainViewModel
         Settings.RecentColors.Remove(hex);
         Settings.RecentColors.Insert(0, hex);
         if (Settings.RecentColors.Count > AppSettings.MaxRecentColors) Settings.RecentColors.RemoveRange(AppSettings.MaxRecentColors, Settings.RecentColors.Count - AppSettings.MaxRecentColors);
-        SaveSettings(); Changed(nameof(RecentColors));
+        SaveSettings(); Changed(nameof(RecentColors)); Changed(nameof(FooterRecentColors)); Changed(nameof(HasFooterRecent));
     }
 
     private static readonly (double Size, double Opacity, double Stabilization) DefaultPreset = (24, 80, 50);

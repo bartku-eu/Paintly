@@ -73,7 +73,15 @@ static class ScreenshotMode
             Capture(dialog, Path.Combine(directory, "settings-color.png"));
         }
         dialog.Close();
-        var pickerView = new ColorPickerView(Avalonia.Media.Color.Parse("#399CFF"), vm.Palette);
+        // Populate custom and recent colours to exercise the full footer and the expanded colour dialog.
+        foreach (var hex in new[] { "#FF0000", "#00AA88", "#8844CC", "#FFAA00", "#3366FF", "#AA2244", "#22AA44", "#666666" }) { vm.SetPrimaryHex(hex); vm.AddCustomColor(); }
+        foreach (var hex in new[] { "#101010", "#202020", "#303030", "#404040", "#505050", "#606060", "#707070", "#808080", "#909090", "#A0A0A0", "#B0B0B0", "#C0C0C0" }) vm.SelectedColor = Avalonia.Media.Brush.Parse(hex);
+        vm.SetPrimaryHex("#399CFF");
+        window.Width = 1280; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-1280-filled.png"));
+        window.Width = 1240; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-1240-filled.png"));
+        var pickerView = new ColorPickerView(Avalonia.Media.Color.Parse("#399CFF"), vm.Palette, vm.CustomColors, vm.RecentColors);
         var pickerActions = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(18, 12, 18, 18) };
         pickerActions.Children.Add(new Button { Content = "Anuluj" });
         pickerActions.Children.Add(new IconButton { Label = "Zastosuj", Glyph = "M4,12 L9,17 21,5", Classes = { "primary" } });
@@ -81,7 +89,7 @@ static class ScreenshotMode
         DockPanel.SetDock(pickerActions, Dock.Bottom);
         pickerBody.Children.Add(pickerActions);
         pickerBody.Children.Add(new ScrollViewer { Content = new StackPanel { Margin = new Thickness(18, 16, 18, 0), Children = { pickerView } }, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
-        var colorDialog = new ChromeDialog(window, "Kolor", pickerBody, 380, 580);
+        var colorDialog = new ChromeDialog(window, "Kolor", pickerBody, 380, 740);
         colorDialog.Show(); colorDialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(colorDialog, Path.Combine(directory, "color-picker.png"));
         colorDialog.Close();
