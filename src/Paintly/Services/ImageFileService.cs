@@ -6,27 +6,27 @@ public sealed class ImageFileService
     public RasterDocument Open(string path)
     {
         using var stream = File.OpenRead(path);
-        using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException("Nie można rozpoznać formatu obrazu.");
+        using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException(Localizer.T("Nie można rozpoznać formatu obrazu."));
         RasterDocument.ValidateSize(codec.Info.Width, codec.Info.Height);
         var bitmap = new SKBitmap(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
         try
         {
             if (bitmap.GetPixels() == IntPtr.Zero) throw new OutOfMemoryException();
             if (codec.GetPixels(bitmap.Info, bitmap.GetPixels()) != SKCodecResult.Success)
-                throw new InvalidDataException("Obraz jest uszkodzony lub niekompletny.");
+                throw new InvalidDataException(Localizer.T("Obraz jest uszkodzony lub niekompletny."));
         }
         catch { bitmap.Dispose(); throw; }
         return new RasterDocument(bitmap);
     }
     public void SavePng(RasterDocument document,string path)
     {
-        if(!Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Wymagane rozszerzenie .png.");
+        if(!Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)) throw new ArgumentException(Localizer.T("Wymagane rozszerzenie .png."));
         Save(document,path);
     }
     public void Save(RasterDocument document,string path)
     {
         string extension=Path.GetExtension(path).ToLowerInvariant();
-        if(extension is not (".png" or ".jpg" or ".jpeg" or ".bmp" or ".webp")) throw new ArgumentException("Obsługiwane formaty: PNG, JPG, BMP i WebP.");
+        if(extension is not (".png" or ".jpg" or ".jpeg" or ".bmp" or ".webp")) throw new ArgumentException(Localizer.T("Obsługiwane formaty: PNG, JPG, BMP i WebP."));
         using var snapshot=document.Snapshot();
         SKBitmap? flattened=null;
         try
@@ -47,7 +47,7 @@ public sealed class ImageFileService
                     {
                         using var image=SKImage.FromBitmap(bitmap);
                         var format=extension==".webp"?SKEncodedImageFormat.Webp:extension==".png"?SKEncodedImageFormat.Png:SKEncodedImageFormat.Jpeg;
-                        using var data=image.Encode(format,extension==".webp"?100:95)??throw new IOException("Kodek eksportu jest niedostępny.");
+                        using var data=image.Encode(format,extension==".webp"?100:95)??throw new IOException(Localizer.T("Kodek eksportu jest niedostępny."));
                         data.SaveTo(output);
                     }
                     output.Flush(true);

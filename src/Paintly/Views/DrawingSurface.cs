@@ -80,7 +80,7 @@ public sealed class DrawingSurface : Control
         return ToDocument(p.X,p.Y,Bounds.Width,Bounds.Height,Document!.Width,Document.Height);
     }
     private async void Fail(Exception error) { Cancel(); if(vm is not null) await vm.ReportErrorAsync(error); }
-    private ToolContext Context(MainViewModel model, bool completeBeforeNextInput) => new(Document!,model.Options,model.Selection,
+    private ToolContext Context(MainViewModel model, bool completeBeforeNextInput, bool secondary = false) => new(Document!,secondary ? model.Options with { Color=model.SecondarySkColor } : model.Options,model.Selection,
         region=>model.Selection=region,model.Pick, action=>{ _=model.EditFromToolAsync(action,completeBeforeNextInput); },InvalidateVisual);
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -89,7 +89,8 @@ public sealed class DrawingSurface : Control
         if(pointer is not null || Document is null || vm is not { IsBusy:false } model) return;
         var properties=e.GetCurrentPoint(this).Properties;
         bool touch=e.Pointer.Type==PointerType.Touch;
-        if(touch?!model.DrawWithTouch:!properties.IsLeftButtonPressed) return;
+        bool secondary=!touch && !properties.IsLeftButtonPressed && properties.IsRightButtonPressed;
+        if(touch?!model.DrawWithTouch:!(properties.IsLeftButtonPressed || secondary)) return;
         e.PreventGestureRecognition();
         try
         {
@@ -97,7 +98,7 @@ public sealed class DrawingSurface : Control
             string name=e.Pointer.Type==PointerType.Pen && (properties.IsEraser || properties.IsInverted)?"Gumka":model.SelectedTool.Name;
             string key=$"{name}:{model.Shape}:{model.Lasso}";
             if(key!=toolKey) { Cancel(); tool=ToolFactory.Create(name,model.Shape,model.Lasso); toolKey=key; }
-            session=Context(model,e.Pointer.Type==PointerType.Pen && tool is BrushTool); var p=Position(e);
+            session=Context(model,e.Pointer.Type==PointerType.Pen && tool is BrushTool,secondary); var p=Position(e);
             session.Pressure=PointerPolicy.Pressure(properties.Pressure,e.Pointer.Type==PointerType.Pen,session.Options.UsePenPressure);
             deferredTouchAction=touch && tool is BucketTool or PickerTool or TextTool;
             if(deferredTouchAction) { pointer=e.Pointer; pointer.Capture(this); }

@@ -9,19 +9,22 @@ public sealed partial class MainViewModel : IDisposable
     private RasterDocument engine = new(1920, 1280, SKColors.White);
     private string? path;
     private bool dirty, busy;
-    private string status = "Pędzel · przeciągnij po płótnie, aby rysować";
+    private string status = Localizer.T("Pędzel · przeciągnij po płótnie, aby rysować");
     public RasterDocument Engine => engine;
     public bool IsBusy => busy;
     public bool IsDirty => dirty;
-    public string DocumentTitle => (path is null ? "Bez tytułu" : Path.GetFileName(path)) + (dirty ? " •" : "");
+    public string DocumentTitle => (path is null ? Localizer.T("Bez tytułu") : Path.GetFileName(path)) + (dirty ? " •" : "");
     public string Status => status;
     public AsyncCommand NewCommand { get; }
     public AsyncCommand OpenCommand { get; }
     public AsyncCommand SaveCommand { get; }
     public AsyncCommand SaveAsCommand { get; }
-    public MainViewModel(IDocumentDialogs dialogs)
+    public MainViewModel(IDocumentDialogs dialogs, AppSettings? settings = null, Action<AppSettings>? persist = null)
     {
         this.dialogs = dialogs;
+        Settings = settings ?? new AppSettings();
+        persistSettings = persist;
+        Localizer.SetLanguage(Settings.Language);
         NewCommand = new(() => PerformAsync(NewAsync), () => !busy);
         OpenCommand = new(() => PerformAsync(OpenAsync), () => !busy);
         SaveCommand = new(() => PerformAsync(async () => { await SaveCoreAsync(false); }), () => !busy);
@@ -34,6 +37,7 @@ public sealed partial class MainViewModel : IDisposable
         NewCommand.Refresh(); OpenCommand.Refresh(); SaveCommand.Refresh(); SaveAsCommand.Refresh(); RefreshCommands();
     }
     private void SetStatus(string value) { status = value; Changed(nameof(Status)); }
+    public void ShowStatus(string value) => SetStatus(value);
     public void StrokeCommitted() { dirty = true; Changed(nameof(IsDirty)); Changed(nameof(DocumentTitle)); }
     private async Task PerformAsync(Func<Task> action)
     {
@@ -44,8 +48,8 @@ public sealed partial class MainViewModel : IDisposable
         try { await action(); }
         catch (Exception e)
         {
-            SetStatus("Operacja nie powiodła się. Dokument pozostał otwarty.");
-            await dialogs.ShowErrorAsync(e is OutOfMemoryException ? "Brakuje pamięci. Wybierz mniejszy obraz." : e.Message);
+            SetStatus(Localizer.T("Operacja nie powiodła się. Dokument pozostał otwarty."));
+            await dialogs.ShowErrorAsync(e is OutOfMemoryException ? Localizer.T("Brakuje pamięci. Wybierz mniejszy obraz.") : e.Message);
         }
         finally { SetBusy(false); }
     }
@@ -101,6 +105,7 @@ public sealed partial class MainViewModel : IDisposable
     public async Task<bool> RequestCloseAsync()
     {
         if (busy) return false;
+        FlushToolPreset();
         bool approved = false;
         await PerformAsync(async () => { approved = await CanDiscardAsync(); });
         return approved;

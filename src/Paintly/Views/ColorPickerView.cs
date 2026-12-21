@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Paintly.Models;
 
+using Paintly.Services;
 namespace Paintly.Views;
 
 /// <summary>Visual HSV picker; HEX remains available for precise entry.</summary>
@@ -22,7 +23,7 @@ public sealed class ColorPickerView : UserControl
     {
         AutomationProperties.SetName(HexBox, "Kolor HEX");
         var panel = new StackPanel { Spacing = 10 };
-        panel.Children.Add(new TextBlock { Text = "Przeciągnij po polu, aby ustawić nasycenie i jasność. Pasek ustawia odcień.", FontSize = 11, Opacity = .65, TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = Localizer.T("Przeciągnij po polu, aby ustawić nasycenie i jasność. Pasek ustawia odcień."), FontSize = 11, Opacity = .65, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(Field); panel.Children.Add(Bar);
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         row.Children.Add(Preview);
@@ -40,7 +41,7 @@ public sealed class ColorPickerView : UserControl
             if (syncing) return;
             if (!ColorMath.TryParseHex(HexBox.Text, out var parsed))
             {
-                Error.IsVisible = true; Error.Text = "Wpisz # i sześć cyfr, np. #399CFF."; return;
+                Error.IsVisible = true; Error.Text = Localizer.T("Wpisz # i sześć cyfr, np. #399CFF."); return;
             }
             Error.IsVisible = false;
             Set(parsed, updateHex: false);
@@ -83,7 +84,7 @@ public sealed class ColorPickerView : UserControl
         if (!ColorMath.TryParseHex(text, out var color))
         {
             Error.IsVisible = true;
-            Error.Text = "Wpisz # i sześć cyfr, np. #399CFF.";
+            Error.Text = Localizer.T("Wpisz # i sześć cyfr, np. #399CFF.");
             return;
         }
         Set(color);

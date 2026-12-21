@@ -2,7 +2,7 @@
 
 ## Analiza
 
-Priorytety: responsywny raster, proste narzędzia, Surface Go 2 przy skalowaniu 150%, praca offline i jeden obraz bez warstw. UI.png jest wzorcem kierunku wizualnego; dolne miniatury przedstawiają funkcje przyszłych etapów, a nie dodatkowe stale otwarte panele.
+Priorytety: responsywny raster, proste narzędzia, Surface Go 2 przy skalowaniu 150%, praca offline i jeden obraz bez warstw. Aktualny wygląd dokumentują zrzuty w [SCREENSHOTS.md](SCREENSHOTS.md); historyczny wzorzec graficzny nie jest już częścią repozytorium.
 
 ## Weryfikacja technologii — 27.10.2026
 
@@ -44,7 +44,7 @@ Zostawiono katalogi przyszłych modułów z opisami zamiast nieaktywnych atrap i
 
 ## Pierwsza aktualizacja — plan po testach użytkownika (06.11.2026)
 
-Zakres zapisany na prośbę użytkownika. Realizacja lokalna opisana w sekcji z 23.11.2026 jako **Paintly 0.1.2**; stan czeka na akceptację.
+Zakres zapisany na prośbę użytkownika. Realizacja lokalna opisana w sekcji z 23.11.2026 była przygotowywana jako 0.1.2-beta.1; po przyjęciu standardu projekt przeszedł na **Paintly 0.2.0-beta.1** i nowy układ repozytorium/paczki. Stan czeka na akceptację.
 
 1. **Priorytet: natychmiastowy i płynny ślad rysika.** Użytkownik zauważa delikatne opóźnienie śladu względem końcówki i brak płynności w porównaniu z OneNote na tym samym urządzeniu. Sprawdzić cały przebieg od próbek rysika do wyświetlenia śladu, wpływ stabilizacji i obciążenia renderowania, a następnie usunąć ustalone źródła opóźnienia. To osobne zgłoszenie od wcześniej poprawionego gubienia szybkich kresek. Kryterium odbioru: bezpośrednie, przyjemne rysowanie bez odczuwalnego ciągnięcia śladu za końcówką, ocenione przez użytkownika na urządzeniu. Zachować nacisk i ukrywanie ikon przy rysiku.
 2. **Przebudowa interfejsu (remake).** Przygotować nowocześniejszy, spójny wygląd i nowy zestaw czytelnych ikon. Usunąć ucięte suwaki i ich elementy oraz inne problemy rozmieszczenia i przycinania kontrolek. Zweryfikować pełne i kompaktowe okno, pion/poziom oraz skalowanie 100/125/150/200%. Kryterium odbioru: wszystkie elementy mieszczą się i są dostępne, a nowy wygląd uzyskuje akceptację użytkownika.
@@ -82,7 +82,7 @@ Etap 1 zakończono osobno. Po poleceniu kontynuacji zrealizowano etap 2 opisany 
 
 ## Zmiana nazwy i nagłówka — 28.10.2026
 
-Obowiązująca nazwa to Paintly (Paintly.sln, src/Paintly/Paintly.csproj, przestrzeń nazw Paintly). Wspólny nagłówek wykorzystuje natywny obszar przeciągania Avalonia 12, z własnymi przyciskami okna i jawnie oznaczonymi obszarami interaktywnymi. Zachowano systemową ramkę zmiany rozmiaru. Zachowanie pasków przewijania jest oddzielone od MainWindow w Views/Behaviors/ScrollActivity.cs; dotyczy także przewijania wewnątrz listy narzędzi. Źródłowy UI.png pozostaje niezmienioną referencją graficzną.
+Obowiązująca nazwa to Paintly (Paintly.sln, src/Paintly/Paintly.csproj, przestrzeń nazw Paintly). Wspólny nagłówek wykorzystuje natywny obszar przeciągania Avalonia 12, z własnymi przyciskami okna i jawnie oznaczonymi obszarami interaktywnymi. Zachowano systemową ramkę zmiany rozmiaru. Zachowanie pasków przewijania jest oddzielone od MainWindow w Views/Behaviors/ScrollActivity.cs; dotyczy także przewijania wewnątrz listy narzędzi. Historyczny wzorzec UI.png został usunięty z projektu; bieżący wygląd dokumentują zrzuty w [SCREENSHOTS.md](SCREENSHOTS.md).
 
 ## Etap 2 — wykonano (28.10.2026)
 
@@ -91,7 +91,7 @@ Obowiązująca nazwa to Paintly (Paintly.sln, src/Paintly/Paintly.csproj, przest
 - Views/DrawingSurface.cs: integracja Skia z renderowaniem Avalonia, przechwytywanie wskaźnika, konwersja DIP na piksele, Escape, bez zmiany offsetu podczas uzyskiwania fokusu. Szachownica renderowana shaderem bez tysięcy kontrolek lub prostokątów UI.
 - Services/ImageFileService.cs: walidacja przed dekodowaniem, PNG/JPEG/BMP/WebP na wejściu, PNG na wyjściu. Migawka raz na zapis, kodowanie w tle, zapis przez plik tymczasowy w katalogu docelowym.
 - ViewModels/MainViewModel.Document.cs: stan dokumentu, polecenia asynchroniczne, serializacja operacji, niezapisane zmiany, anulowanie i błędy. MainWindow pozostaje adapterem okna; formularze i systemowe pickery są w DocumentDialogs.
-- Tests/Paintly.Checks: wykonywalne testy bez dodatkowego frameworka. Obieg PNG dla Full HD i 4K, dekodery, krycie i przezroczystość, poprawność współrzędnych i przypadki błędów zapisu.
+- Tests/Paintly.Tests: wykonywalne testy bez dodatkowego frameworka. Obieg PNG dla Full HD i 4K, dekodery, krycie i przezroczystość, poprawność współrzędnych i przypadki błędów zapisu.
 
 Źródło integracji renderowania: https://docs.avaloniaui.net/docs/graphics-animation/custom-rendering . Użyto faktycznie zainstalowanych API Avalonia 12.1.4 oraz SkiaSharp 3.119.4, nie przykładowych starszych wersji pakietów z dokumentacji.
 
@@ -139,7 +139,7 @@ Usunięto IsEnabled zależne od IsBusy na korzeniu głównego okna. Przejściowa
 
 DrawingSurface używa StandardCursorType.None dla Tekstu, zachowując sam raster podglądu treści. ToolRail ma przyciski 44×44 w trybie kompaktowym. MainWindow przechowuje opcjonalny ręczny wybór zwinięcia paska, niezależny od automatycznej adaptacji. Stopka ma jeden rząd o stałej wysokości 48 DIP i paletę przewijaną poziomo.
 
-ChromeDialog zapewnia wspólną belkę własnym oknom aplikacji, w tym ustawieniom małego układu. Logo w nagłówkach to Assets/logo.png — oryginalny osadzony PNG z istniejącego paintly.ico, bez generowania nowej grafiki. Sprawdzono wygląd okna ustawień, kompaktowego paska i stopki oraz rysowanie w małym oknie. Projekt kompiluje się w Release, a zestaw testów obejmuje nową regresję zatwierdzania.
+ChromeDialog zapewnia wspólną belkę własnym oknom aplikacji, w tym ustawieniom małego układu. Logo w nagłówkach to assets/images/logo.png z nowego zestawu ikon Paintly, bez generowania nowej grafiki. Sprawdzono wygląd okna ustawień, kompaktowego paska i stopki oraz rysowanie w małym oknie. Projekt kompiluje się w Release, a zestaw testów obejmuje nową regresję zatwierdzania.
 
 ## Etap 4 — implementacja lokalna, do akceptacji (30.10.2026)
 
@@ -151,7 +151,7 @@ Panel ustawień udostępnia stabilizację dla całej grupy rysowania i gumki; ka
 
 Stage4Checks obejmuje wszystkie style, niezależność gęstości od próbkowania na tym samym odcinku przy stabilizacji 0 i 75%, redukcję syntetycznego drżenia, subpikselowy koniec, pojedyncze kliknięcie, krycie, zgodność podglądu z zatwierdzeniem, maskę zaznaczenia, cancel, undo/redo z identyczną teksturą, narastanie aerografu i zatrzymanie po zakończeniu. Testy cech materiałów sprawdzają prześwity papieru, transparentny brzeg akwareli, łączenie markera i zależność szerokości stalówki od kierunku.
 
-Polecenie `dotnet run --project tests/Paintly.Checks -c Release -- --brush-report` tworzy porównanie PNG i raport JSON w tests/artifacts (ignorowane przez Git). Pomiar dotyczy wyłącznie CPU rasteryzacji takiej samej drogi na podglądzie dokumentu 1920×1280, rozmiaru 32 px i stabilizacji 50%; mediana pięciu prób po rozgrzaniu. Nie obejmuje utworzenia pędzla, kopiowania obrazu przy zatwierdzeniu, UI ani GPU. Licznik alokacji zarządzanych nie mierzy pamięci natywnej. W przykładowym lokalnym przebiegu uzyskano około 3,5–6 ms dla tuszu, ołówka, pędzla i markera, 7–15 ms dla kredki, pastelu i kaligrafii, 19 ms dla akwareli oraz 27 ms dla aerografu na całe pociągnięcie. To nie jest wynik Surface Go ani obietnica opóźnienia pojedynczej klatki.
+Polecenie `dotnet run --project tests/Paintly.Tests -c Release -- --brush-report` tworzy porównanie PNG i raport JSON w tests/artifacts (ignorowane przez Git). Pomiar dotyczy wyłącznie CPU rasteryzacji takiej samej drogi na podglądzie dokumentu 1920×1280, rozmiaru 32 px i stabilizacji 50%; mediana pięciu prób po rozgrzaniu. Nie obejmuje utworzenia pędzla, kopiowania obrazu przy zatwierdzeniu, UI ani GPU. Licznik alokacji zarządzanych nie mierzy pamięci natywnej. W przykładowym lokalnym przebiegu uzyskano około 3,5–6 ms dla tuszu, ołówka, pędzla i markera, 7–15 ms dla kredki, pastelu i kaligrafii, 19 ms dla akwareli oraz 27 ms dla aerografu na całe pociągnięcie. To nie jest wynik Surface Go ani obietnica opóźnienia pojedynczej klatki.
 
 Kompilacja Release bez błędów i ostrzeżeń, cały zestaw testów przechodzi. W oknie Windows sprawdzono wybór aerografu i kredki, ustawienie stabilizacji na 85%, ślady i pojedyncze cofnięcie oraz przewinięcie listy do kaligrafii i rysowanie nią. Obejrzano wygenerowany arkusz porównania. Akwarela pozostaje lekkim efektem, bez symulacji wody; nacisk, pochylenie, gesty i testy Surface pozostają poza tym etapem. Etap 5 nie został rozpoczęty. Zmiany etapu 4 pozostają lokalne do akceptacji i polecenia kontynuacji.
 

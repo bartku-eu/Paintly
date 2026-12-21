@@ -1,17 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
-    <Version>0.1.2</Version><Product>Paintly</Product>
+    <ApplicationIcon>../../assets/icons/paintly.ico</ApplicationIcon>
+    <Version>0.4.0-beta.1</Version>
+    <Product>Paintly</Product>
     <Description>Lokalny edytor obrazów — pędzle, figury, dotyk i rysik.</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
-    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../assets/icons/paintly.ico" Link="assets/icons/paintly.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/images/logo.png" Link="assets/images/logo.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
-

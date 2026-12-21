@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 
+using Paintly.Services;
 namespace Paintly.Views;
 
 /// <summary>
@@ -29,7 +30,7 @@ public sealed class ZoomBar : Control
     public ZoomBar()
     {
         Focusable = true; Cursor = new Cursor(StandardCursorType.Hand);
-        AutomationProperties.SetName(this, "Powiększenie");
+        AutomationProperties.SetName(this, Localizer.T("Powiększenie"));
     }
 
     static ZoomBar() => AffectsRender<ZoomBar>(ValueProperty, MinimumProperty, MaximumProperty);

@@ -1,7 +1,11 @@
 **/bin/
 **/obj/
 .vs/
+.idea/
+.vscode/
 *.user
+*.binlog
+TestResults/
 tests/artifacts/
 artifacts/
 Releases/

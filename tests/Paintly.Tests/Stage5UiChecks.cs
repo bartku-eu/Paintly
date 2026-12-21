@@ -167,8 +167,14 @@ static class Stage5UiChecks
                     "tool icon is vertically centred in its button");
             }
             if (centered)
+            {
                 Check(centers.All(point => Math.Abs(point.X - rail.Bounds.Width / 2) < .8),
                     "compact tool icons have equal left and right margins");
+                var toggle = window.FindControl<Button>("RailToggle")!;
+                var toggleCenter = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), rail)!.Value;
+                Check(Math.Abs(toggleCenter.X - rail.Bounds.Width / 2) < .8,
+                    "compact collapse toggle shares the tool column centre");
+            }
         }
         var main=new MainWindow { DataContext=layoutModel,Width=800,Height=1050 };
         main.Show(); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();

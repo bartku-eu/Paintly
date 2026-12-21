@@ -1,9 +1,9 @@
-# Zrzuty ekranu Paintly 0.1.2
+# Zrzuty ekranu Paintly 0.2.0-beta.1
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
 ```powershell
-dotnet run --project tests/Paintly.Checks -c Release -- --screenshot
+dotnet run --project tests/Paintly.Tests -c Release -- --screenshot
 ```
 
 Obrazy przedstawiają zawartość aplikacji bez systemowej ramki okna. Skala to 1×; rzeczywisty wygląd na Surface zależy od skalowania Windows (DPI). Nie są to makiety graficzne.

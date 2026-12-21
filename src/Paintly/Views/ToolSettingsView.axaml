@@ -1,52 +1,63 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:vm="using:Paintly.ViewModels" x:Class="Paintly.Views.ToolSettingsView" x:DataType="vm:MainViewModel">
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:vm="using:Paintly.ViewModels" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.ToolSettingsView" x:DataType="vm:MainViewModel">
  <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Spacing="12" Margin="2">
-   <Border Classes="panel"><StackPanel Spacing="10">
-    <TextBlock Text="{Binding ToolTitle}" FontSize="18" FontWeight="SemiBold"/>
-    <TextBlock Text="{Binding ToolHelp}" TextWrapping="Wrap" FontSize="12" Opacity="0.7"/>
-    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Rozmiar / kontur" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding BrushSize,StringFormat='{}{0:0} px'}"/></Grid>
-    <Slider Minimum="1" Maximum="150" Value="{Binding BrushSize}" AutomationProperties.Name="Rozmiar narzędzia"/>
-    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Krycie"/><TextBlock Grid.Column="1" Text="{Binding Opacity,StringFormat='{}{0:0}%'}"/></Grid>
-    <Slider Minimum="1" Maximum="100" Value="{Binding Opacity}" AutomationProperties.Name="Krycie"/>
-    <StackPanel IsVisible="{Binding IsBrushTool}" Spacing="8">
-     <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Stabilizacja"/><TextBlock Grid.Column="1" Text="{Binding Stabilization,StringFormat='{}{0:0}%'}"/></Grid>
-     <Slider Minimum="0" Maximum="100" Value="{Binding Stabilization}" AutomationProperties.Name="Stabilizacja pociągnięcia"/>
-     <TextBlock Text="0% — bez wygładzania. Wyższa wartość łagodzi drżenie ręki; końcówka lekko podąża za kursorem." FontSize="11" TextWrapping="Wrap" Opacity="0.65"/>
-    </StackPanel>
-    <StackPanel IsVisible="{Binding IsBucketTool}" Spacing="8"><TextBlock Text="{Binding Tolerance,StringFormat='Tolerancja: {0:0}'}"/><Slider Minimum="0" Maximum="255" Value="{Binding Tolerance}" AutomationProperties.Name="Tolerancja wiadra"/></StackPanel>
-    <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="8"><TextBlock Text="Figura"/><local:ShapePicker/><CheckBox Content="Wypełnienie kolorem konturu" IsChecked="{Binding FillShape}"/></StackPanel>
-    <StackPanel IsVisible="{Binding IsTextTool}" Spacing="8">
-     <TextBlock Text="Tekst"/><TextBox Text="{Binding Text}" AcceptsReturn="True" MinHeight="72" PlaceholderText="Wpisz tekst, potem kliknij płótno"/>
-     <TextBlock Text="Czcionka"/><TextBox Text="{Binding FontFamily}" PlaceholderText="Segoe UI"/>
-     <TextBlock Text="Wielkość czcionki (px)"/><NumericUpDown Minimum="6" Maximum="300" Value="{Binding FontSize}"/>
-     <CheckBox Content="Pogrubienie" IsChecked="{Binding Bold}"/><CheckBox Content="Kursywa" IsChecked="{Binding Italic}"/>
-    </StackPanel>
-    <StackPanel IsVisible="{Binding IsSelectionTool}" Spacing="8">
-     <CheckBox IsVisible="{Binding !IsCropTool}" Content="Zaznaczenie swobodne (lasso)" IsChecked="{Binding Lasso}"/>
-     <local:IconButton Classes="action" Label="Zaznacz wszystko" Glyph="M3,3 L21,3 21,21 3,21 Z" Command="{Binding SelectAllCommand}"/>
-     <local:IconButton Classes="action" Label="Usuń zaznaczenie" Glyph="M5,5 L19,19 M19,5 L5,19" Command="{Binding DeselectCommand}"/>
-     <local:IconButton Classes="action" Label="{Binding CropButtonText}" Glyph="M6,2 L6,18 22,18 M2,6 L18,6 18,22" Command="{Binding CropCommand}"/><local:IconButton Classes="action" IsVisible="{Binding IsCropTool}" Label="Anuluj kadrowanie" Glyph="M5,5 L19,19 M19,5 L5,19" Command="{Binding DeselectCommand}"/>
-     <TextBlock Text="Kadrowanie lassa zachowuje przezroczystość poza zaznaczeniem." FontSize="11" TextWrapping="Wrap" Opacity="0.6"/>
-    </StackPanel>
-   </StackPanel></Border>
+  <StackPanel Spacing="10">
    <Border Classes="panel"><StackPanel Spacing="8">
-    <TextBlock Text="Dotyk i rysik" FontWeight="SemiBold"/>
-    <CheckBox IsChecked="{Binding UsePenPressure}"><TextBlock Text="Nacisk rysika zmienia grubość" TextWrapping="Wrap"/></CheckBox>
-    <CheckBox IsChecked="{Binding DrawWithTouch}"><TextBlock Text="Rysuj palcem" TextWrapping="Wrap"/></CheckBox>
-    <CheckBox IsChecked="{Binding PalmProtection}"><TextBlock Text="Ogranicz przypadkowy dotyk dłoni" TextWrapping="Wrap"/></CheckBox>
-    <TextBlock Text="Dwa palce przesuwają i powiększają płótno. Bez opcji Rysuj palcem jeden palec też przesuwa obraz. Rysik ma pierwszeństwo przed dotykiem płótna." TextWrapping="Wrap" FontSize="11" Opacity="0.7"/>
+    <TextBlock Text="{Binding ToolTitle}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+    <TextBlock Text="{Binding ToolHelp}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
+
+    <StackPanel IsVisible="{Binding ShowsSize}" Spacing="2">
+     <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="{loc:L Rozmiar}"/><TextBlock Grid.Column="1" Classes="label" Text="{Binding BrushSize,StringFormat='{}{0:0} px'}"/></Grid>
+     <Slider Minimum="1" Maximum="150" Value="{Binding BrushSize}" AutomationProperties.Name="{loc:L Rozmiar}"/>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding ShowsOpacity}" Spacing="2">
+     <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="{loc:L Krycie}"/><TextBlock Grid.Column="1" Classes="label" Text="{Binding Opacity,StringFormat='{}{0:0}%'}"/></Grid>
+     <Slider Minimum="1" Maximum="100" Value="{Binding Opacity}" AutomationProperties.Name="{loc:L Krycie}"/>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding IsBrushTool}" Spacing="2" ToolTip.Tip="{loc:L Stabilizacja pociągnięcia}">
+     <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="{loc:L Stabilizacja}"/><TextBlock Grid.Column="1" Classes="label" Text="{Binding Stabilization,StringFormat='{}{0:0}%'}"/></Grid>
+     <Slider Minimum="0" Maximum="100" Value="{Binding Stabilization}" AutomationProperties.Name="{loc:L Stabilizacja pociągnięcia}"/>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding IsBucketTool}" Spacing="2">
+     <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="{loc:L Tolerancja}"/><TextBlock Grid.Column="1" Classes="label" Text="{Binding Tolerance,StringFormat='{}{0:0}'}"/></Grid>
+     <Slider Minimum="0" Maximum="255" Value="{Binding Tolerance}" AutomationProperties.Name="{loc:L Tolerancja wiadra}"/>
+    </StackPanel>
+
+    <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="6">
+     <TextBlock Classes="label" Text="{loc:L Figura}"/>
+     <local:ShapePicker/>
+     <CheckBox Content="{loc:L Wypełnienie kolorem konturu}" IsChecked="{Binding FillShape}"/>
+    </StackPanel>
+
+    <StackPanel IsVisible="{Binding IsTextTool}" Spacing="6">
+     <TextBox Text="{Binding Text}" AcceptsReturn="True" MinHeight="60" PlaceholderText="{loc:L 'Wpisz tekst, potem kliknij płótno'}" AutomationProperties.Name="{loc:L Tekst}"/>
+     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+      <TextBox Text="{Binding FontFamily}" PlaceholderText="{loc:L Segoe UI}" AutomationProperties.Name="{loc:L Czcionka}"/>
+      <NumericUpDown Grid.Column="1" Minimum="6" Maximum="300" Value="{Binding FontSize}" Width="110" AutomationProperties.Name="{loc:L Wielkość czcionki (px)}"/>
+     </Grid>
+     <StackPanel Orientation="Horizontal" Spacing="6">
+      <ToggleButton IsChecked="{Binding Bold}" Content="B" FontWeight="Bold" Width="40" AutomationProperties.Name="{loc:L Pogrubienie}" ToolTip.Tip="{loc:L Pogrubienie}"/>
+      <ToggleButton IsChecked="{Binding Italic}" Content="I" FontStyle="Italic" Width="40" AutomationProperties.Name="{loc:L Kursywa}" ToolTip.Tip="{loc:L Kursywa}"/>
+     </StackPanel>
+    </StackPanel>
+
+    <Button Classes="action subtle" IsVisible="{Binding ShowsOpacity}" Content="{loc:L Przywróć ustawienia narzędzia}" Command="{Binding ResetToolCommand}" ToolTip.Tip="{loc:L Przywróć ustawienia narzędzia}"/>
+    <StackPanel IsVisible="{Binding IsSelectionTool}" Spacing="6">
+     <CheckBox IsVisible="{Binding !IsCropTool}" Content="{loc:L Zaznaczenie swobodne (lasso)}" IsChecked="{Binding Lasso}"/>
+     <local:IconButton Classes="action" Label="{Binding CropButtonText}" Glyph="M6,2 L6,18 22,18 M2,6 L18,6 18,22" Command="{Binding CropCommand}"/>
+     <local:IconButton Classes="action" IsVisible="{Binding IsCropTool}" Label="{loc:L Anuluj kadrowanie}" Glyph="M5,5 L19,19 M19,5 L5,19" Command="{Binding DeselectCommand}"/>
+    </StackPanel>
    </StackPanel></Border>
-   <Border Classes="panel"><StackPanel Spacing="10"><TextBlock Text="Kolor główny" FontWeight="SemiBold"/><Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"><Border Background="{Binding SelectedColor}" Height="32" CornerRadius="8"/><Button Grid.Column="1" Content="Wybierz kolor…" Click="PickColor" AutomationProperties.Name="Wybierz kolor wizualnie"/></Grid><TextBlock Text="Własny kolor · HEX" FontSize="12"/><TextBox Text="{Binding ColorHex}" MaxLength="7" PlaceholderText="#RRGGBB" AutomationProperties.Name="Własny kolor HEX"/><TextBlock IsVisible="{Binding !IsColorHexValid}" Text="Wpisz # i sześć cyfr koloru, np. #399CFF." TextWrapping="Wrap" FontSize="11" Foreground="#E87979"/><TextBlock Text="Paleta na dole · pipeta pobiera kolor obrazu" TextWrapping="Wrap" FontSize="11" Opacity="0.65"/></StackPanel></Border>
-   <Border Classes="panel"><StackPanel Spacing="6"><TextBlock Text="Obraz" FontWeight="SemiBold"/>
-    <local:IconButton Classes="action" Label="Zmień rozmiar…" Glyph="M3,9 L3,3 9,3 M15,3 L21,3 21,9 M21,15 L21,21 15,21 M9,21 L3,21 3,15" Command="{Binding ResizeCommand}"/>
-    <local:IconButton Classes="action" Label="Obrót 90° w prawo" Glyph="M16,3 L21,8 16,13 M21,8 L12,8 A7,7 0 1 0 19,18" Command="{Binding RotateRightCommand}"/>
-    <local:IconButton Classes="action" Label="Obrót 90° w lewo" Glyph="M8,3 L3,8 8,13 M3,8 L12,8 A7,7 0 1 1 5,18" Command="{Binding RotateLeftCommand}"/>
-    <local:IconButton Classes="action" Label="Obrót 180°" Glyph="M3,8 L9,8 M3,8 L3,2 M3,8 A9,9 0 1 1 4,18" Command="{Binding Rotate180Command}"/>
-    <local:IconButton Classes="action" Label="Odbij poziomo" Glyph="M12,2 L12,22 M3,5 L9,12 3,19 Z M21,5 L15,12 21,19 Z" Command="{Binding FlipHorizontalCommand}"/>
-    <local:IconButton Classes="action" Label="Odbij pionowo" Glyph="M2,12 L22,12 M5,3 L12,9 19,3 Z M5,21 L12,15 19,21 Z" Command="{Binding FlipVerticalCommand}"/>
+
+   <Border Classes="panel"><StackPanel Spacing="8">
+    <TextBlock Text="{loc:L Obraz}" FontWeight="SemiBold"/>
+    <UniformGrid Columns="5">
+     <Button Classes="icon" Command="{Binding ResizeCommand}" ToolTip.Tip="{loc:L Zmień rozmiar…}" AutomationProperties.Name="{loc:L Zmień rozmiar…}"><Path Classes="glyph" Data="M3,9 L3,3 9,3 M15,3 L21,3 21,9 M21,15 L21,21 15,21 M9,21 L3,21 3,15"/></Button>
+     <Button Classes="icon" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{loc:L Obrót 90° w lewo}" AutomationProperties.Name="{loc:L Obrót 90° w lewo}"><Path Classes="glyph" Data="M8,3 L3,8 8,13 M3,8 L12,8 A7,7 0 1 1 5,18"/></Button>
+     <Button Classes="icon" Command="{Binding RotateRightCommand}" ToolTip.Tip="{loc:L Obrót 90° w prawo}" AutomationProperties.Name="{loc:L Obrót 90° w prawo}"><Path Classes="glyph" Data="M16,3 L21,8 16,13 M21,8 L12,8 A7,7 0 1 0 19,18"/></Button>
+     <Button Classes="icon" Command="{Binding FlipHorizontalCommand}" ToolTip.Tip="{loc:L Odbij poziomo}" AutomationProperties.Name="{loc:L Odbij poziomo}"><Path Classes="glyph" Data="M12,2 L12,22 M3,5 L9,12 3,19 Z M21,5 L15,12 21,19 Z"/></Button>
+     <Button Classes="icon" Command="{Binding FlipVerticalCommand}" ToolTip.Tip="{loc:L Odbij pionowo}" AutomationProperties.Name="{loc:L Odbij pionowo}"><Path Classes="glyph" Data="M2,12 L22,12 M5,3 L12,9 19,3 Z M5,21 L12,15 19,21 Z"/></Button>
+    </UniformGrid>
    </StackPanel></Border>
   </StackPanel>
  </ScrollViewer>
 </UserControl>
-
-

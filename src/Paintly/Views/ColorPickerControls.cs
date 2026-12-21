@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Paintly.Models;
 
+using Paintly.Services;
 namespace Paintly.Views;
 
 /// <summary>HSV square: hue from the parent, horizontal saturation, vertical brightness.</summary>
@@ -20,7 +21,7 @@ public sealed class ColorField : Control
     public ColorField()
     {
         ClipToBounds = true; Focusable = true;
-        AutomationProperties.SetName(this, "Nasycenie i jasność koloru");
+        AutomationProperties.SetName(this, Localizer.T("Nasycenie i jasność koloru"));
     }
     static ColorField()
     {
@@ -101,7 +102,7 @@ public sealed class HueBar : Control
     public HueBar()
     {
         ClipToBounds = true; Focusable = true;
-        AutomationProperties.SetName(this, "Odcień koloru");
+        AutomationProperties.SetName(this, Localizer.T("Odcień koloru"));
     }
     static HueBar() => AffectsRender<HueBar>(HueProperty);
     public override void Render(DrawingContext context)

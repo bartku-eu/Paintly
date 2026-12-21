@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Paintly.ViewModels;
 using Paintly.Models;
 using System.ComponentModel;
+using Paintly.Services;
 namespace Paintly.Views;
 public static class ToolPickers
 {
@@ -26,9 +27,9 @@ public static class ToolPickers
         for(int i=0;i<vm.Shapes.Length;i++)
         {
             int index=i; var button=new Button { Width=52,Height=66,Padding=new Thickness(4),Margin=new Thickness(1) };
-            ToolTip.SetTip(button,vm.Shapes[i]); AutomationProperties.SetName(button,vm.Shapes[i]);
+            ToolTip.SetTip(button,Localizer.T(vm.Shapes[i])); AutomationProperties.SetName(button,Localizer.T(vm.Shapes[i]));
             button.Classes.Set("chosen",vm.ShapeIndex==i);
-            button.Content=new StackPanel { Spacing=6,HorizontalAlignment=HorizontalAlignment.Center,Children={Icon(ShapePaths[i],button),new TextBlock { Text=vm.Shapes[i] switch { "Zaokrąglony prostokąt"=>"Zaokrągl.","Prostokąt"=>"Prostokąt","Sześciokąt"=>"6-kąt","Pięciokąt"=>"5-kąt","Błyskawica"=>"Piorun",var name=>name }, FontSize=10,HorizontalAlignment=HorizontalAlignment.Center } } };
+            button.Content=new StackPanel { Spacing=6,HorizontalAlignment=HorizontalAlignment.Center,Children={Icon(ShapePaths[i],button),new TextBlock { Text=vm.Shapes[i] switch { "Zaokrąglony prostokąt"=>Localizer.T("Zaokrągl."),"Prostokąt"=>Localizer.T("Prostokąt"),"Sześciokąt"=>Localizer.T("6-kąt"),"Pięciokąt"=>Localizer.T("5-kąt"),"Błyskawica"=>Localizer.T("Piorun"),var name=>Localizer.T(name) }, FontSize=10,HorizontalAlignment=HorizontalAlignment.Center } } };
             button.Click+=(_,_)=>{ vm.ShapeIndex=index; vm.SelectedTool=vm.Tools.First(t=>t.Name=="Figury"); close?.Invoke(); };
             wrap.Children.Add(button);
         }
@@ -39,10 +40,10 @@ public static class ToolPickers
         var panel=new StackPanel { Spacing=12,Width=300 };
         var header=new Grid { ColumnDefinitions=new ColumnDefinitions("*,Auto") };
         var titles=new StackPanel { Spacing=1 };
-        titles.Children.Add(new TextBlock { Text="Pędzle",FontSize=16,FontWeight=FontWeight.SemiBold });
+        titles.Children.Add(new TextBlock { Text=Localizer.T("Pędzle"),FontSize=16,FontWeight=FontWeight.SemiBold });
         titles.Children.Add(new TextBlock { Text="Wybierz wariant rysowania",FontSize=11,Opacity=.6 });
         header.Children.Add(titles);
-        var count=new TextBlock { Text="9 wariantów",FontSize=10.5,Opacity=.5,VerticalAlignment=VerticalAlignment.Center };
+        var count=new TextBlock { Text=Localizer.T("9 wariantów"),FontSize=10.5,Opacity=.5,VerticalAlignment=VerticalAlignment.Center };
         Grid.SetColumn(count,1); header.Children.Add(count);
         panel.Children.Add(header);
         var grid=new WrapPanel { Orientation=Orientation.Horizontal,ItemWidth=98,ItemHeight=86 };
@@ -50,17 +51,17 @@ public static class ToolPickers
         {
             var button=new Button { Width=94,Height=82,IsEnabled=item.IsAvailable,Classes={"brushTile"} };
             button.Classes.Set("chosen",vm.ActiveBrush==item);
-            AutomationProperties.SetName(button,item.Name); ToolTip.SetTip(button,item.Hint);
+            AutomationProperties.SetName(button,Localizer.T(item.Name)); ToolTip.SetTip(button,item.Hint);
             var stack=new StackPanel { Spacing=5,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center };
             stack.Children.Add(Icon(item.Path,button,26));
-            stack.Children.Add(new TextBlock { Text=item.Name,FontSize=11,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=90 });
+            stack.Children.Add(new TextBlock { Text=Localizer.T(item.Name),FontSize=11,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=90 });
             button.Content=stack;
             button.Click+=(_,_)=>{ vm.SelectedTool=item; close(); };
             grid.Children.Add(button);
         }
         panel.Children.Add(grid);
         panel.Children.Add(new Border { Height=1,Background=Resource("PopupEdgeBrush","#4D7FB8E8"),Margin=new Thickness(0,2) });
-        panel.Children.Add(new TextBlock { Text="Aktywny: "+vm.ActiveBrush.Name,FontSize=11,Opacity=.7,Margin=new Thickness(2,0) });
+        panel.Children.Add(new TextBlock { Text=Localizer.T("Aktywny: ")+Localizer.T(vm.ActiveBrush.Name),FontSize=11,Opacity=.7,Margin=new Thickness(2,0) });
         return panel;
     }
     public static void Show(Control target,MainViewModel vm,bool shapes)
@@ -119,9 +120,10 @@ public sealed class ToolRail : ScrollViewer
 {
     private MainViewModel? vm;
     private readonly StackPanel panel=new() { Spacing=5 };
+    public Control? Header { get; set; }
     public ToolRail()
     {
-        Content=panel; HorizontalContentAlignment=HorizontalAlignment.Left; HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;
+        Content=panel; HorizontalContentAlignment=HorizontalAlignment.Stretch; HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;
         DataContextChanged+=(_,_)=>Attach(); AttachedToVisualTree+=(_,_)=>Attach(); DetachedFromVisualTree+=(_,_)=>Detach();
         SizeChanged+=(_,_)=>Build();
     }
@@ -132,6 +134,7 @@ public sealed class ToolRail : ScrollViewer
     {
         if(vm is null) return;
         panel.Children.Clear(); bool compact=Width<100;
+        if(Header is not null) { Header.HorizontalAlignment=compact?HorizontalAlignment.Stretch:HorizontalAlignment.Left; Header.Width=compact?double.NaN:44; panel.Children.Add(Header); }
         Add(vm.ActiveBrush);
         Add(vm.Tools.First(t=>t.Name=="Gumka"));
         foreach(var item in vm.Tools.Where(t=>t.Group!="Rysowanie")) Add(item);
@@ -139,10 +142,10 @@ public sealed class ToolRail : ScrollViewer
         void Add(ToolDescriptor item)
         {
             bool shapes=item.Name=="Figury",group=shapes||item==vm.ActiveBrush;
-            var row=new Grid { Width=compact?44:Width };
+            var row=new Grid();
             var main=new HoldToolButton { Padding=compact?new Thickness(0):new Thickness(10,8),HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=44,Height=44,Tag=item.Name };
-            var label=shapes?vm.Shapes[vm.ShapeIndex]:item.Name;
-            AutomationProperties.SetName(main,label); ToolTip.SetTip(main,group?label+" · przytrzymaj, aby wybrać wariant (klawiatura: Alt+↓)":label);
+            var label=Localizer.T(shapes?vm.Shapes[vm.ShapeIndex]:item.Name);
+            AutomationProperties.SetName(main,label); ToolTip.SetTip(main,group?label+Localizer.T(" · przytrzymaj, aby wybrać wariant (klawiatura: Alt+↓)"):label);
             main.Classes.Set("chosen",vm.SelectedTool==item);
             var body=new StackPanel { Orientation=Orientation.Horizontal,Spacing=12,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=compact?HorizontalAlignment.Center:HorizontalAlignment.Left };
             body.Children.Add(ToolPickers.Icon(shapes?ToolPickers.ShapePaths[vm.ShapeIndex]:item.Path,main,compact?20:22));

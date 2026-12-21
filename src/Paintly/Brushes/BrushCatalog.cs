@@ -4,12 +4,14 @@ public enum BrushKind { Round, Pencil, Ink, Marker, Airbrush, Crayon, Pastel, Wa
 
 public sealed record BrushPreset(BrushKind Kind, string Name, string Description)
 {
+    public string LocalName => Services.Localizer.T(Name);
+    public string LocalDescription => Services.Localizer.T(Description);
     public float EffectiveSize(float size) => Math.Clamp(size, 1, Kind == BrushKind.Pencil ? 8 : 150);
     public byte StrokeOpacity(byte opacity) => Kind == BrushKind.Marker ? (byte)Math.Round(opacity * .55) : opacity;
     public float Spacing(float size) => Math.Max(.35f, size * (Kind switch
     {
         BrushKind.Airbrush => .12f,
-        BrushKind.Watercolor => .06f,
+        BrushKind.Watercolor => .05f,
         BrushKind.Calligraphy => .025f,
         _ => .08f
     }));

@@ -26,16 +26,18 @@ public sealed partial class MainViewModel
     public bool IsTextTool => SelectedTool.Name=="Tekst";
     public bool IsBucketTool => SelectedTool.Name=="Wiadro";
     public bool IsBrushTool => SelectedTool.Group=="Rysowanie";
+    public bool ShowsSize => IsBrushTool || IsShapeTool;
+    public bool ShowsOpacity => IsBrushTool || IsBucketTool || IsTextTool || IsShapeTool;
     public bool IsSelectionTool => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie" or "Przesuwanie";
     public string ToolHelp => SelectedTool.Name switch
     {
-        "Figury" => "Krzywa: końce, potem punkt wygięcia. Wielokąt: klikaj wierzchołki, Enter kończy. Escape anuluje.",
-        "Tekst" => "Wpisz tekst i ustaw podgląd kursorem na płótnie. Kliknięcie zatwierdza tekst.",
-        "Zaznaczanie" => "Przeciągnij zaznaczenie. Zmiana narzędzia zachowuje obszar; Escape usuwa zaznaczenie.",
-        "Przesuwanie" => "Przeciągnij piksele zaznaczenia. Puszczenie zatwierdza, Escape anuluje.",
-        "Kadrowanie" => "Przeciągnij kadr. Ciemny obszar zostanie usunięty. Enter lub Zastosuj zatwierdza, Escape anuluje.",
-        "Gumka" => engine.EraseColor.Alpha==0 ? "Gumka czyści do przezroczystości." : "Gumka czyści do koloru tła dokumentu (białego).", "Ołówek" => "Cienka kreska, rozmiar do 8 px.",
-        _ => Brushes.BrushCatalog.Find(SelectedTool.Name)?.Description ?? "Rysowanie i wypełnianie respektują aktywne zaznaczenie."
+        "Figury" => Localizer.T("Krzywa: końce, potem punkt wygięcia. Wielokąt: klikaj wierzchołki, Enter kończy. Escape anuluje."),
+        "Tekst" => Localizer.T("Wpisz tekst i ustaw podgląd kursorem na płótnie. Kliknięcie zatwierdza tekst."),
+        "Zaznaczanie" => Localizer.T("Przeciągnij zaznaczenie. Zmiana narzędzia zachowuje obszar; Escape usuwa zaznaczenie."),
+        "Przesuwanie" => Localizer.T("Przeciągnij piksele zaznaczenia. Puszczenie zatwierdza, Escape anuluje."),
+        "Kadrowanie" => Localizer.T("Przeciągnij kadr. Ciemny obszar zostanie usunięty. Enter lub Zastosuj zatwierdza, Escape anuluje."),
+        "Gumka" => engine.EraseColor.Alpha==0 ? Localizer.T("Gumka czyści do przezroczystości.") : Localizer.T("Gumka czyści do koloru tła dokumentu (białego)."), "Ołówek" => Localizer.T("Cienka kreska, rozmiar do 8 px."),
+        _ => Brushes.BrushCatalog.Find(SelectedTool.Name)?.LocalDescription ?? Localizer.T("Rysowanie i wypełnianie respektują aktywne zaznaczenie.")
     };
     private double tolerance=32,fontSize=36;
     private string text="Tekst", fontFamily="Segoe UI";
@@ -96,22 +98,22 @@ public sealed partial class MainViewModel
         var payload=await Task.Run(()=> { using var copy=engine.Extract(Selection); using var image=SKImage.FromBitmap(copy); using var data=image.Encode(SKEncodedImageFormat.Png,100); return data.ToArray(); });
         await dialogs.SetClipboardImageAsync(payload);
         if(cut) await Modify(()=>engine.Delete(Selection));
-        SetStatus(cut?"Wycięto do schowka":"Skopiowano do schowka");
+        SetStatus(cut?Localizer.T("Wycięto do schowka"):Localizer.T("Skopiowano do schowka"));
     }
     private async Task PasteAsync()
     {
         var bytes=await dialogs.GetClipboardImageAsync();
-        if(bytes is null) { SetStatus("Schowek nie zawiera obrazu."); return; }
+        if(bytes is null) { SetStatus(Localizer.T("Schowek nie zawiera obrazu.")); return; }
         var b=Selection?.Bounds(engine.Width,engine.Height) ?? new SKRectI(0,0,0,0);
         await Modify(()=>
         {
-            using var stream=new MemoryStream(bytes); using var codec=SKCodec.Create(stream)??throw new InvalidDataException("Nieprawidłowy obraz w schowku.");
+            using var stream=new MemoryStream(bytes); using var codec=SKCodec.Create(stream)??throw new InvalidDataException(Localizer.T("Nieprawidłowy obraz w schowku."));
             RasterDocument.ValidateSize(codec.Info.Width,codec.Info.Height);
             using var image=new SKBitmap(codec.Info.Width,codec.Info.Height,SKColorType.Bgra8888,SKAlphaType.Premul);
-            if(codec.GetPixels(image.Info,image.GetPixels())!=SKCodecResult.Success) throw new InvalidDataException("Nie można wkleić obrazu.");
+            if(codec.GetPixels(image.Info,image.GetPixels())!=SKCodecResult.Success) throw new InvalidDataException(Localizer.T("Nie można wkleić obrazu."));
             engine.Paste(image,b.Left,b.Top);
         });
-        SetStatus("Wklejono w lewym górnym rogu zaznaczenia lub płótna.");
+        SetStatus(Localizer.T("Wklejono w lewym górnym rogu zaznaczenia lub płótna."));
     }
     public async Task EditFromToolAsync(Action action, bool completeBeforeNextInput = false)
     {
@@ -135,7 +137,7 @@ public sealed partial class MainViewModel
     private void ToolChanged()
     {
         CancelInteraction?.Invoke();
-        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsBrushTool),nameof(ToolHelp)}) Changed(property);
+        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
         SetStatus(ToolTitle+" · "+ToolHelp);
     }
 }

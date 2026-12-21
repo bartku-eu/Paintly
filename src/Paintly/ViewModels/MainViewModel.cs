@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Avalonia.Media;
 using Paintly.Models;
+using Paintly.Services;
 namespace Paintly.ViewModels;
 public sealed partial class MainViewModel : INotifyPropertyChanged
 {
@@ -29,17 +30,29 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private ToolDescriptor? activeBrush;
     public ToolDescriptor ActiveBrush => activeBrush ?? Tools[0];
     private ToolDescriptor? selectedTool;
-    public ToolDescriptor SelectedTool { get => selectedTool ?? Tools[0]; set { if (value is null || !value.IsAvailable) return; if(value.Group=="Rysowanie" && value.Name!="Gumka") { activeBrush=value; Changed(nameof(ActiveBrush)); } selectedTool = value; Changed(); Changed(nameof(ToolTitle)); ToolChanged(); } }
+    public ToolDescriptor SelectedTool { get => selectedTool ?? Tools[0]; set { if (value is null || !value.IsAvailable) return; if(selectedTool is not null) StoreToolPreset(selectedTool.Name); if(value.Group=="Rysowanie" && value.Name!="Gumka") { activeBrush=value; Changed(nameof(ActiveBrush)); } selectedTool = value; LoadToolPreset(value.Name); SaveSettings(); Changed(); Changed(nameof(ToolTitle)); ToolChanged(); } }
     public string ToolTitle => SelectedTool.Name;
     private double size = 24, opacity = 80, stabilization = 50, zoom = 35;
     public double BrushSize { get => size; set { size = Math.Clamp(value,1,150); Changed(); } }
     public double Opacity { get => opacity; set { opacity = Math.Clamp(value,1,100); Changed(); } }
     public double Stabilization { get => stabilization; set { stabilization = Math.Clamp(value,0,100); Changed(); } }
     public double Zoom { get => zoom; set { zoom = double.IsFinite(value)?Math.Clamp(value,10,150):zoom; Changed(); Changed(nameof(CanvasWidth)); Changed(nameof(CanvasHeight)); } }
-    private bool drawWithTouch, usePenPressure=true, palmProtection=true;
-    public bool DrawWithTouch { get=>drawWithTouch; set { if(drawWithTouch==value) return; drawWithTouch=value; Changed(); CancelInteraction?.Invoke(); } }
-    public bool UsePenPressure { get=>usePenPressure; set { if(usePenPressure==value) return; usePenPressure=value; Changed(); CancelInteraction?.Invoke(); } }
-    public bool PalmProtection { get=>palmProtection; set { if(palmProtection==value) return; palmProtection=value; Changed(); CancelInteraction?.Invoke(); } }
+    public AppSettings Settings { get; private set; } = new();
+    private readonly Action<AppSettings>? persistSettings;
+    public bool DrawWithTouch { get=>Settings.DrawWithTouch; set { if(Settings.DrawWithTouch==value) return; Settings.DrawWithTouch=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
+    public bool UsePenPressure { get=>Settings.UsePenPressure; set { if(Settings.UsePenPressure==value) return; Settings.UsePenPressure=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
+    public bool PalmProtection { get=>Settings.PalmProtection; set { if(Settings.PalmProtection==value) return; Settings.PalmProtection=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
+    public string Language { get=>Settings.Language; set { if(Settings.Language==value) return; Settings.Language=value; Localizer.SetLanguage(value); SaveSettings(); Changed(); Changed(nameof(ToolHelp)); } }
+    public string Theme { get=>Settings.Theme; set { if(Settings.Theme==value) return; Settings.Theme=value; SaveSettings(); Changed(); ThemeChanged?.Invoke(); } }
+    public event Action? ThemeChanged;
+    public void ApplySettings(AppSettings settings, Action<AppSettings>? persist = null)
+    {
+        Settings=settings;
+        Localizer.SetLanguage(settings.Language);
+        Changed(nameof(UsePenPressure)); Changed(nameof(DrawWithTouch)); Changed(nameof(PalmProtection)); Changed(nameof(Language)); Changed(nameof(Theme));
+        ThemeChanged?.Invoke();
+    }
+    private void SaveSettings() => persistSettings?.Invoke(Settings);
     public double CanvasWidth => Document.Width * Zoom / 100;
     public double CanvasHeight => Document.Height * Zoom / 100;
     public string[] Palette { get; } =
@@ -52,7 +65,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     ];
     private IBrush color = Brush.Parse("#399CFF");
     private string colorHex="#399CFF";
-    public IBrush SelectedColor { get => color; set { color=value; colorHex=value is ISolidColorBrush b?$"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}":"#399CFF"; Changed(); Changed(nameof(ColorHex)); Changed(nameof(IsColorHexValid)); } }
+    public IBrush SelectedColor { get => color; set { color=value; colorHex=value is ISolidColorBrush b?$"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}":"#399CFF"; RememberRecent(colorHex); Changed(); Changed(nameof(ColorHex)); Changed(nameof(IsColorHexValid)); } }
     public string ColorHex
     {
         get=>colorHex;

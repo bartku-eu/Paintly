@@ -16,6 +16,9 @@ public sealed class BrushStroke : IDisposable
     private SKShader? shader;
     private readonly StrokePath path;
     private SKPoint inkPrevious;
+    private SKPoint nibPrevious;
+    private bool nibStarted;
+    private readonly SKPath nibPath = new();
     private float inkWidth = .2f;
     private bool finished;
 
@@ -31,9 +34,10 @@ public sealed class BrushStroke : IDisposable
             if (kind is BrushKind.Crayon or BrushKind.Pastel) CreatePaper();
             if (kind == BrushKind.Watercolor)
             {
+                // Translucent wash: a pale centre and a darker wet rim where pigment gathers.
                 shader = SKShader.CreateRadialGradient(new(0, 0), this.size / 2,
-                    [this.color.WithAlpha(3), this.color.WithAlpha(3), this.color.WithAlpha(9), this.color.WithAlpha(0)],
-                    [0, .55f, .82f, 1], SKShaderTileMode.Clamp);
+                    [this.color.WithAlpha(8), this.color.WithAlpha(12), this.color.WithAlpha(26), this.color.WithAlpha(0)],
+                    [0, .6f, .92f, 1], SKShaderTileMode.Clamp);
                 paint.Shader = shader;
             }
             if (kind == BrushKind.Airbrush)
@@ -69,11 +73,28 @@ public sealed class BrushStroke : IDisposable
         switch (kind)
         {
             case BrushKind.Marker:
-            case BrushKind.Calligraphy:
                 canvas.Save();
                 canvas.Translate(point.X, point.Y); canvas.RotateDegrees(-45);
-                canvas.DrawOval(0, 0, radius, radius * (kind == BrushKind.Marker ? .48f : .16f), paint);
+                canvas.DrawOval(0, 0, radius, radius * .48f, paint);
                 canvas.Restore(); break;
+            case BrushKind.Calligraphy:
+                // A flat, opaque nib at -45°: each step sweeps the nib between two positions,
+                // so the width depends on direction. A 1 px overlap hides anti-aliasing seams.
+                var nib = new SKPoint(MathF.Cos(-MathF.PI / 4) * radius, MathF.Sin(-MathF.PI / 4) * radius);
+                if (!nibStarted || SKPoint.Distance(point, nibPrevious) < .5f)
+                {
+                    if (!nibStarted) { nibPrevious = point; nibStarted = true; }
+                    canvas.Save(); canvas.Translate(point.X, point.Y); canvas.RotateDegrees(-45);
+                    canvas.DrawOval(0, 0, radius, radius * .16f, paint);
+                    canvas.Restore();
+                    break;
+                }
+                float run = SKPoint.Distance(point, nibPrevious);
+                var from = new SKPoint(nibPrevious.X - (point.X - nibPrevious.X) / run, nibPrevious.Y - (point.Y - nibPrevious.Y) / run);
+                nibPath.Reset();
+                nibPath.MoveTo(from + nib); nibPath.LineTo(point + nib); nibPath.LineTo(point - nib); nibPath.LineTo(from - nib); nibPath.Close();
+                canvas.DrawPath(nibPath, paint);
+                nibPrevious = point; break;
             case BrushKind.Ink:
                 var delta = point - inkPrevious;
                 float step = SKPoint.Distance(point, inkPrevious);
@@ -109,7 +130,8 @@ public sealed class BrushStroke : IDisposable
                 paint.Color = SKColors.White.WithAlpha(150); canvas.DrawCircle(point, radius * .79f, paint);
                 break;
             case BrushKind.Watercolor:
-                canvas.Save(); canvas.Translate(point.X, point.Y); canvas.Scale(factor);
+                // Small size jitter keeps neighbouring dabs from forming a uniform smear.
+                canvas.Save(); canvas.Translate(point.X, point.Y); canvas.Scale(factor * (.9f + .2f * (float)random.NextDouble()));
                 canvas.DrawCircle(0, 0, size / 2, paint); canvas.Restore(); break;
             default:
                 canvas.DrawCircle(point, radius, paint); break;
@@ -119,5 +141,5 @@ public sealed class BrushStroke : IDisposable
     public void Move(SKPoint point, float pressure = 1) { if (!finished) path.Move(point, pressure); }
     public void Finish(SKPoint point) { if (!finished) { path.Finish(point); finished = true; } }
     public void Pulse() { if (!finished && kind == BrushKind.Airbrush) Stamp(path.Position, 0, path.Pressure); }
-    public void Dispose() { finished = true; paint.Dispose(); shader?.Dispose(); paper?.Dispose(); }
+    public void Dispose() { finished = true; paint.Dispose(); shader?.Dispose(); paper?.Dispose(); nibPath.Dispose(); }
 }
