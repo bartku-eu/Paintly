@@ -13,6 +13,9 @@
     <SolidColorBrush x:Key="ComboBoxDropDownBackground">#FF1B2530</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#4D7FB8E8</SolidColorBrush>
     <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground">#E8F1F8</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled">#80E8F1F8</SolidColorBrush>
     <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused">#E8F1F8</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed">#E8F1F8</SolidColorBrush>
+    <x:Double x:Key="SliderHorizontalThumbWidth">14</x:Double><x:Double x:Key="SliderHorizontalThumbHeight">14</x:Double>
+    <x:Double x:Key="SliderVerticalThumbWidth">14</x:Double><x:Double x:Key="SliderVerticalThumbHeight">14</x:Double>
+    <SolidColorBrush x:Key="ScrollThumbBrush">#66B8C7D9</SolidColorBrush><SolidColorBrush x:Key="ScrollThumbHoverBrush">#B3B8C7D9</SolidColorBrush>
    </ResourceDictionary>
    <ResourceDictionary x:Key="Light">
     <SolidColorBrush x:Key="ShellBrush">#F2F6FA</SolidColorBrush><SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush><SolidColorBrush x:Key="WorkspaceBrush">#E3EAF1</SolidColorBrush>
@@ -26,6 +29,9 @@
     <SolidColorBrush x:Key="ComboBoxDropDownBackground">#FDFFFFFF</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#6689A9C6</SolidColorBrush>
     <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground">#1B2733</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled">#801B2733</SolidColorBrush>
     <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused">#1B2733</SolidColorBrush><SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed">#1B2733</SolidColorBrush>
+    <x:Double x:Key="SliderHorizontalThumbWidth">14</x:Double><x:Double x:Key="SliderHorizontalThumbHeight">14</x:Double>
+    <x:Double x:Key="SliderVerticalThumbWidth">14</x:Double><x:Double x:Key="SliderVerticalThumbHeight">14</x:Double>
+    <SolidColorBrush x:Key="ScrollThumbBrush">#6682909F</SolidColorBrush><SolidColorBrush x:Key="ScrollThumbHoverBrush">#B3596776</SolidColorBrush>
    </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries></ResourceDictionary>
  </Application.Resources>

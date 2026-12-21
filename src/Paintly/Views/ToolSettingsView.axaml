@@ -22,9 +22,9 @@
      <Slider Minimum="0" Maximum="255" Value="{Binding Tolerance}" AutomationProperties.Name="{loc:L Tolerancja wiadra}"/>
     </StackPanel>
 
-    <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="6">
+    <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="10">
      <TextBlock Classes="label" Text="{loc:L Figura}"/>
-     <local:ShapePicker/>
+     <local:ShapePicker Margin="0,2,0,0"/>
      <CheckBox Content="{loc:L Wypełnienie kolorem konturu}" IsChecked="{Binding FillShape}"/>
     </StackPanel>
 

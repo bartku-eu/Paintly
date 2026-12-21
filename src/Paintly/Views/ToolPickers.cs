@@ -153,8 +153,8 @@ public sealed class ToolRail : ScrollViewer
             var face=new Grid(); face.Children.Add(body);
             Border? indicator=null;
             if(group)
-                indicator=new Border { Width=7,Height=7,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,6,6),
-                    CornerRadius=new CornerRadius(3.5),
+                indicator=new Border { Width=8,Height=8,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,0,4),
+                    CornerRadius=new CornerRadius(4,0,6,0),
                     Background=vm.SelectedTool==item?Avalonia.Media.Brushes.White:Avalonia.Media.Brush.Parse("#399CFF"),Opacity=vm.SelectedTool==item?1:.6 };
             main.Content=face;
             main.Click+=(_,_)=>{ vm.SelectedTool=item; panel.Children.OfType<Grid>().SelectMany(g=>g.Children).OfType<HoldToolButton>().FirstOrDefault(b=>Equals(b.Tag,item.Name))?.Focus(); };

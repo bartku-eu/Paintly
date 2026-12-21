@@ -1,4 +1,4 @@
-<Styles xmlns="https://github.com/avaloniaui" xmlns:chrome="using:Avalonia.Controls.Chrome" xmlns:behavior="using:Paintly.Views.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Styles xmlns="https://github.com/avaloniaui" xmlns:chrome="using:Avalonia.Controls.Chrome" xmlns:behavior="using:Paintly.Views.Behaviors" xmlns:primitives="using:Avalonia.Controls.Primitives" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--
     Buttons: the visible surface is 36 DIP high (Design.md), while the hit area is 44 DIP:
     the outer PART_Hit ring is transparent and stays hit-testable. "flat" removes the ring for
@@ -87,6 +87,80 @@
   <Style Selector="Slider"><Setter Property="MinHeight" Value="24"/><Setter Property="Height" Value="24"/><Setter Property="Margin" Value="2,0"/></Style>
 
   <Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style>
+  <!-- Slim, inset scrollbar: full rounded pill, wide hit area, expands on hover without layout shift. -->
+  <Style Selector="ScrollBar:vertical">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Background="Transparent">
+          <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+                 Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}">
+            <Track.DecreaseButton>
+              <RepeatButton x:Name="PART_PageUpButton" Background="Transparent" BorderThickness="0" Focusable="False" IsTabStop="False"/>
+            </Track.DecreaseButton>
+            <Track.IncreaseButton>
+              <RepeatButton x:Name="PART_PageDownButton" Background="Transparent" BorderThickness="0" Focusable="False" IsTabStop="False"/>
+            </Track.IncreaseButton>
+            <Track.Thumb>
+              <Thumb x:Name="PART_Thumb" Background="Transparent" Focusable="False" MinHeight="28"/>
+            </Track.Thumb>
+          </Track>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:horizontal">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Background="Transparent">
+          <Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="False"
+                 Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}">
+            <Track.DecreaseButton>
+              <RepeatButton x:Name="PART_PageUpButton" Background="Transparent" BorderThickness="0" Focusable="False" IsTabStop="False"/>
+            </Track.DecreaseButton>
+            <Track.IncreaseButton>
+              <RepeatButton x:Name="PART_PageDownButton" Background="Transparent" BorderThickness="0" Focusable="False" IsTabStop="False"/>
+            </Track.IncreaseButton>
+            <Track.Thumb>
+              <Thumb x:Name="PART_Thumb" Background="Transparent" Focusable="False" MinWidth="28"/>
+            </Track.Thumb>
+          </Track>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar /template/ RepeatButton">
+    <Setter Property="Template">
+      <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb#PART_Thumb">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="ThumbVisual" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="2" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,2"/>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:horizontal /template/ Thumb#PART_Thumb">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="ThumbVisual" Background="{DynamicResource ScrollThumbBrush}" CornerRadius="2" Height="4" VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="2,0"/>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:vertical:pointerover /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
+    <Setter Property="Width" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+  </Style>
+  <Style Selector="ScrollBar:horizontal:pointerover /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
+    <Setter Property="Height" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+  </Style>
+  <Style Selector="ScrollBar:vertical:pressed /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
+    <Setter Property="Width" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+  </Style>
+  <Style Selector="ScrollBar:horizontal:pressed /template/ Thumb#PART_Thumb /template/ Border#ThumbVisual">
+    <Setter Property="Height" Value="8"/><Setter Property="CornerRadius" Value="4"/><Setter Property="Background" Value="{DynamicResource ScrollThumbHoverBrush}"/>
+  </Style>
   <Style Selector="ScrollViewer"><Setter Property="behavior:ScrollActivity.Enabled" Value="True"/><Setter Property="AllowAutoHide" Value="True"/></Style>
   <Style Selector="ScrollViewer /template/ ScrollBar"><Setter Property="Opacity" Value="0"/><Setter Property="IsHitTestVisible" Value="False"/></Style>
   <Style Selector="ScrollViewer.scrolling /template/ ScrollBar"><Setter Property="Opacity" Value="1"/><Setter Property="IsHitTestVisible" Value="True"/></Style>
