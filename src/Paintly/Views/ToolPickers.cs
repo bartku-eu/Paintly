@@ -24,7 +24,7 @@ public static class ToolPickers
         var icon=new Avalonia.Controls.Shapes.Path { Data=geometry,Width=bounds.Width*scale,Height=bounds.Height*scale,Stretch=Stretch.Fill,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center };
         icon.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,new Binding("Foreground") { Source=owner });
         var box=new Grid { Width=size,Height=size,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center };
-        box.Children.Add(icon); return box;
+        box.Classes.Add("iconBox"); box.Children.Add(icon); return box;
     }
     /// <summary>Shape tiles for the side panel (compact) or the hold flyout (larger touch targets, fixed column grid).</summary>
     public static Control Shapes(MainViewModel vm, Action? close=null, bool flyout=false)

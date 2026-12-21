@@ -154,8 +154,8 @@ static class Stage5UiChecks
         void CheckToolIcons(MainWindow window, double size, bool centered)
         {
             var rail = window.FindControl<ToolRail>("ToolList")!;
-            var icons = rail.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>()
-                .Where(icon => Math.Abs(icon.Width - size) < .1).ToArray();
+            var icons = rail.GetVisualDescendants().OfType<Grid>()
+                .Where(box => box.Classes.Contains("iconBox") && Math.Abs(box.Width - size) < .1).ToArray();
             Check(icons.Length >= 9, $"tool rail renders {icons.Length} icons at {size} px");
             var centers = icons.Select(icon => icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), rail)!.Value).ToArray();
             Check(centers.Max(point => point.X) - centers.Min(point => point.X) < .6,
@@ -166,6 +166,10 @@ static class Stage5UiChecks
                 var center = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), button)!.Value;
                 Check(Math.Abs(center.Y - button.Bounds.Height / 2) < .6,
                     "tool icon is vertically centred in its button");
+                var glyph = icon.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First();
+                var glyphCenter = glyph.TranslatePoint(new Point(glyph.Bounds.Width / 2, glyph.Bounds.Height / 2), icon)!.Value;
+                Check(Math.Abs(glyphCenter.X - size / 2) < .6 && Math.Abs(glyphCenter.Y - size / 2) < .6,
+                    "icon glyph is centred inside its icon box");
             }
             if (centered)
             {
