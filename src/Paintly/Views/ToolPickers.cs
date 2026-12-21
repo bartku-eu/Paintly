@@ -26,10 +26,10 @@ public static class ToolPickers
         var wrap=new WrapPanel { Orientation=Orientation.Horizontal };
         for(int i=0;i<vm.Shapes.Length;i++)
         {
-            int index=i; var button=new Button { Width=44,Height=50,Padding=new Thickness(0),Margin=new Thickness(0.5) };
+            int index=i; var button=new Button { Width=42,Height=50,Padding=new Thickness(0),Margin=new Thickness(0.5) };
             ToolTip.SetTip(button,Localizer.T(vm.Shapes[i])); AutomationProperties.SetName(button,Localizer.T(vm.Shapes[i]));
             button.Classes.Set("chosen",vm.ShapeIndex==i);
-            button.Content=new StackPanel { Spacing=3,HorizontalAlignment=HorizontalAlignment.Center,Children={Icon(ShapePaths[i],button),new TextBlock { Text=vm.Shapes[i] switch { "Zaokrąglony prostokąt"=>Localizer.T("Zaokrąg."),"Prostokąt"=>Localizer.T("Prostok."),"Sześciokąt"=>Localizer.T("6-kąt"),"Pięciokąt"=>Localizer.T("5-kąt"),"Błyskawica"=>Localizer.T("Piorun"),var name=>Localizer.T(name) }, FontSize=9,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=42 } } };
+            button.Content=new StackPanel { Spacing=3,HorizontalAlignment=HorizontalAlignment.Center,Children={Icon(ShapePaths[i],button),new TextBlock { Text=vm.Shapes[i] switch { "Zaokrąglony prostokąt"=>Localizer.T("Zaokr."),"Prostokąt"=>Localizer.T("Prostok."),"Wielokąt"=>Localizer.T("Wielok."),"Sześciokąt"=>Localizer.T("6-kąt"),"Pięciokąt"=>Localizer.T("5-kąt"),"Błyskawica"=>Localizer.T("Piorun"),var name=>Localizer.T(name) }, FontSize=8.5,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=38 } } };
             button.Click+=(_,_)=>{ vm.ShapeIndex=index; vm.SelectedTool=vm.Tools.First(t=>t.Name=="Figury"); close?.Invoke(); };
             wrap.Children.Add(button);
         }
@@ -153,8 +153,8 @@ public sealed class ToolRail : ScrollViewer
             var face=new Grid(); face.Children.Add(body);
             Border? indicator=null;
             if(group)
-                indicator=new Border { Width=8,Height=8,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,0,4),
-                    CornerRadius=new CornerRadius(4,0,6,0),
+                indicator=new Border { Width=8,Height=8,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,2,6),
+                    CornerRadius=new CornerRadius(4,0,4,0),
                     Background=vm.SelectedTool==item?Avalonia.Media.Brushes.White:Avalonia.Media.Brush.Parse("#399CFF"),Opacity=vm.SelectedTool==item?1:.6 };
             main.Content=face;
             main.Click+=(_,_)=>{ vm.SelectedTool=item; panel.Children.OfType<Grid>().SelectMany(g=>g.Children).OfType<HoldToolButton>().FirstOrDefault(b=>Equals(b.Tag,item.Name))?.Focus(); };

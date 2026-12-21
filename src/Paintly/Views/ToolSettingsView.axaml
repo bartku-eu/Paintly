@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:vm="using:Paintly.ViewModels" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.ToolSettingsView" x:DataType="vm:MainViewModel">
  <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Spacing="10" Margin="0,0,10,0">
+  <StackPanel Spacing="10" Margin="0,0,16,0">
    <Border Classes="panel"><StackPanel Spacing="8">
     <TextBlock Text="{Binding ToolTitle}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
     <TextBlock Text="{Binding ToolHelp}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>

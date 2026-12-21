@@ -204,6 +204,8 @@ public static class Localizer
         ["Zachowaj proporcje"] = "Keep proportions",
         ["Zaokrągl."] = "Rounded",
         ["Zaokrąg."] = "Rounded",
+        ["Zaokr."] = "Round",
+        ["Wielok."] = "Poly.",
         ["Zapisać zmiany w obrazie?"] = "Save changes to the image?",
         ["Zapisz obraz"] = "Save image",
         ["Pędzel"] = "Brush",
