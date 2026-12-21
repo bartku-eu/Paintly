@@ -11,6 +11,8 @@ artifacts/
 Releases/
 
 # Local machine and temporary files
+core
+core.*
 desktop.ini
 .DS_Store
 *.suo

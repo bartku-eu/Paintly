@@ -4,7 +4,7 @@ Aktualizacja z 05.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Wersja: **0.2.0-beta.1** (kontynuacja linii 0.1.x; wcześniejsze etykiety „RC” dla 0.1.1 zostały znormalizowane do fazy Beta bez resetowania numeru).
+Projekt jest w fazie **Beta**. Wersja: **0.4.0-beta.1** (kontynuacja linii 0.1.x; wcześniejsze etykiety „RC” dla 0.1.1 zostały znormalizowane do fazy Beta bez resetowania numeru).
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -12,7 +12,7 @@ Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało
 - assety w `assets/` (`icons/paintly.ico`, `images/logo.png`, `icon.png` dla OpenCode);
 - skrypty i materiały pakowania w `tools/`;
 - testy w `tests/Paintly.Tests` zamiast `tests/Paintly.Checks`;
-- paczka rozwojowa jako folder `Releases/Paintly-<wersja>/` bez `App/` i bez ZIP-a;
+- paczka rozwojowa jako folder `artifacts/Paintly-<wersja>/` bez `App/` i bez ZIP-a (w `artifacts/` zachowywane są 3 najnowsze buildy);
 - EXE, biblioteki i pliki runtime w katalogu głównym paczki, branding w `assets/`, instrukcja, notices i licencje obok;
 - skrót `Paintly.lnk` w folderze paczki, wskazujący `Paintly.exe`.
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `Releases/Paintly-0.2.0-beta.1/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime, obecności `assets/` i skrótu.
+- Paczka `artifacts/Paintly-0.4.0-beta.1/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez `tools/Publish-Windows.ps1` na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu

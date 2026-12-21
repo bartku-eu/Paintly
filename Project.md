@@ -276,7 +276,7 @@ Do not invent URLs or clickable destinations.
 ## 10. Platforms and deployment
 
 - **Development environment:** Windows 11 is the target development and verification environment. Current automation runs on Linux; this is a documented limitation, not a claim of native Windows verification.
-- **Development-stage package:** Windows x64, Release, framework-dependent, folder `Releases/Paintly-<Version>/` with `Paintly.exe` at the package root.
+- **Development-stage package:** Windows x64, Release, framework-dependent, folder `artifacts/Paintly-<Version>/` with `Paintly.exe` at the package root; the build script keeps only the three newest builds in `artifacts/`.
 - **RTM targets:** To be selected by the owner; Windows is the current focus, Linux is not yet approved.
 - **RTM deployment variants:** To be selected at RC/RTM per `Release.md`.
 - **Other architectures/platforms:** None approved.

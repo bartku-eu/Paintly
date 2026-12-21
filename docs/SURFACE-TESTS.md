@@ -16,7 +16,7 @@ Podczas weryfikacji porównać na tym samym urządzeniu szybkie i wolne kreski w
 
 ## Lista prób
 
-Uruchom bieżącą kompilację lokalną (`dotnet run --project src/Paintly/Paintly.csproj -c Release`) albo, jeśli oceniasz ostatnią paczkę, `Releases/Paintly-0.2.0-beta.1/Paintly.lnk` lub `Paintly.exe`. Zachowaj wszystkie pliki w folderze paczki, w tym `assets/`. Paczka wymaga .NET Runtime 10.0 x64. Utwórz obraz z białym tłem. Ustaw pędzel 24–40 px i krycie 100%. Sekcja Dotyk i rysik jest w ustawieniach narzędzia, również pod przyciskiem w stopce małego okna.
+Uruchom bieżącą kompilację lokalną (`dotnet run --project src/Paintly/Paintly.csproj -c Release`) albo, jeśli oceniasz ostatnią paczkę, `artifacts/Paintly-0.4.0-beta.1/Paintly.lnk` lub `Paintly.exe`. Zachowaj wszystkie pliki w folderze paczki, w tym `assets/`. Paczka wymaga .NET Runtime 10.0 x64. Utwórz obraz z białym tłem. Ustaw pędzel 24–40 px i krycie 100%. Sekcja Dotyk i rysik jest w ustawieniach narzędzia, również pod przyciskiem w stopce małego okna.
 
 | Próba | Oczekiwany wynik | Wynik sprzętowy |
 |---|---|---|
