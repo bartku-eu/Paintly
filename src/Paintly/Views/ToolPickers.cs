@@ -21,19 +21,30 @@ public static class ToolPickers
         var icon=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse(data),Width=size,Height=size,Stretch=Stretch.Uniform,StrokeThickness=1.6,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round,VerticalAlignment=VerticalAlignment.Center };
         icon.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,new Binding("Foreground") { Source=owner }); return icon;
     }
-    public static Control Shapes(MainViewModel vm,Action? close=null)
+    /// <summary>Shape tiles for the side panel (compact) or the hold flyout (larger touch targets, fixed column grid).</summary>
+    public static Control Shapes(MainViewModel vm, Action? close=null, bool flyout=false)
     {
-        var wrap=new WrapPanel { Orientation=Orientation.Horizontal };
+        int columns=flyout?5:4;
+        double tileWidth=flyout?52:42, tileHeight=flyout?60:50, margin=flyout?2:0.5, iconSize=flyout?22:20, fontSize=flyout?10:8.5;
+        var wrap=new WrapPanel { Orientation=Orientation.Horizontal, Width=columns*(tileWidth+margin*2) };
         for(int i=0;i<vm.Shapes.Length;i++)
         {
-            int index=i; var button=new Button { Width=42,Height=50,Padding=new Thickness(0),Margin=new Thickness(0.5) };
+            int index=i; var button=new Button { Width=tileWidth,Height=tileHeight,Padding=new Thickness(0),Margin=new Thickness(margin) };
             ToolTip.SetTip(button,Localizer.T(vm.Shapes[i])); AutomationProperties.SetName(button,Localizer.T(vm.Shapes[i]));
             button.Classes.Set("chosen",vm.ShapeIndex==i);
-            button.Content=new StackPanel { Spacing=3,HorizontalAlignment=HorizontalAlignment.Center,Children={Icon(ShapePaths[i],button),new TextBlock { Text=vm.Shapes[i] switch { "Zaokrąglony prostokąt"=>Localizer.T("Zaokr."),"Prostokąt"=>Localizer.T("Prostok."),"Wielokąt"=>Localizer.T("Wielok."),"Sześciokąt"=>Localizer.T("6-kąt"),"Pięciokąt"=>Localizer.T("5-kąt"),"Błyskawica"=>Localizer.T("Piorun"),var name=>Localizer.T(name) }, FontSize=8.5,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=38 } } };
+            button.Content=new StackPanel { Spacing=flyout?4:3,HorizontalAlignment=HorizontalAlignment.Center,Children={Icon(ShapePaths[i],button,iconSize),new TextBlock { Text=vm.Shapes[i] switch { "Zaokrąglony prostokąt"=>Localizer.T("Zaokr."),"Prostokąt"=>Localizer.T("Prostok."),"Wielokąt"=>Localizer.T("Wielok."),"Sześciokąt"=>Localizer.T("6-kąt"),"Pięciokąt"=>Localizer.T("5-kąt"),"Błyskawica"=>Localizer.T("Piorun"),var name=>Localizer.T(name) }, FontSize=fontSize,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=tileWidth-4 } } };
             button.Click+=(_,_)=>{ vm.ShapeIndex=index; vm.SelectedTool=vm.Tools.First(t=>t.Name=="Figury"); close?.Invoke(); };
             wrap.Children.Add(button);
         }
-        return wrap;
+        if(!flyout) return wrap;
+        var panel=new StackPanel { Spacing=10 };
+        var header=new Grid { ColumnDefinitions=new ColumnDefinitions("*,Auto") };
+        header.Children.Add(new TextBlock { Text=Localizer.T("Figura"),FontSize=15,FontWeight=FontWeight.SemiBold,VerticalAlignment=VerticalAlignment.Center });
+        var count=new TextBlock { Text=Localizer.F("{0} kształtów",vm.Shapes.Length),FontSize=10.5,Opacity=.55,VerticalAlignment=VerticalAlignment.Center };
+        Grid.SetColumn(count,1); header.Children.Add(count);
+        panel.Children.Add(header);
+        panel.Children.Add(wrap);
+        return panel;
     }
     public static Control Brushes(MainViewModel vm,Action close)
     {
@@ -64,18 +75,19 @@ public static class ToolPickers
         panel.Children.Add(new TextBlock { Text=Localizer.T("Aktywny: ")+Localizer.T(vm.ActiveBrush.Name),FontSize=11,Opacity=.7,Margin=new Thickness(2,0) });
         return panel;
     }
-    public static void Show(Control target,MainViewModel vm,bool shapes)
+    public static Flyout Show(Control target,MainViewModel vm,bool shapes)
     {
         var flyout=new Flyout { Placement=PlacementMode.RightEdgeAlignedTop };
         var content=new ScrollViewer
         {
-            Content=shapes?Shapes(vm,flyout.Hide):Brushes(vm,flyout.Hide),
+            Content=shapes?Shapes(vm,flyout.Hide,true):Brushes(vm,flyout.Hide),
             MaxHeight=Math.Max(160,Math.Min(430,(TopLevel.GetTopLevel(target)?.Bounds.Height??600)*.72)),
             HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility=ScrollBarVisibility.Auto
         };
         flyout.Content=Glass(content);
         flyout.ShowAt(target);
+        return flyout;
     }
     public static Border Glass(Control content) => new()
     {
@@ -119,7 +131,7 @@ internal sealed class HoldToolButton : Button
 public sealed class ToolRail : ScrollViewer
 {
     private MainViewModel? vm;
-    private readonly StackPanel panel=new() { Spacing=5 };
+    private readonly StackPanel panel=new() { Spacing=0 };
     public Control? Header { get; set; }
     public ToolRail()
     {

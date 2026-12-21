@@ -206,6 +206,7 @@ public static class Localizer
         ["Zaokrąg."] = "Rounded",
         ["Zaokr."] = "Round",
         ["Wielok."] = "Poly.",
+        ["{0} kształtów"] = "{0} shapes",
         ["Zapisać zmiany w obrazie?"] = "Save changes to the image?",
         ["Zapisz obraz"] = "Save image",
         ["Pędzel"] = "Brush",

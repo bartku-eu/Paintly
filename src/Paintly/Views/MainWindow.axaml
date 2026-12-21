@@ -81,7 +81,7 @@
     <Border BorderBrush="#35657180" BorderThickness="0,0,1,0" Padding="6"><DockPanel>
      <local:ToolRail x:Name="ToolList" Width="190">
       <local:ToolRail.Header>
-       <Button x:Name="RailToggle" Classes="flat" Height="36" Margin="0,0,0,6" Click="ToggleToolRail" ToolTip.Tip="{loc:L Zwiń / rozwiń pasek narzędzi}" AutomationProperties.Name="{loc:L Zwiń lub rozwiń narzędzia}"><Path Classes="glyph" Data="M3,3 L21,3 21,21 3,21 Z M9,3 L9,21 M14,9 L17,12 14,15"/></Button>
+       <Button x:Name="RailToggle" Classes="flat" Height="36" Margin="0,0,0,2" Click="ToggleToolRail" ToolTip.Tip="{loc:L Zwiń / rozwiń pasek narzędzi}" AutomationProperties.Name="{loc:L Zwiń lub rozwiń narzędzia}"><Path Classes="glyph" Data="M3,3 L21,3 21,21 3,21 Z M9,3 L9,21 M14,9 L17,12 14,15"/></Button>
       </local:ToolRail.Header>
      </local:ToolRail>
     </DockPanel></Border>

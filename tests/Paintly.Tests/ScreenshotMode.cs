@@ -32,6 +32,12 @@ static class ScreenshotMode
             window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Capture(window, Path.Combine(directory, file));
         }
+        var shapesButton = window.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Prostokąt");
+        var shapesFlyout = ToolPickers.Show(shapesButton, vm, true);
+        Dispatcher.UIThread.RunJobs(); Thread.Sleep(300); Dispatcher.UIThread.RunJobs();
+        if (shapesFlyout.Content is Control flyoutContent && TopLevel.GetTopLevel(flyoutContent) is { } flyoutRoot)
+        { flyoutRoot.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Capture(flyoutRoot, Path.Combine(directory, "shapes-flyout.png")); }
+        shapesFlyout.Hide(); Dispatcher.UIThread.RunJobs();
         vm.SelectedTool = vm.Tools.First(t => t.Name == "Pędzel");
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         window.FindControl<Button>("RailToggle")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
