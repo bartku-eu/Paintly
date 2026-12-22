@@ -43,7 +43,7 @@ static class Stage4Checks
             Check(pixels.Pixels.Any(c => c.Alpha > 0) && pixels.Pixels.Max(c => c.Alpha) <= ceiling,
                 "brush paints within selected opacity: " + preset.Name);
             Check(Enumerable.Range(25, 200).All(x => pixels.GetPixel(x, 50).Alpha > 0)
-                || preset.Kind is BrushKind.Crayon or BrushKind.Pastel or BrushKind.Airbrush,
+                || preset.Kind is BrushKind.Crayon or BrushKind.Pastel or BrushKind.Charcoal or BrushKind.Airbrush,
                 "sparse samples produce a continuous stroke: " + preset.Name);
             Check(d.Undo() && !d.CanUndo, "one stroke is one undo step: " + preset.Name);
             using (var undone = d.Snapshot()) Check(Alpha(undone) == 0, "undo fully removes stroke: " + preset.Name);
@@ -123,7 +123,7 @@ static class Stage4Checks
             marker.FinishBrush(new(230, 50)); marker.Commit();
             Check(first is > 120 and < 160 && marker.Sample(100, 50).Alpha > first, "marker is translucent and separate strokes darken overlaps");
         }
-        using (var ink = Stroke(BrushKind.Ink, opacity: 255))
+        using (var ink = Stroke(BrushKind.FountainPen, opacity: 255))
         {
             using var b = ink.Snapshot();
             int Width(int x) => Enumerable.Range(0, b.Height).Count(y => b.GetPixel(x, y).Alpha > 100);

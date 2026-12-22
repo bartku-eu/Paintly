@@ -7,7 +7,7 @@ static class CursorAndShapeChecks
     static void Check(bool ok,string name) { if(!ok) throw new Exception(name); Console.WriteLine("PASS "+name); }
     public static void Run()
     {
-        foreach(string name in new[]{"Pędzel","Ołówek","Wiadro","Pipeta","Gumka","Tekst","Figury","Zaznaczanie","Kadrowanie","Przesuwanie"})
+        foreach(string name in new[]{"Pisak","Ołówek","Pióro wieczne","Zakreślacz","Aerograf","Kredka","Pastel","Węgiel","Pędzel olejny","Akwarela","Kaligrafia","Wiadro","Pipeta","Gumka","Tekst","Figury","Zaznaczanie","Kadrowanie","Przesuwanie"})
         {
             using var image=CursorArtwork.Render(new ToolDescriptor(name,"M3,3 L20,20","test"),out var hotspot);
             Check(hotspot.X>=0 && hotspot.Y>=0 && hotspot.X<image.Width && hotspot.Y<image.Height && image.GetPixel(hotspot.X,hotspot.Y).Alpha>0,"cursor action point lies on artwork: "+name);

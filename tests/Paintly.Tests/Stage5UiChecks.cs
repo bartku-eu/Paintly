@@ -83,7 +83,7 @@ static class Stage5UiChecks
             { window.TouchEnd(b,new(450,250)); window.TouchEnd(a,new(250,250)); }
             Pump(vm); Check(vm.Engine.Revision==revision,"bucket waits for a finger tap and does not fill during a pinch");
 
-            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pędzel"); vm.DrawWithTouch=false; vm.UsePenPressure=true;
+            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pisak"); vm.DrawWithTouch=false; vm.UsePenPressure=true;
             var pen=new Pointer(Pointer.GetNextFreeId(),PointerType.Pen,true);
             void Pen(int phase,Point point,float pressure,bool inverted=false,bool pump=true)
             {
@@ -112,7 +112,7 @@ static class Stage5UiChecks
                 "pen hover hides the drawing cursor");
             vm.SelectedTool=vm.Tools.First(t=>t.Name=="Ołówek");
             Check(surface.Cursor?.ToString()==hiddenCursor.ToString(),"changing tools with a pen keeps the cursor hidden");
-            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pędzel");
+            vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pisak");
             window.MouseMove(new(260,330));
             Check(ReferenceEquals(surface.Cursor,mouseCursor),"mouse movement restores the tool cursor");
             Pen(0,new(250,330),.1f); Pen(1,new(500,330),1);
@@ -123,14 +123,14 @@ static class Stage5UiChecks
             Check(vm.Zoom==beforeTouchZoom && viewport.Offset==beforeTouchOffset && vm.Engine.HasStroke,"touch during pen drawing cannot pan or interrupt the stroke");
             Pen(2,new(500,330),0); Pump(vm);
             Check(vm.Engine.Revision>revision,"pen release commits without a zero-pressure discontinuity");
-            Check(vm.SelectedTool.Name=="Pędzel","pen input keeps the selected drawing tool");
+            Check(vm.SelectedTool.Name=="Pisak","pen input keeps the selected drawing tool");
             // Inverted pen is a temporary eraser; it does not replace the user's selected tool.
             var p=surface.TranslatePoint(default,window)!.Value;
             int x=(int)((400-p.X)*100/vm.Zoom), y=(int)((330-p.Y)*100/vm.Zoom);
             Check(vm.Engine.Sample(x,y)!=SKColors.White,"pen fixture has pixels to erase");
             vm.Opacity=100;
             Pen(0,new(400,330),1,true); Pen(2,new(400,330),0,true); Pump(vm);
-            Check(vm.Engine.Sample(x,y)==SKColors.White && vm.SelectedTool.Name=="Pędzel","inverted pen temporarily erases to white without changing tool");
+            Check(vm.Engine.Sample(x,y)==SKColors.White && vm.SelectedTool.Name=="Pisak","inverted pen temporarily erases to white without changing tool");
             vm.SelectedTool=vm.Tools.First(t=>t.Name=="Figury"); vm.ShapeIndex=7;
             Pen(0,new(250,400),1); Pen(2,new(250,400),0);
             Pen(0,new(350,400),1); Pen(2,new(350,400),0);
@@ -172,15 +172,10 @@ static class Stage5UiChecks
                     "icon glyph is centred inside its icon box");
             }
             if (centered)
-            {
                 Check(centers.All(point => Math.Abs(point.X - rail.Bounds.Width / 2) < .8),
                     "compact tool icons have equal left and right margins");
-                var toggle = window.FindControl<Button>("RailToggle")!;
-                var toggleCenter = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), rail)!.Value;
-                Check(Math.Abs(toggleCenter.X - rail.Bounds.Width / 2) < .8,
-                    "compact collapse toggle shares the tool column centre");
-            }
         }
+        layoutModel.LayoutMode="Compact";
         var main=new MainWindow { DataContext=layoutModel,Width=800,Height=1050 };
         main.Show(); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         try
@@ -190,16 +185,27 @@ static class Stage5UiChecks
             Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && !main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "portrait layout uses compact tools and hides the settings sidebar");
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
-            Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible, "slim sidebar shows only the collapse button");
+            Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible && main.FindControl<Button>("RailToggle") is null,
+                "slim sidebar has no collapse toggle and hides the tools title");
+            var imageActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b) is "Zmień rozmiar…" or "Obrót 90° w prawo" or "Odbij poziomo").ToArray();
+            Check(imageActions.Length == 3 && imageActions.All(b => b.IsEffectivelyVisible) &&
+                imageActions.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() == 1,
+                "compact sidebar stacks the image actions vertically at the bottom");
             var compactActive = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
             var compactVisual = compactActive.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Visual");
             Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 42) < .6,
                 "slim sidebar active tool has a square 42 px tile");
             CheckToolIcons(main, 20, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
-            main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            var sidebarToggle = main.GetVisualDescendants().OfType<Button>()
+                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Pokaż lub ukryj prawy panel");
+            Check(sidebarToggle.IsEffectivelyVisible, "footer has a right-sidebar toggle button");
+            layoutModel.LayoutMode="Full"; main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(main.FindControl<ToolRail>("ToolList")!.Width==156 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
-                "landscape layout restores labelled tools and the settings sidebar");
+                "full layout restores labelled tools and the settings sidebar");
+            var fullActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b) is "Zmień rozmiar…" or "Obrót 90° w prawo" or "Odbij poziomo").ToArray();
+            Check(fullActions.Length == 3 && fullActions.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() > 1,
+                "full sidebar shows the image actions in a grid");
             Check(HasVisualPicker(), "full layout exposes the visual colour picker");
             CheckToolIcons(main, 22, centered: false);
             var zoomBar = main.GetVisualDescendants().OfType<ZoomBar>().First();
@@ -215,20 +221,19 @@ static class Stage5UiChecks
                 "footer zoom bar is vertically aligned with the footer icons");
             Check(swapButton.TranslatePoint(default, main)!.Value.X < 120,
                 "swap colours button sits next to the primary and secondary colour circles");
-            var settingsButton = main.GetVisualDescendants().OfType<Button>()
-                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Ustawienia" && button.IsEffectivelyVisible);
-            var settingsOrigin = settingsButton.TranslatePoint(default, main)!.Value;
+            sidebarToggle = main.GetVisualDescendants().OfType<Button>()
+                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Pokaż lub ukryj prawy panel");
+            var settingsOrigin = sidebarToggle.TranslatePoint(default, main)!.Value;
             var zoomOriginForSettings = zoomBar.TranslatePoint(default, main)!.Value;
-            Check(Math.Abs(CenterY(zoomBar) - CenterY(settingsButton)) < 1 &&
+            Check(Math.Abs(CenterY(zoomBar) - CenterY(sidebarToggle)) < 1 &&
                 settingsOrigin.X > zoomOriginForSettings.X + zoomBar.Bounds.Width &&
-                settingsOrigin.X + settingsButton.Bounds.Width >= main.ClientSize.Width - 22,
-                "settings button sits at the far right of the footer next to the zoom bar");
-            var railTitle = main.FindControl<TextBlock>("RailTitle")!;
-            var railToggle = main.FindControl<Button>("RailToggle")!;
-            var rail = main.FindControl<ToolRail>("ToolList")!;
-            var toggleOrigin = railToggle.TranslatePoint(default, main)!.Value;
-            Check(railTitle.IsVisible && toggleOrigin.X + railToggle.Bounds.Width > rail.TranslatePoint(default, main)!.Value.X + rail.Bounds.Width - 12,
-                "full sidebar header shows the tools title and a small collapse button on the right");
+                settingsOrigin.X + sidebarToggle.Bounds.Width >= main.ClientSize.Width - 22,
+                "sidebar toggle sits at the far right of the footer next to the zoom bar");
+            sidebarToggle.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(!main.FindControl<Border>("SettingsPanel")!.IsVisible, "footer button hides the right sidebar");
+            sidebarToggle.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(main.FindControl<Border>("SettingsPanel")!.IsVisible, "footer button shows the right sidebar again");
+            Check(main.FindControl<TextBlock>("RailTitle")!.IsVisible, "full sidebar header shows the tools title");
             var inactiveTool = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && Avalonia.Automation.AutomationProperties.GetName(b) == "Gumka");
             var activeTool = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
             Check(inactiveTool.Background is Avalonia.Media.ISolidColorBrush { Color.A: 0 } && activeTool.Background is Avalonia.Media.ISolidColorBrush { Color.A: > 200 },

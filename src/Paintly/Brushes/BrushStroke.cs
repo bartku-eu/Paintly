@@ -20,18 +20,30 @@ public sealed class BrushStroke : IDisposable
     private bool nibStarted;
     private readonly SKPath nibPath = new();
     private float inkWidth = .2f;
+    private SKPoint oilPrevious, oilDir = new(1, 0);
+    private float[]? oilBristles;
+    private SKRect bounds;
     private bool finished;
+
+    public SKRect Bounds => bounds;
 
     public BrushStroke(SKCanvas canvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed, float pressure = 1, float maxLag = float.PositiveInfinity)
     {
         this.canvas = canvas; this.kind = kind; this.color = color.WithAlpha(255);
         this.size = BrushCatalog.Get(kind).EffectiveSize(size);
         random = new Random(seed);
-        inkPrevious = start;
+        inkPrevious = start; oilPrevious = start;
+        bounds = new SKRect(start.X - this.size * 1.5f - 4, start.Y - this.size * 1.5f - 4, start.X + this.size * 1.5f + 4, start.Y + this.size * 1.5f + 4);
         try
         {
             paint.Color = this.color;
-            if (kind is BrushKind.Crayon or BrushKind.Pastel) CreatePaper();
+            if (kind is BrushKind.Crayon or BrushKind.Pastel or BrushKind.Charcoal) CreatePaper();
+            if (kind == BrushKind.OilBrush)
+            {
+                int count = Math.Clamp((int)MathF.Round(this.size / 2.5f), 4, 16);
+                oilBristles = new float[count];
+                for (int i = 0; i < count; i++) oilBristles[i] = (float)random.NextDouble();
+            }
             if (kind == BrushKind.Watercolor)
             {
                 // Translucent wash: a pale centre and a darker wet rim where pigment gathers.
@@ -51,16 +63,55 @@ public sealed class BrushStroke : IDisposable
         catch { Dispose(); throw; }
     }
 
+    private static float Coarse(float[] grid, int cells, int x, int y)
+    {
+        // Bilinear value noise in a small grid: soft, non-repeating clumps at 64 px scale.
+        float gx = x * cells / 64f, gy = y * cells / 64f;
+        int x0 = (int)gx, y0 = (int)gy, x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+        float fx = gx - x0, fy = gy - y0;
+        float a = grid[y0 * cells + x0] * (1 - fx) + grid[y0 * cells + x1] * fx;
+        float b = grid[y1 * cells + x0] * (1 - fx) + grid[y1 * cells + x1] * fx;
+        return a * (1 - fy) + b * fy;
+    }
+
     private void CreatePaper()
     {
         paper = new SKBitmap(64, 64, SKColorType.Bgra8888, SKAlphaType.Premul);
-        for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+        if (kind == BrushKind.Crayon)
         {
-            double grain = random.NextDouble();
-            byte alpha = kind == BrushKind.Crayon
-                ? (grain < .30 ? (byte)0 : (byte)255)
-                : (grain < .16 ? (byte)0 : (byte)random.Next(45, 205));
-            paper.SetPixel(x, y, color.WithAlpha(alpha));
+            // Hard, dry tooth: sharp binary gaps between paper fibres.
+            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+            {
+                double grain = random.NextDouble();
+                byte alpha = grain < .38 ? (byte)0 : grain < .5 ? (byte)130 : (byte)255;
+                paper.SetPixel(x, y, color.WithAlpha(alpha));
+            }
+        }
+        else if (kind == BrushKind.Pastel)
+        {
+            // Powdery, dense pigment: fine grain plus broad soft clumps.
+            int cells = 8; var clumps = new float[cells * cells];
+            for (int i = 0; i < clumps.Length; i++) clumps[i] = (float)random.NextDouble();
+            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+            {
+                float clump = Coarse(clumps, cells, x, y), grain = (float)random.NextDouble();
+                float v = clump * .7f + grain * .3f;
+                byte alpha = v < .2f ? (byte)0 : (byte)Math.Clamp(95 + v * 160, 0, 255);
+                paper.SetPixel(x, y, color.WithAlpha(alpha));
+            }
+        }
+        else
+        {
+            // Charcoal: broken, smoky chunks with strong contrast and scattered voids.
+            int cells = 6; var clumps = new float[cells * cells];
+            for (int i = 0; i < clumps.Length; i++) clumps[i] = (float)random.NextDouble();
+            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+            {
+                float clump = Coarse(clumps, cells, x, y), grain = (float)random.NextDouble();
+                float v = clump * .65f + grain * .35f;
+                byte alpha = v < .42f ? (byte)0 : (byte)Math.Clamp(70 + v * 185, 0, 255);
+                paper.SetPixel(x, y, color.WithAlpha(alpha));
+            }
         }
         // Shader coordinates stay in document space, so the paper does not slide with each dab.
         shader = SKShader.CreateBitmap(paper, SKShaderTileMode.Repeat, SKShaderTileMode.Repeat);
@@ -70,6 +121,8 @@ public sealed class BrushStroke : IDisposable
     private void Stamp(SKPoint point, float distance, float pressure)
     {
         float factor = PointerPolicy.SizeFactor(pressure), radius = size / 2 * factor;
+        float margin = radius * 1.7f + 4;
+        bounds = SKRect.Union(bounds, new SKRect(point.X - margin, point.Y - margin, point.X + margin, point.Y + margin));
         switch (kind)
         {
             case BrushKind.Marker:
@@ -95,27 +148,26 @@ public sealed class BrushStroke : IDisposable
                 nibPath.MoveTo(from + nib); nibPath.LineTo(point + nib); nibPath.LineTo(point - nib); nibPath.LineTo(from - nib); nibPath.Close();
                 canvas.DrawPath(nibPath, paint);
                 nibPrevious = point; break;
-            case BrushKind.Ink:
+            case BrushKind.FountainPen:
                 var delta = point - inkPrevious;
                 float step = SKPoint.Distance(point, inkPrevious);
                 if (step > .0001f)
                 {
-                    // A flexible-pen feel without pretending that mouse input has pressure.
+                    // Flexible nib: thin upstroke, fuller downstroke, responsive to real pen pressure too.
                     float downstroke = .5f + .5f * Math.Clamp(delta.Y / step, -1, 1);
-                    float target = .12f + .88f * downstroke;
-                    inkWidth += (target - inkWidth) * (1 - MathF.Exp(-step / Math.Max(1, size * .15f)));
+                    float target = (.12f + .88f * downstroke) * (.45f + .55f * factor);
+                    inkWidth += (target - inkWidth) * (1 - MathF.Exp(-step / Math.Max(1, size * .12f)));
                 }
-                float taper = .18f + .82f * Math.Min(1, distance / Math.Max(1, size));
+                float taper = .14f + .86f * Math.Min(1, distance / Math.Max(1, size * .9f));
                 canvas.DrawCircle(point, Math.Max(.35f, radius * inkWidth * taper), paint);
                 inkPrevious = point; break;
             case BrushKind.Airbrush:
                 // A continuous soft deposit makes opacity visible even when zoomed out.
-                // Fine particles keep the spray character instead of leaving a dotted hairline.
                 paint.Shader = shader; paint.Color = SKColors.White;
                 canvas.Save(); canvas.Translate(point.X, point.Y); canvas.Scale(factor);
                 canvas.DrawCircle(0, 0, size / 2, paint); canvas.Restore();
                 paint.Shader = null;
-                int count = Math.Clamp((int)(size * .45f), 6, 48);
+                int count = Math.Clamp((int)(size * .3f), 4, 24);
                 for (int i = 0; i < count; i++)
                 {
                     float angle = (float)random.NextDouble() * MathF.Tau;
@@ -126,8 +178,38 @@ public sealed class BrushStroke : IDisposable
                 }
                 break;
             case BrushKind.Pastel:
-                paint.Color = SKColors.White.WithAlpha(65); canvas.DrawCircle(point, radius, paint);
-                paint.Color = SKColors.White.WithAlpha(150); canvas.DrawCircle(point, radius * .79f, paint);
+                // Broad, soft, powdery dabs: dense core and feathered halo.
+                paint.Color = SKColors.White.WithAlpha(85); canvas.DrawCircle(point, radius * 1.2f, paint);
+                paint.Color = SKColors.White.WithAlpha(150); canvas.DrawCircle(point, radius, paint);
+                paint.Color = SKColors.White.WithAlpha(215); canvas.DrawCircle(point, radius * .7f, paint);
+                break;
+            case BrushKind.Charcoal:
+                // Matte core with broken, smoky crumbs around it.
+                paint.Color = SKColors.White.WithAlpha(155); canvas.DrawCircle(point, radius, paint);
+                for (int i = 0; i < 3; i++)
+                {
+                    float angle = (float)random.NextDouble() * MathF.Tau;
+                    float offset = radius * (float)(.25 + .45 * random.NextDouble());
+                    paint.Color = SKColors.White.WithAlpha((byte)random.Next(55, 140));
+                    canvas.DrawCircle(point.X + MathF.Cos(angle) * offset, point.Y + MathF.Sin(angle) * offset, radius * .42f, paint);
+                }
+                break;
+            case BrushKind.OilBrush:
+                // Parallel bristle tracks: a row of offset round stamps across the brush width.
+                float travel = SKPoint.Distance(point, oilPrevious);
+                if (travel > .0001f) { oilDir = new SKPoint((point.X - oilPrevious.X) / travel, (point.Y - oilPrevious.Y) / travel); oilPrevious = point; }
+                var normal = new SKPoint(-oilDir.Y, oilDir.X);
+                int bristles = oilBristles?.Length ?? 1;
+                float footprint = size * factor;
+                for (int i = 0; i < bristles; i++)
+                {
+                    float t = bristles == 1 ? 0 : i / (float)(bristles - 1) - .5f;
+                    float along = (oilBristles![i] - .5f) * footprint * .06f;
+                    float across = t * footprint * .92f;
+                    paint.Color = color.WithAlpha((byte)(150 + 105 * oilBristles[i]));
+                    canvas.DrawCircle(point.X + normal.X * across + oilDir.X * along, point.Y + normal.Y * across + oilDir.Y * along,
+                        Math.Max(.55f, footprint / bristles * .62f), paint);
+                }
                 break;
             case BrushKind.Watercolor:
                 // Small size jitter keeps neighbouring dabs from forming a uniform smear.

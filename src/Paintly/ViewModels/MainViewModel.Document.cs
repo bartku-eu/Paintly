@@ -9,7 +9,7 @@ public sealed partial class MainViewModel : IDisposable
     private RasterDocument engine = new(1920, 1280, SKColors.White);
     private string? path;
     private bool dirty, busy;
-    private string status = Localizer.T("Pędzel · przeciągnij po płótnie, aby rysować");
+    private string status = Localizer.T("Pisak · przeciągnij po płótnie, aby rysować");
     public RasterDocument Engine => engine;
     public bool IsBusy => busy;
     public bool IsDirty => dirty;

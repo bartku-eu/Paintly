@@ -8,6 +8,7 @@ public sealed partial class RasterDocument : IDisposable
     public const long MaxPixels = 16_777_216;
     private readonly object sync = new();
     private SKBitmap bitmap, preview;
+    private SKImage? cachedImage;
     private SKCanvas previewCanvas;
     private readonly SKPaint ink = new() { IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round };
     private readonly SKPaint composite = new();
@@ -87,7 +88,7 @@ public sealed partial class RasterDocument : IDisposable
         }
         catch { layerCanvas?.Dispose(); layer?.Dispose(); next.Dispose(); throw; }
         if (record) { Clear(redo); undo.AddLast(new State(bitmap, revision)); revision = ++nextRevision; }
-        bitmap = next;
+        bitmap = next; cachedImage?.Dispose(); cachedImage = null;
         if (layer is not null) { previewCanvas.Dispose(); preview.Dispose(); preview = layer; previewCanvas = layerCanvas!; }
         active = false; ClearBrushStroke(); ClearMovePreview(); TrimHistory();
     }
@@ -103,7 +104,7 @@ public sealed partial class RasterDocument : IDisposable
             var layer = CreateBitmap(state.Image.Width, state.Image.Height, SKColors.Transparent);
             SKCanvas layerCanvas;
             try { layerCanvas = new SKCanvas(layer); } catch { layer.Dispose(); throw; }
-            from.RemoveLast(); to.AddLast(new State(bitmap, revision)); bitmap = state.Image; revision = state.Revision;
+            from.RemoveLast(); to.AddLast(new State(bitmap, revision)); bitmap = state.Image; revision = state.Revision; cachedImage?.Dispose(); cachedImage = null;
             previewCanvas.Dispose(); preview.Dispose(); preview = layer; previewCanvas = layerCanvas;
             active = false; ClearBrushStroke(); ClearMovePreview(); TrimHistory(); return true;
         }
@@ -197,11 +198,28 @@ public sealed partial class RasterDocument : IDisposable
             {
                 canvas.DrawRect(0, 0, width, height, checker);
                 canvas.Scale(width / Width, height / Height);
-                if ((active && composite.BlendMode == SKBlendMode.DstOut) || movingPixels is not null) canvas.SaveLayer();
-                canvas.DrawBitmap(bitmap, 0, 0);
+                cachedImage ??= SKImage.FromBitmap(bitmap);
+                SKRect? previewBounds = null;
+                if (active && brushStroke is not null)
+                {
+                    var b = brushStroke.Bounds; b.Intersect(new SKRect(0, 0, Width, Height));
+                    if (b.Width > 0 && b.Height > 0) previewBounds = b;
+                }
+                bool needsLayer = (active && composite.BlendMode == SKBlendMode.DstOut) || movingPixels is not null;
+                if (needsLayer)
+                {
+                    canvas.Save();
+                    if (previewBounds is { } layerBounds) canvas.ClipRect(layerBounds);
+                    canvas.SaveLayer();
+                }
+                canvas.DrawImage(cachedImage, 0, 0);
                 RenderMovePreview(canvas);
-                if (active) canvas.DrawBitmap(preview, 0, 0, composite);
-                if ((active && composite.BlendMode == SKBlendMode.DstOut) || movingPixels is not null) canvas.Restore();
+                if (active)
+                {
+                    if (!needsLayer && previewBounds is { } clipBounds) { canvas.Save(); canvas.ClipRect(clipBounds); canvas.DrawBitmap(preview, 0, 0, composite); canvas.Restore(); }
+                    else canvas.DrawBitmap(preview, 0, 0, composite);
+                }
+                if (needsLayer) { canvas.Restore(); canvas.Restore(); }
             }
             finally { canvas.Restore(); }
         }
@@ -211,7 +229,7 @@ public sealed partial class RasterDocument : IDisposable
         lock (sync)
         {
             if (disposed) return; disposed = true;
-            ClearBrushStroke(); ClearMovePreview(); Clear(undo); Clear(redo); previewCanvas.Dispose(); preview.Dispose(); bitmap.Dispose();
+            ClearBrushStroke(); ClearMovePreview(); Clear(undo); Clear(redo); cachedImage?.Dispose(); previewCanvas.Dispose(); preview.Dispose(); bitmap.Dispose();
             ink.Dispose(); composite.Dispose(); checker.Shader?.Dispose(); checker.Dispose();
         }
     }

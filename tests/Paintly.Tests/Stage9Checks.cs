@@ -24,11 +24,11 @@ static class Stage9Checks
         using (var vm = new MainViewModel(new NoDialogs()))
         {
             Check(Key(vm, Avalonia.Input.Key.E) && vm.SelectedTool.Name == "Gumka", "E selects the eraser");
-            Check(Key(vm, Avalonia.Input.Key.B) && vm.SelectedTool.Name == "Pędzel", "B selects the brush");
+            Check(Key(vm, Avalonia.Input.Key.B) && vm.SelectedTool.Name == "Pisak", "B selects the brush");
             Check(Key(vm, Avalonia.Input.Key.G) && vm.SelectedTool.Name == "Wiadro", "G selects the bucket");
             Check(Key(vm, Avalonia.Input.Key.T) && vm.SelectedTool.Name == "Tekst", "T selects the text tool");
             Check(Key(vm, Avalonia.Input.Key.OemCloseBrackets) == true, "] is handled");
-            vm.SelectedTool = vm.Tools.First(t => t.Name == "Pędzel");
+            vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak");
             double before = vm.BrushSize;
             Key(vm, Avalonia.Input.Key.OemCloseBrackets); Check(vm.BrushSize == before + 1, "] enlarges the brush by one pixel");
             Key(vm, Avalonia.Input.Key.OemOpenBrackets, KeyModifiers.Shift); Check(vm.BrushSize == before - 9, "Shift+[ shrinks the brush by ten pixels");
@@ -39,15 +39,15 @@ static class Stage9Checks
 
         using (var vm = new MainViewModel(new NoDialogs()))
         {
-            vm.SelectedTool = vm.Tools.First(t => t.Name == "Pędzel");
+            vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak");
             vm.BrushSize = 40;
             vm.SelectedTool = vm.Tools.First(t => t.Name == "Ołówek");
             Check(vm.BrushSize == 24, "each tool starts with its own remembered size");
             vm.BrushSize = 6;
-            vm.SelectedTool = vm.Tools.First(t => t.Name == "Pędzel");
+            vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak");
             Check(vm.BrushSize == 40, "switching back restores the brush size");
             vm.ResetTool();
-            Check(vm.BrushSize == 24 && !vm.Settings.ToolPresets.ContainsKey("Pędzel"), "restore defaults clears the tool's memory");
+            Check(vm.BrushSize == 24 && !vm.Settings.ToolPresets.ContainsKey("Pisak"), "restore defaults clears the tool's memory");
         }
 
         bool persisted = false;

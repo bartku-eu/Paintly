@@ -38,31 +38,17 @@ static class ScreenshotMode
         if (shapesFlyout.Content is Control flyoutContent && TopLevel.GetTopLevel(flyoutContent) is { } flyoutRoot)
         { flyoutRoot.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Capture(flyoutRoot, Path.Combine(directory, "shapes-flyout.png")); }
         shapesFlyout.Hide(); Dispatcher.UIThread.RunJobs();
-        vm.SelectedTool = vm.Tools.First(t => t.Name == "Pędzel");
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak");
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-        window.FindControl<Button>("RailToggle")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        vm.LayoutMode = "Compact"; vm.ShowRightSidebar = true;
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-slim.png"));
-        window.Width = 800; window.Height = 1050; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        vm.ShowRightSidebar = false; window.Width = 800; window.Height = 1050; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-compact.png"));
-        var appSettings = new ChromeDialog(window, "Ustawienia", WithDialogFooter(new SettingsView { DataContext = vm }, "Gotowe", "M4,12 L9,17 21,5", true), 420, 600);
-        appSettings.Show(); appSettings.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-        Capture(appSettings, Path.Combine(directory, "settings-app.png"));
-        appSettings.Close();
         var about = new ChromeDialog(window, "O programie", WithDialogFooter(new AboutView(), "Zamknij", "M5,5 L19,19 M19,5 L5,19", false), 420, 620);
         about.Show(); about.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(about, Path.Combine(directory, "about.png"));
         about.Close();
-        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
-        var darkSettings = new ChromeDialog(window, "Ustawienia", WithDialogFooter(new SettingsView { DataContext = vm }, "Gotowe", "M4,12 L9,17 21,5", true), 420, 600);
-        darkSettings.Show(); darkSettings.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-        Capture(darkSettings, Path.Combine(directory, "settings-app-dark.png"));
-        var darkCombo = darkSettings.GetVisualDescendants().OfType<ComboBox>().First();
-        darkCombo.IsDropDownOpen = true; darkSettings.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-        if (darkCombo.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Popup>().First().Child is Control popupChild && TopLevel.GetTopLevel(popupChild) is { } popupRoot)
-        { popupRoot.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Capture(popupRoot, Path.Combine(directory, "settings-dropdown.png")); }
-        darkCombo.IsDropDownOpen = false; darkSettings.Close();
-        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         var dialog = new ChromeDialog(window, "Ustawienia", new ToolSettingsView { DataContext = vm, Margin = new Thickness(12) }, 340, Math.Min(650, window.Height * .9));
         dialog.Show(); dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(dialog, Path.Combine(directory, "settings.png"));
@@ -77,6 +63,7 @@ static class ScreenshotMode
         foreach (var hex in new[] { "#FF0000", "#00AA88", "#8844CC", "#FFAA00", "#3366FF", "#AA2244", "#22AA44", "#666666" }) { vm.SetPrimaryHex(hex); vm.AddCustomColor(); }
         foreach (var hex in new[] { "#101010", "#202020", "#303030", "#404040", "#505050", "#606060", "#707070", "#808080", "#909090", "#A0A0A0", "#B0B0B0", "#C0C0C0" }) vm.SelectedColor = Avalonia.Media.Brush.Parse(hex);
         vm.SetPrimaryHex("#399CFF");
+        vm.LayoutMode = "Full"; vm.ShowRightSidebar = true;
         window.Width = 1280; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-1280-filled.png"));
         window.Width = 1240; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();

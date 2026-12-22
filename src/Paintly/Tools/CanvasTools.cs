@@ -186,7 +186,7 @@ public static class ToolFactory
 {
     public static ITool Create(string name,ShapeKind shape,bool lasso) => name switch
     {
-        "Pędzel" => new ClassicBrush(), "Ołówek" => new PencilTool(), "Gumka" => new EraserTool(),
+        "Pisak" => new ClassicBrush(), "Ołówek" => new PencilTool(), "Gumka" => new EraserTool(),
         "Wiadro" => new BucketTool(), "Pipeta" => new PickerTool(), "Tekst" => new TextTool(),
         "Figury" when shape==ShapeKind.Polygon => new PolygonTool(), "Figury" when shape==ShapeKind.Curve => new CurveTool(), "Figury" => new ShapeTool(),
         "Zaznaczanie" when lasso => new LassoSelectTool(), "Zaznaczanie" => new RectangleSelectTool(),

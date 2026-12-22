@@ -13,6 +13,9 @@ public sealed class AppSettings
     public bool UsePenPressure { get; set; } = true;
     public bool DrawWithTouch { get; set; }
     public bool PalmProtection { get; set; } = true;
+    /// <summary>"Full" (default) or "Compact" interface layout.</summary>
+    public string LayoutMode { get; set; } = "Full";
+    public bool ShowRightSidebar { get; set; } = true;
     /// <summary>Secondary colour, used with the right mouse button.</summary>
     public string SecondaryColor { get; set; } = "#FFFFFF";
     public List<string> CustomPalette { get; set; } = new();
@@ -31,10 +34,14 @@ public sealed class AppSettings
     {
         if (Language is not ("pl" or "en")) Language = "pl";
         if (Theme is not ("Dark" or "Light" or "System")) Theme = "Dark";
+        if (LayoutMode is not ("Full" or "Compact")) LayoutMode = "Full";
         if (!IsHexColor(SecondaryColor)) SecondaryColor = "#FFFFFF";
         CustomPalette = (CustomPalette ?? new()).Where(IsHexColor).Select(c => c.ToUpperInvariant()).Distinct().Take(MaxCustomColors).ToList();
         RecentColors = (RecentColors ?? new()).Where(IsHexColor).Select(c => c.ToUpperInvariant()).Distinct().Take(MaxRecentColors).ToList();
         ToolPresets ??= new();
+        if (ToolPresets.Remove("Pędzel", out var brushPreset) && !ToolPresets.ContainsKey("Pisak")) ToolPresets["Pisak"] = brushPreset;
+        if (ToolPresets.Remove("Marker", out var markerPreset) && !ToolPresets.ContainsKey("Zakreślacz")) ToolPresets["Zakreślacz"] = markerPreset;
+        ToolPresets.Remove("Tusz");
         foreach (var preset in ToolPresets.Values)
         {
             preset.Size = Math.Clamp(preset.Size, 1, 150);
@@ -50,5 +57,5 @@ public sealed class ToolPreset
 {
     public double Size { get; set; } = 24;
     public double Opacity { get; set; } = 80;
-    public double Stabilization { get; set; } = 50;
+    public double Stabilization { get; set; } = 0;
 }

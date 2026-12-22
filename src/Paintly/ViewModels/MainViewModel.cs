@@ -10,15 +10,17 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));
     public DocumentInfo Document => new(Engine.Width, Engine.Height);
     public IReadOnlyList<ToolDescriptor> Tools { get; } = new[] {
-        new ToolDescriptor("Pędzel", "M5,20 C5,17 6,15 8,13.5 L15,6.5 C16.2,5.3 18,5.3 19.2,6.5 C20.4,7.7 20.4,9.5 19.2,10.7 L12,17.5 C10.5,19.5 8.5,20.5 5,20 Z M13.5,8 L16.5,11", "Rysowanie"),
+        new ToolDescriptor("Pisak", "M5,20 C5,17 6,15 8,13.5 L15,6.5 C16.2,5.3 18,5.3 19.2,6.5 C20.4,7.7 20.4,9.5 19.2,10.7 L12,17.5 C10.5,19.5 8.5,20.5 5,20 Z M13.5,8 L16.5,11", "Rysowanie"),
         new("Ołówek", "M4,20 L5.5,15.5 L15.5,5.5 C16.5,4.5 18.5,4.5 19.5,5.5 C20.5,6.5 20.5,8.5 19.5,9.5 L9.5,19.5 L4,20 Z M14,7 L17,10", "Rysowanie"),
-        new("Tusz", "M12,3 C12,3 18,10 18,14.5 A6,6 0 0 1 6,14.5 C6,10 12,3 12,3 Z M12,9 L12,15", "Rysowanie"),
-        new("Marker", "M5,19 L8,13 L15.5,5.5 C16.5,4.5 18.5,4.5 19.5,5.5 C20.5,6.5 20.5,8.5 19.5,9.5 L12,17 L5,20 Z M12.5,8 L16,11.5 M4,21 L10,21", "Rysowanie"),
+        new("Pióro wieczne", "M12,3 C12,3 18,9 18,14 L12,21 L6,14 C6,9 12,3 12,3 Z M12,8 L12,13 M12,15.5 L12,15.6", "Rysowanie"),
+        new("Zakreślacz", "M5,19 L8,13 L15.5,5.5 C16.5,4.5 18.5,4.5 19.5,5.5 C20.5,6.5 20.5,8.5 19.5,9.5 L12,17 L5,20 Z M12.5,8 L16,11.5 M4,21 L10,21", "Rysowanie"),
         new("Aerograf", "M8,8 L8,20 C8,20.6 8.4,21 9,21 L15,21 C15.6,21 16,20.6 16,20 L16,8 C16,7.4 15.6,7 15,7 L9,7 C8.4,7 8,7.4 8,8 Z M9,7 L9,5 C9,4.4 9.4,4 10,4 L14,4 C14.6,4 15,4.4 15,5 L15,7 M12,10 L12,15 M18,5 L20,3 M19,9 L21,9 M18,13 L20,15", "Rysowanie"),
         new("Kredka", "M6,21 L6,16 L14,5 C15,3.8 16.8,3.5 18,4.5 C19.2,5.5 19.5,7.3 18.5,8.5 L10,19 L6,21 Z M13,7 L17,10.5", "Rysowanie"),
         new("Pastel", "M7,18 C6,19 6,21 7,22 C8,23 10,23 11,22 L19,13 C20,12 20,10 19,9 L15,5 C14,4 12,4 11,5 Z M13,7 L17,11", "Rysowanie"),
+        new("Węgiel", "M5,18 L9,6 C9.5,4.8 10.8,4.2 12,4.6 L19,7 C20.2,7.5 20.8,8.8 20.4,10 L17,19 C16.5,20.2 15.2,20.8 14,20.4 L7,18.5 C5.8,18.2 4.7,19 5,18 Z M9,9 L16,14", "Rysowanie"),
+        new("Pędzel olejny", "M14,4 L20,10 M5,20 C5,16 6,13 9,11 L13,7 L17,11 L13,15 C11,18 8,20 5,20 Z M9,12 L12,15", "Rysowanie"),
         new("Akwarela", "M12,3 C12,9 5,12 5,16 A7,7 0 0 0 19,16 C19,12 12,9 12,3 Z M9,16 A3,3 0 0 0 12,19", "Rysowanie"),
-        new("Kaligrafia", "M12,3 C12,3 17,9 17,15 L12,21 L7,15 C7,9 12,3 12,3 Z M12,8 L12,16", "Rysowanie"),
+        new("Kaligrafia", "M4,20 L7,9 L14,4 L20,10 L13,19 Z M9,10 L15,16 M12,17 L18,14", "Rysowanie"),
         new("Gumka", "M4,15 L12,7 C13,6 14.6,6 15.6,7 L19,10.4 C20,11.4 20,13 19,14 L12,21 L8,21 C7.5,21 7,20.8 6.6,20.4 L4,17.8 C3,16.8 3,16 4,15 Z M9,10 L16,17 M9,21 L19,21", "Rysowanie"),
         new("Wiadro", "M19,11 L11,3 L2.4,11.6 A2,2 0 0 0 2.4,14.4 L7.6,19.6 C8.4,20.4 9.6,20.4 10.4,19.6 L19,11 Z M5,2 L10,7 M2,13 L17,13 M22,20 A2,2 0 1 1 18,20 C18,18.4 19.7,17.6 20,16 C20.3,17.6 22,18.4 22,20 Z", "Edycja"),
         new("Pipeta", "M2,22 L3,21 L6,21 L15,12 M3,21 L3,18 L12,9 M15,6 L18.4,2.6 A2.1,2.1 0 1 1 21.4,5.6 L18,9 L18.4,9.4 A2.1,2.1 0 1 1 15.4,12.4 L11.6,8.6 A2.1,2.1 0 1 1 14.6,5.6 L15,6 Z", "Edycja"),
@@ -32,7 +34,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private ToolDescriptor? selectedTool;
     public ToolDescriptor SelectedTool { get => selectedTool ?? Tools[0]; set { if (value is null || !value.IsAvailable) return; if(selectedTool is not null) StoreToolPreset(selectedTool.Name); if(value.Group=="Rysowanie" && value.Name!="Gumka") { activeBrush=value; Changed(nameof(ActiveBrush)); } selectedTool = value; LoadToolPreset(value.Name); SaveSettings(); Changed(); Changed(nameof(ToolTitle)); ToolChanged(); } }
     public string ToolTitle => Localizer.T(SelectedTool.Name);
-    private double size = 24, opacity = 80, stabilization = 50, zoom = 35;
+    private double size = 24, opacity = 80, stabilization = 0, zoom = 35;
     public double BrushSize { get => size; set { size = Math.Clamp(value,1,150); Changed(); } }
     public double Opacity { get => opacity; set { opacity = Math.Clamp(value,1,100); Changed(); } }
     public double Stabilization { get => stabilization; set { stabilization = Math.Clamp(value,0,100); Changed(); } }
@@ -42,6 +44,8 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public bool DrawWithTouch { get=>Settings.DrawWithTouch; set { if(Settings.DrawWithTouch==value) return; Settings.DrawWithTouch=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
     public bool UsePenPressure { get=>Settings.UsePenPressure; set { if(Settings.UsePenPressure==value) return; Settings.UsePenPressure=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
     public bool PalmProtection { get=>Settings.PalmProtection; set { if(Settings.PalmProtection==value) return; Settings.PalmProtection=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
+    public string LayoutMode { get=>Settings.LayoutMode; set { if(Settings.LayoutMode==value || value is not ("Full" or "Compact")) return; Settings.LayoutMode=value; Settings.ShowRightSidebar=value=="Full"; SaveSettings(); Changed(); Changed(nameof(ShowRightSidebar)); } }
+    public bool ShowRightSidebar { get=>Settings.ShowRightSidebar; set { if(Settings.ShowRightSidebar==value) return; Settings.ShowRightSidebar=value; SaveSettings(); Changed(); } }
     public string Language { get=>Settings.Language; set { if(Settings.Language==value) return; Settings.Language=value; Localizer.SetLanguage(value); SaveSettings(); Changed(); Changed(nameof(ToolHelp)); Changed(nameof(ToolTitle)); Changed(nameof(DocumentTitle)); } }
     public string Theme { get=>Settings.Theme; set { if(Settings.Theme==value) return; Settings.Theme=value; SaveSettings(); Changed(); ThemeChanged?.Invoke(); } }
     public event Action? ThemeChanged;
@@ -49,7 +53,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     {
         Settings=settings;
         Localizer.SetLanguage(settings.Language);
-        Changed(nameof(UsePenPressure)); Changed(nameof(DrawWithTouch)); Changed(nameof(PalmProtection)); Changed(nameof(Language)); Changed(nameof(Theme));
+        Changed(nameof(UsePenPressure)); Changed(nameof(DrawWithTouch)); Changed(nameof(PalmProtection)); Changed(nameof(Language)); Changed(nameof(Theme)); Changed(nameof(LayoutMode)); Changed(nameof(ShowRightSidebar));
         ThemeChanged?.Invoke();
     }
     private void SaveSettings() => persistSettings?.Invoke(Settings);

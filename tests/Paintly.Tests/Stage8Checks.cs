@@ -54,7 +54,7 @@ static class Stage8Checks
             {
                 var expectations = new Dictionary<string, (bool Size, bool Opacity)>
                 {
-                    ["Pędzel"] = (true, true), ["Gumka"] = (true, true), ["Wiadro"] = (false, true), ["Pipeta"] = (false, false),
+                    ["Pisak"] = (true, true), ["Gumka"] = (true, true), ["Wiadro"] = (false, true), ["Pipeta"] = (false, false),
                     ["Tekst"] = (false, true), ["Figury"] = (true, true), ["Zaznaczanie"] = (false, false), ["Kadrowanie"] = (false, false),
                 };
                 foreach (var (name, expected) in expectations)

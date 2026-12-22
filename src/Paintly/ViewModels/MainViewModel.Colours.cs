@@ -68,7 +68,7 @@ public sealed partial class MainViewModel
         SaveSettings(); Changed(nameof(RecentColors)); Changed(nameof(FooterRecentColors)); Changed(nameof(HasFooterRecent));
     }
 
-    private static readonly (double Size, double Opacity, double Stabilization) DefaultPreset = (24, 80, 50);
+    private static readonly (double Size, double Opacity, double Stabilization) DefaultPreset = (24, 80, 0);
 
     private string PresetKey => SelectedTool.Name;
 

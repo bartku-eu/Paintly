@@ -38,7 +38,7 @@ static class BrushRefinementChecks
             using var d = new RasterDocument(120, 240, SKColors.Transparent);
             var start = new SKPoint(60, down ? 20 : 220);
             var end = new SKPoint(60, down ? 220 : 20);
-            d.BeginBrush(start, BrushKind.Ink, 32, SKColors.Blue, 255, 50);
+            d.BeginBrush(start, BrushKind.FountainPen, 32, SKColors.Blue, 255, 50);
             if (dense) for (int step = 1; step < 200; step++) d.Move(new(60, start.Y + step * (down ? 1 : -1)));
             d.FinishBrush(end); d.Commit();
             return Enumerable.Range(0, 120).Count(x => d.Sample(x, 120).Alpha > 120);
@@ -49,7 +49,7 @@ static class BrushRefinementChecks
             "pen direction and width do not depend on event frequency");
         using (var d = new RasterDocument(120, 260, SKColors.Transparent))
         {
-            d.BeginBrush(new(60, 20), BrushKind.Ink, 32, SKColors.Blue, 255);
+            d.BeginBrush(new(60, 20), BrushKind.FountainPen, 32, SKColors.Blue, 255);
             d.Move(new(60, 225)); d.FinishBrush(new(60, 35)); d.Commit();
             Check(d.Sample(60, 120).Alpha == 255, "pen reversal keeps a continuous ink line");
         }
@@ -72,14 +72,14 @@ static class BrushRefinementChecks
             row++;
         }
         row = 0;
-        foreach (var kind in new[] { BrushKind.Round, BrushKind.Ink })
+        foreach (var kind in new[] { BrushKind.Round, BrushKind.FountainPen })
         {
             using var d = new RasterDocument(800, 150, SKColors.White);
             SKPoint Point(int x) => new(x, 75 + MathF.Sin((x - 25) / 28f) * 48);
             d.BeginBrush(Point(25), kind, 32, SKColors.DodgerBlue, 255, 40);
             for (int x = 28; x < 770; x += 3) d.Move(Point(x));
             d.FinishBrush(Point(770)); d.Commit();
-            c.DrawText(kind == BrushKind.Ink ? "Tusz / pióro" : "Pędzel klasyczny", 28, 379 + row * 145, SKTextAlign.Left, font, p);
+            c.DrawText(kind == BrushKind.FountainPen ? "Pióro wieczne" : "Pisak", 28, 379 + row * 145, SKTextAlign.Left, font, p);
             using var pixels = d.Snapshot(); c.DrawBitmap(pixels, 240, 300 + row * 145);
             row++;
         }

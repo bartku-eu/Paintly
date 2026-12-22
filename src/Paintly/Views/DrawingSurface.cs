@@ -27,13 +27,20 @@ public sealed class DrawingSurface : Control
     private bool deferredTouchAction;
     private bool usingPen;
     private readonly DispatcherTimer airbrushTimer = new() { Interval=TimeSpan.FromMilliseconds(33) };
+    private bool renderQueued;
+    private void RequestRender()
+    {
+        if (renderQueued) return;
+        renderQueued = true;
+        Dispatcher.UIThread.Post(() => { renderQueued = false; InvalidateVisual(); }, DispatcherPriority.Render);
+    }
     public DrawingSurface()
     {
         ClipToBounds=true; Focusable=true; Cursor=new Cursor(StandardCursorType.Cross);
         airbrushTimer.Tick+=(_,_)=>
         {
             if(pointer is null || session is null || vm?.IsBusy!=false) { airbrushTimer.Stop(); return; }
-            try { session.Document.PulseBrush(); InvalidateVisual(); } catch(Exception error) { Fail(error); }
+            try { session.Document.PulseBrush(); RequestRender(); } catch(Exception error) { Fail(error); }
         };
         AffectsRender<DrawingSurface>(DocumentProperty);
         DataContextChanged+=(_,_)=>BindViewModel();
@@ -121,7 +128,8 @@ public sealed class DrawingSurface : Control
         if(Document is null || vm?.IsBusy!=false) return;
         if(e.Pointer.Type==PointerType.Touch && pointer!=e.Pointer) return;
         bool penEraser=e.Pointer.Type==PointerType.Pen && (e.Properties.IsEraser || e.Properties.IsInverted);
-        hover=penEraser?null:Position(e); InvalidateVisual();
+        hover=session is null && !penEraser ? Position(e) : null;
+        RequestRender();
         if(session is null) return;
         if(pointer!=e.Pointer && tool is not PolygonTool { Pending:true } && tool is not CurveTool { Pending:true }) return;
         try
@@ -136,7 +144,7 @@ public sealed class DrawingSurface : Control
                 }
             }
             else if(!deferredTouchAction) tool?.Move(session,Position(e));
-            InvalidateVisual(); e.Handled=true;
+            RequestRender(); e.Handled=true;
         }
         catch(Exception error) { Fail(error); }
     }
@@ -183,7 +191,7 @@ public sealed class DrawingSurface : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        var preview=vm?.IsBusy==false && (!usingPen || vm.IsTextTool)?hover:null;
+        var preview=vm?.IsBusy==false && session is null && (!usingPen || vm.IsTextTool)?hover:null;
         if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,preview,vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true));
     }
     private sealed class RasterOperation(Rect bounds,RasterDocument document,SelectionRegion? selection,SKPoint? hover,string? toolName,ToolOptions? options,bool crop) : ICustomDrawOperation

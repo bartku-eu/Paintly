@@ -59,13 +59,14 @@ public static class ToolPickers
         titles.Children.Add(new TextBlock { Text=Localizer.T("Pędzle"),FontSize=16,FontWeight=FontWeight.SemiBold });
         titles.Children.Add(new TextBlock { Text="Wybierz wariant rysowania",FontSize=11,Opacity=.6 });
         header.Children.Add(titles);
-        var count=new TextBlock { Text=Localizer.T("9 wariantów"),FontSize=10.5,Opacity=.5,VerticalAlignment=VerticalAlignment.Center };
+        var brushTools=vm.Tools.Where(t=>t.Group=="Rysowanie" && t.Name!="Gumka").ToArray();
+        var count=new TextBlock { Text=Localizer.F("{0} wariantów",brushTools.Length),FontSize=10.5,Opacity=.5,VerticalAlignment=VerticalAlignment.Center };
         Grid.SetColumn(count,1); header.Children.Add(count);
         panel.Children.Add(header);
-        var grid=new WrapPanel { Orientation=Orientation.Horizontal,ItemWidth=98,ItemHeight=86 };
-        foreach(var item in vm.Tools.Where(t=>t.Group=="Rysowanie" && t.Name!="Gumka"))
+        var grid=new WrapPanel { Orientation=Orientation.Horizontal,ItemWidth=98,ItemHeight=72 };
+        foreach(var item in brushTools)
         {
-            var button=new Button { Width=94,Height=82,IsEnabled=item.IsAvailable,Classes={"brushTile"} };
+            var button=new Button { Width=94,Height=68,IsEnabled=item.IsAvailable,Classes={"brushTile"} };
             button.Classes.Set("chosen",vm.ActiveBrush==item);
             AutomationProperties.SetName(button,Localizer.T(item.Name)); ToolTip.SetTip(button,item.Hint);
             var stack=new StackPanel { Spacing=5,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center };
@@ -177,12 +178,8 @@ public sealed class ToolRail : ScrollViewer
         panel.Children.Clear(); bool compact=Width<100;
         if(Header is not null)
         {
-            Header.HorizontalAlignment=HorizontalAlignment.Stretch; Header.Width=double.NaN;
-            if(Header is Grid header)
-            {
-                if(header.Children.OfType<TextBlock>().FirstOrDefault() is { } title) title.IsVisible=!compact;
-                if(header.Children.OfType<Button>().FirstOrDefault() is { } toggle) toggle.HorizontalAlignment=compact?HorizontalAlignment.Center:HorizontalAlignment.Right;
-            }
+            Header.IsVisible=!compact; Header.HorizontalAlignment=HorizontalAlignment.Stretch; Header.Width=double.NaN;
+            if(Header is Grid header && header.Children.OfType<TextBlock>().FirstOrDefault() is { } title) title.IsVisible=!compact;
             panel.Children.Add(Header);
         }
         Add(vm.ActiveBrush);

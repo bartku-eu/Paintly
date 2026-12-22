@@ -17,6 +17,7 @@ public partial class MainWindow : Window
         Closing += OnClosing;
         Closed += (_, _) => { if (DataContext is MainViewModel vm) vm.Dispose(); };
         SizeChanged += (_, _) => UpdateLayoutMode();
+        DataContextChanged += (_, _) => { UpdateLayoutMode(); };
         Deactivated += (_, _) => Viewport.CancelInput();
         PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) MaximizeIcon.Data = Geometry.Parse(WindowState == WindowState.Maximized ? "M8,8 L18,8 C18.6,8 19,8.4 19,9 L19,17 C19,17.6 18.6,18 18,18 L9,18 C8.4,18 8,17.6 8,17 Z M5,15 L5,6 C5,5.4 5.4,5 6,5 L15,5" : "M6,6 L18,6 C18.6,6 19,6.4 19,7 L19,17 C19,17.6 18.6,18 18,18 L6,18 C5.4,18 5,17.6 5,17 L5,7 C5,6.4 5.4,6 6,6 Z"); };
     }
@@ -30,24 +31,46 @@ public partial class MainWindow : Window
         try { if (await vm.RequestCloseAsync()) { closeApproved = true; Close(); } }
         finally { closePending = false; }
     }
-    private bool? railCollapsed;
-    private void ToggleToolRail(object? sender,RoutedEventArgs e) { railCollapsed=!(railCollapsed ?? (Bounds.Width<1050)); UpdateLayoutMode(); }
+    private MainViewModel? boundModel;
     private void UpdateLayoutMode()
     {
-        var compact = Bounds.Width < 1050;
+        if (DataContext is MainViewModel model && !ReferenceEquals(model, boundModel))
+        {
+            if (boundModel is not null) boundModel.PropertyChanged -= SettingsChanged;
+            boundModel = model; boundModel.PropertyChanged += SettingsChanged;
+        }
+        var compact = (DataContext as MainViewModel)?.LayoutMode == "Compact";
         Classes.Set("compact", compact);
-        FileCommands.IsVisible = Bounds.Width >= 1120;
-        ImageDimensions.IsVisible = Bounds.Width >= 760;
-        bool collapsed = railCollapsed ?? compact;
-        ToolList.Width = collapsed ? 44 : 156;
-        RailTitle.IsVisible = !collapsed;
-        RailToggle.HorizontalAlignment = collapsed ? Avalonia.Layout.HorizontalAlignment.Center : Avalonia.Layout.HorizontalAlignment.Right;
-        RailToggleIcon.Data = Geometry.Parse(collapsed
-            ? "M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M9,4 L9,20 M12,9 L15,12 L12,15"
-            : "M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M9,4 L9,20 M15,9 L12,12 L15,15");
-        SettingsPanel.IsVisible = !compact;
+        FileCommands.IsVisible = !compact && Bounds.Width >= 1120;
+        ImageDimensions.IsVisible = Bounds.Width >= 700;
+        ToolList.Width = compact ? 44 : 156;
+        RailTitle.IsVisible = !compact;
+        SettingsPanel.IsVisible = (DataContext as MainViewModel)?.ShowRightSidebar != false;
         ToolOptionsButton.IsVisible = compact;
         if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;
+    }
+    private void SettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainViewModel.LayoutMode) or nameof(MainViewModel.ShowRightSidebar)) UpdateLayoutMode();
+    }
+    private void SetLanguage(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string lang } && DataContext is MainViewModel vm) vm.Language = lang;
+    }
+    private void SetLayoutMode(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string mode } && DataContext is MainViewModel vm) vm.LayoutMode = mode;
+    }
+    private void ToggleRightSidebar(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm) vm.ShowRightSidebar = !vm.ShowRightSidebar;
+    }
+    private void MenuOpening(object? sender, EventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        LanguagePolish.IsChecked = vm.Language == "pl"; LanguageEnglish.IsChecked = vm.Language == "en";
+        ThemeDark.IsChecked = vm.Theme == "Dark"; ThemeLight.IsChecked = vm.Theme == "Light"; ThemeSystem.IsChecked = vm.Theme == "System";
+        LayoutFull.IsChecked = vm.LayoutMode == "Full"; LayoutCompact.IsChecked = vm.LayoutMode == "Compact";
     }
     private void MinimizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void MaximizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
@@ -64,7 +87,7 @@ public partial class MainWindow : Window
 
     private static readonly Dictionary<Key, string> ToolKeys = new()
     {
-        [Key.B] = "Pędzel", [Key.P] = "Ołówek", [Key.E] = "Gumka", [Key.G] = "Wiadro", [Key.I] = "Pipeta",
+        [Key.B] = "Pisak", [Key.P] = "Ołówek", [Key.E] = "Gumka", [Key.G] = "Wiadro", [Key.I] = "Pipeta",
         [Key.T] = "Tekst", [Key.R] = "Figury", [Key.M] = "Zaznaczanie", [Key.H] = "Przesuwanie",
     };
 
@@ -129,11 +152,6 @@ public partial class MainWindow : Window
         if (sender is MenuItem { Tag: string theme } && DataContext is MainViewModel vm) vm.Theme = theme;
     }
     private void ToggleFullscreen(object? sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
-    private async void ShowSettings(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainViewModel vm) await SettingsDialog.ShowAsync(this, vm);
-    }
-
     private async void ShowAbout(object? sender, RoutedEventArgs e) => await AboutDialog.ShowAsync(this);
 
     private async void ShowToolOptions(object? sender, RoutedEventArgs e)
