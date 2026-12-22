@@ -79,7 +79,7 @@
    </Border>
    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
     <Border Background="{DynamicResource WorkspaceBrush}" Padding="8,8,4,8">
-     <Border Classes="panel" Padding="6" VerticalAlignment="Stretch"><DockPanel>
+     <Border Classes="panel" Padding="6" VerticalAlignment="Top"><DockPanel>
      <local:ToolRail x:Name="ToolList" Width="156">
       <local:ToolRail.Header>
        <Grid x:Name="RailHeader" Margin="0,0,0,4">
