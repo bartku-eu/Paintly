@@ -78,7 +78,8 @@
     </Grid>
    </Border>
    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
-    <Border BorderBrush="#35657180" BorderThickness="0,0,1,0" Padding="6"><DockPanel>
+    <Border Background="{DynamicResource WorkspaceBrush}" Padding="8,8,4,8">
+     <Border Classes="panel" Padding="6" VerticalAlignment="Stretch"><DockPanel>
      <local:ToolRail x:Name="ToolList" Width="156">
       <local:ToolRail.Header>
        <Grid x:Name="RailHeader" Margin="0,0,0,4">
@@ -87,26 +88,24 @@
        </Grid>
       </local:ToolRail.Header>
      </local:ToolRail>
-    </DockPanel></Border>
+     </DockPanel></Border>
+    </Border>
     <Grid Grid.Column="1" RowDefinitions="Auto,*" Background="{DynamicResource WorkspaceBrush}">
      <Grid Margin="20,8,12,8" ColumnDefinitions="*,Auto"><TextBlock Text="{Binding DocumentTitle}" FontWeight="Medium" VerticalAlignment="Center"/><Button Grid.Column="1" Classes="subtle" Padding="10,0" FontSize="12" VerticalAlignment="Center" Click="FitCanvas" ToolTip.Tip="{loc:L Dopasuj płótno do okna (Ctrl+0)}" AutomationProperties.Name="{loc:L Cały obraz}"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M5,9 L5,6 C5,5.4 5.4,5 6,5 L9,5 M15,5 L18,5 C18.6,5 19,5.4 19,6 L19,9 M19,15 L19,18 C19,18.6 18.6,19 18,19 L15,19 M9,19 L6,19 C5.4,19 5,18.6 5,18 L5,15" Width="14" Height="14"/><TextBlock Text="{loc:L Cały obraz}" VerticalAlignment="Center"/></StackPanel></Button></Grid>
      <local:CanvasViewport x:Name="Viewport" Grid.Row="1" BringIntoViewOnFocusChange="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="28">
       <local:DrawingSurface Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Document="{Binding Engine}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Płótno do rysowania"/>
      </local:CanvasViewport>
     </Grid>
-    <Border x:Name="SettingsPanel" Grid.Column="2" Width="240" Background="{DynamicResource WorkspaceBrush}" Padding="10,6,0,10">
-     <Grid RowDefinitions="Auto,*">
-      <Button x:Name="SidebarSettingsButton" Grid.Row="0" Classes="icon" Width="32" Height="32" HorizontalAlignment="Right" Margin="0,0,10,2" Click="ShowSettings" ToolTip.Tip="{loc:L Ustawienia}" AutomationProperties.Name="{loc:L Ustawienia}"><Path Classes="glyph" Width="17" Height="17" Data="M12,5.5 A6.5,6.5 0 1 0 12,18.5 A6.5,6.5 0 1 0 12,5.5 M12,9.5 A2.5,2.5 0 1 0 12,14.5 A2.5,2.5 0 1 0 12,9.5 M12,2 L12,5.5 M12,18.5 L12,22 M2,12 L5.5,12 M18.5,12 L22,12 M4.9,4.9 L7.4,7.4 M16.6,16.6 L19.1,19.1 M4.9,19.1 L7.4,16.6 M16.6,7.4 L19.1,4.9"/></Button>
-      <local:ToolSettingsView Grid.Row="1"/>
-     </Grid>
-    </Border>
+    <Border x:Name="SettingsPanel" Grid.Column="2" Width="240" Background="{DynamicResource WorkspaceBrush}" Padding="10,10,0,10"><local:ToolSettingsView/></Border>
    </Grid>
    <Border Grid.Row="2" Padding="10,4" BorderBrush="#35657180" BorderThickness="0,1,0,0" ToolTip.Tip="{Binding Status}">
-    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
-     <Grid Width="44" Height="36" VerticalAlignment="Center" ToolTip.Tip="{loc:L Kolor główny (lewy przycisk myszy)}">
-      <Border Background="{Binding SecondaryColor}" Width="20" Height="20" CornerRadius="10" BorderBrush="#92CFFF" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{loc:L Kolor pomocniczy (prawy przycisk myszy)}"/>
-      <Border Background="{Binding SelectedColor}" Width="26" Height="26" CornerRadius="13" BorderBrush="#92CFFF" BorderThickness="2" HorizontalAlignment="Left" VerticalAlignment="Top" ToolTip.Tip="{loc:L Aktualny kolor}"/>
-     </Grid>
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+     <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+      <Grid Width="44" Height="36" VerticalAlignment="Center" ToolTip.Tip="{loc:L Kolor główny (lewy przycisk myszy)}">
+       <Border Background="{Binding SecondaryColor}" Width="20" Height="20" CornerRadius="10" BorderBrush="#92CFFF" BorderThickness="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip.Tip="{loc:L Kolor pomocniczy (prawy przycisk myszy)}"/>
+       <Border Background="{Binding SelectedColor}" Width="26" Height="26" CornerRadius="13" BorderBrush="#92CFFF" BorderThickness="2" HorizontalAlignment="Left" VerticalAlignment="Top" ToolTip.Tip="{loc:L Aktualny kolor}"/>
+      </Grid><Button Classes="icon" Click="SwapColors" ToolTip.Tip="{loc:L Zamień kolory (X)}" AutomationProperties.Name="{loc:L Zamień kolory (X)}"><Path Classes="glyph" Data="M7,7 L17,7 M14,4 L17,7 L14,10 M17,17 L7,17 M10,14 L7,17 L10,20"/></Button>
+     </StackPanel>
      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
       <ItemsControl ItemsSource="{Binding FooterPalette}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Button Classes="flat swatch" Width="24" Height="24" CornerRadius="12" Padding="0" Background="{Binding}" Tag="{Binding}" Click="SelectColor" PointerReleased="SwatchReleased" AutomationProperties.Name="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
       <Button Classes="flat pickerSwatch" Width="24" Height="24" CornerRadius="12" Padding="0" Margin="4,0,0,0" Click="OpenColorPicker" ToolTip.Tip="{loc:L Pełna paleta kolorów}" AutomationProperties.Name="{loc:L Pełna paleta kolorów}"/>
@@ -117,17 +116,16 @@
       <Border IsVisible="{Binding HasFooterRecent}" Width="1" Height="22" Background="#35657180" Margin="6,0" VerticalAlignment="Center"/>
       <ItemsControl IsVisible="{Binding HasFooterRecent}" ItemsSource="{Binding FooterRecentColors}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Button Classes="flat swatch" Width="18" Height="18" CornerRadius="9" Padding="0" Background="{Binding}" Tag="{Binding}" Click="SelectColor" PointerReleased="SwatchReleased" AutomationProperties.Name="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
      </StackPanel>
-     <Button Grid.Column="2" Classes="icon" Click="SwapColors" ToolTip.Tip="{loc:L Zamień kolory (X)}" AutomationProperties.Name="{loc:L Zamień kolory (X)}"><Path Classes="glyph" Data="M7,7 L17,7 M14,4 L17,7 L14,10 M17,17 L7,17 M10,14 L7,17 L10,20"/></Button>
-     <Button Grid.Column="3" x:Name="ToolOptionsButton" Classes="icon" IsVisible="False" Click="ShowToolOptions" ToolTip.Tip="{loc:L Parametry narzędzia}" AutomationProperties.Name="{loc:L Parametry narzędzia}"><Path Classes="glyph" Width="17" Height="17" Data="M4,7 L20,7 M4,12 L20,12 M4,17 L20,17 M8,7 A2,2 0 1 0 8,7.01 M16,12 A2,2 0 1 0 16,12.01 M10,17 A2,2 0 1 0 10,17.01"/></Button>
-     <Button x:Name="FooterSettingsButton" Grid.Column="4" Classes="icon" IsVisible="False" Click="ShowSettings" ToolTip.Tip="{loc:L Ustawienia}" AutomationProperties.Name="{loc:L Ustawienia}"><Path Classes="glyph" Width="17" Height="17" Data="M12,5.5 A6.5,6.5 0 1 0 12,18.5 A6.5,6.5 0 1 0 12,5.5 M12,9.5 A2.5,2.5 0 1 0 12,14.5 A2.5,2.5 0 1 0 12,9.5 M12,2 L12,5.5 M12,18.5 L12,22 M2,12 L5.5,12 M18.5,12 L22,12 M4.9,4.9 L7.4,7.4 M16.6,16.6 L19.1,19.1 M4.9,19.1 L7.4,16.6 M16.6,7.4 L19.1,4.9"/></Button>
-     <TextBlock x:Name="ImageDimensions" Grid.Column="5" Text="{Binding Document.Dimensions}" FontSize="11" VerticalAlignment="Center"/>
-     <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+     <Button Grid.Column="2" x:Name="ToolOptionsButton" Classes="icon" IsVisible="False" Click="ShowToolOptions" ToolTip.Tip="{loc:L Parametry narzędzia}" AutomationProperties.Name="{loc:L Parametry narzędzia}"><Path Classes="glyph" Width="17" Height="17" Data="M4,7 L20,7 M4,12 L20,12 M4,17 L20,17 M8,7 A2,2 0 1 0 8,7.01 M16,12 A2,2 0 1 0 16,12.01 M10,17 A2,2 0 1 0 10,17.01"/></Button>
+     <TextBlock x:Name="ImageDimensions" Grid.Column="3" Text="{Binding Document.Dimensions}" FontSize="11" VerticalAlignment="Center"/>
+     <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
       <Path Classes="glyph" Data="M10.5,4 A6.5,6.5 0 1 0 10.5,17 A6.5,6.5 0 1 0 10.5,4 M15.5,15.5 L20.5,20.5" Width="15" Height="15" Opacity=".55" VerticalAlignment="Center" IsHitTestVisible="False" AutomationProperties.Name="{loc:L Powiększenie}"/>
       <local:ZoomBar Width="112" Height="32" Minimum="10" Maximum="150" Value="{Binding Zoom, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="{loc:L Powiększenie 10–150%}" AutomationProperties.Name="{loc:L Powiększenie}"/>
       <Border Background="{DynamicResource ControlBrush}" CornerRadius="6" Padding="7,0" Height="26" MinWidth="46" VerticalAlignment="Center">
        <TextBlock Text="{Binding Zoom, StringFormat='{}{0:0}%'}" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
      </StackPanel>
+     <Button x:Name="FooterSettingsButton" Grid.Column="5" Classes="icon" Click="ShowSettings" ToolTip.Tip="{loc:L Ustawienia}" AutomationProperties.Name="{loc:L Ustawienia}"><Path Classes="glyph" Width="17" Height="17" Data="M12,5.5 A6.5,6.5 0 1 0 12,18.5 A6.5,6.5 0 1 0 12,5.5 M12,9.5 A2.5,2.5 0 1 0 12,14.5 A2.5,2.5 0 1 0 12,9.5 M12,2 L12,5.5 M12,18.5 L12,22 M2,12 L5.5,12 M18.5,12 L22,12 M4.9,4.9 L7.4,7.4 M16.6,16.6 L19.1,19.1 M4.9,19.1 L7.4,16.6 M16.6,7.4 L19.1,4.9"/></Button>
     </Grid>
    </Border>
   </Grid>

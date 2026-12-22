@@ -47,7 +47,6 @@ public partial class MainWindow : Window
             : "M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M9,4 L9,20 M15,9 L12,12 L15,15");
         SettingsPanel.IsVisible = !compact;
         ToolOptionsButton.IsVisible = compact;
-        FooterSettingsButton.IsVisible = compact;
         if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;
     }
     private void MinimizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

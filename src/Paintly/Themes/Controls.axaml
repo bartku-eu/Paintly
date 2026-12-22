@@ -74,6 +74,9 @@
 
   <Style Selector="Button.action"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/></Style>
   <Style Selector="Button.railItem"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Button.railCompact"><Setter Property="Padding" Value="0"/></Style>
+  <Style Selector="Button.railCompact /template/ Border#PART_Hit"><Setter Property="Padding" Value="4,4"/></Style>
+  <Style Selector="Button.railCompact /template/ Border#PART_Visual"><Setter Property="MinHeight" Value="0"/></Style>
   <Style Selector="Button.railItem:pointerover /template/ Border#PART_Visual"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
   <Style Selector="Button.chosen"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/></Style>
   <Style Selector="Button.railItem.chosen"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/></Style>

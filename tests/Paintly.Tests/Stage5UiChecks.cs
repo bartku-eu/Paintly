@@ -191,6 +191,10 @@ static class Stage5UiChecks
                 "portrait layout uses compact tools and hides the settings sidebar");
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible, "slim sidebar shows only the collapse button");
+            var compactActive = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
+            var compactVisual = compactActive.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Visual");
+            Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 36) < .6,
+                "slim sidebar active tool has a square 36 px tile");
             CheckToolIcons(main, 20, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
             main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
@@ -209,14 +213,16 @@ static class Stage5UiChecks
                 .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Zamień kolory (X)");
             Check(Math.Abs(CenterY(zoomBar) - CenterY(swapButton)) < 1,
                 "footer zoom bar is vertically aligned with the footer icons");
+            Check(swapButton.TranslatePoint(default, main)!.Value.X < 120,
+                "swap colours button sits next to the primary and secondary colour circles");
             var settingsButton = main.GetVisualDescendants().OfType<Button>()
                 .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Ustawienia" && button.IsEffectivelyVisible);
-            var sidebar = main.FindControl<Border>("SettingsPanel")!;
             var settingsOrigin = settingsButton.TranslatePoint(default, main)!.Value;
-            var sidebarOrigin = sidebar.TranslatePoint(default, main)!.Value;
-            Check(settingsButton.FindAncestorOfType<Border>() == sidebar && settingsOrigin.Y < sidebarOrigin.Y + 48 &&
-                settingsOrigin.X + settingsButton.Bounds.Width > sidebarOrigin.X + sidebar.Bounds.Width - 28,
-                "settings button sits in the top-right corner of the sidebar");
+            var zoomOriginForSettings = zoomBar.TranslatePoint(default, main)!.Value;
+            Check(Math.Abs(CenterY(zoomBar) - CenterY(settingsButton)) < 1 &&
+                settingsOrigin.X > zoomOriginForSettings.X + zoomBar.Bounds.Width &&
+                settingsOrigin.X + settingsButton.Bounds.Width >= main.ClientSize.Width - 22,
+                "settings button sits at the far right of the footer next to the zoom bar");
             var railTitle = main.FindControl<TextBlock>("RailTitle")!;
             var railToggle = main.FindControl<Button>("RailToggle")!;
             var rail = main.FindControl<ToolRail>("ToolList")!;
