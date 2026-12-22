@@ -10,23 +10,23 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     private void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));
     public DocumentInfo Document => new(Engine.Width, Engine.Height);
     public IReadOnlyList<ToolDescriptor> Tools { get; } = new[] {
-        new ToolDescriptor("Pędzel", "M3,21 C3,18 4,16 6,15 L15,6 19,10 10,19 C9,21 7,22 4,22 Z M15,6 L19,10 M6,15 L10,19", "Rysowanie"),
-        new("Ołówek", "M4,20 L4.8,15.8 16,4.6 19.4,8 8.2,19.2 Z M4.8,15.8 L8.2,19.2 M14.8,6 L18.2,9.4", "Rysowanie"),
-        new("Tusz", "M12,2 L18,14 12,22 6,14 Z M12,8 L12,17", "Rysowanie"),
-        new("Marker", "M5,20 L7,14 16,5 20,9 11,18 Z M4,22 L12,22 M17,4 L20,7", "Rysowanie"),
-        new("Aerograf", "M9,8 L9,21 16,21 16,8 Z M9,8 L9,5 16,5 16,8 M12.5,3 L12.5,5 M19,4 L21,2 M20,9 L22,9 M19,13 L21,15", "Rysowanie"),
-        new("Kredka", "M5,21 L7,14 16,5 20,9 11,18 Z M7,14 L11,18 M9,10 L13,14", "Rysowanie"),
-        new("Pastel", "M6,19 L14,11 17,14 9,22 Z M14,11 L16,8 20,12 17,15", "Rysowanie"),
+        new ToolDescriptor("Pędzel", "M5,20 C5,17 6,15 8,13.5 L15,6.5 C16.2,5.3 18,5.3 19.2,6.5 C20.4,7.7 20.4,9.5 19.2,10.7 L12,17.5 C10.5,19.5 8.5,20.5 5,20 Z M13.5,8 L16.5,11", "Rysowanie"),
+        new("Ołówek", "M4,20 L5.5,15.5 L15.5,5.5 C16.5,4.5 18.5,4.5 19.5,5.5 C20.5,6.5 20.5,8.5 19.5,9.5 L9.5,19.5 L4,20 Z M14,7 L17,10", "Rysowanie"),
+        new("Tusz", "M12,3 C12,3 18,10 18,14.5 A6,6 0 0 1 6,14.5 C6,10 12,3 12,3 Z M12,9 L12,15", "Rysowanie"),
+        new("Marker", "M5,19 L8,13 L15.5,5.5 C16.5,4.5 18.5,4.5 19.5,5.5 C20.5,6.5 20.5,8.5 19.5,9.5 L12,17 L5,20 Z M12.5,8 L16,11.5 M4,21 L10,21", "Rysowanie"),
+        new("Aerograf", "M8,8 L8,20 C8,20.6 8.4,21 9,21 L15,21 C15.6,21 16,20.6 16,20 L16,8 C16,7.4 15.6,7 15,7 L9,7 C8.4,7 8,7.4 8,8 Z M9,7 L9,5 C9,4.4 9.4,4 10,4 L14,4 C14.6,4 15,4.4 15,5 L15,7 M12,10 L12,15 M18,5 L20,3 M19,9 L21,9 M18,13 L20,15", "Rysowanie"),
+        new("Kredka", "M6,21 L6,16 L14,5 C15,3.8 16.8,3.5 18,4.5 C19.2,5.5 19.5,7.3 18.5,8.5 L10,19 L6,21 Z M13,7 L17,10.5", "Rysowanie"),
+        new("Pastel", "M7,18 C6,19 6,21 7,22 C8,23 10,23 11,22 L19,13 C20,12 20,10 19,9 L15,5 C14,4 12,4 11,5 Z M13,7 L17,11", "Rysowanie"),
         new("Akwarela", "M12,3 C12,9 5,12 5,16 A7,7 0 0 0 19,16 C19,12 12,9 12,3 Z M9,16 A3,3 0 0 0 12,19", "Rysowanie"),
-        new("Kaligrafia", "M12,2 L16,9 12,22 8,9 Z M12,2 L12,22 M8,9 L16,9", "Rysowanie"),
-        new("Gumka", "M3,16 L13,6 21,14 14,21 10,21 3,17 Z M9,10 L17,18", "Rysowanie"),
-        new("Wiadro", "M4,12 L12,4 20,12 12,20 Z M4,12 L20,12 M6,11 C7,5 17,5 18,11 M18,16 L20,21", "Edycja"),
-        new("Pipeta", "M3,21 L3,17 13,7 17,11 7,21 Z M12,4 L20,12 M16,2 L22,8 20,10 14,4 Z", "Edycja"),
-        new("Tekst", "M3,4 L21,4 M12,4 L12,22 M8,22 L16,22", "Edycja"),
+        new("Kaligrafia", "M12,3 C12,3 17,9 17,15 L12,21 L7,15 C7,9 12,3 12,3 Z M12,8 L12,16", "Rysowanie"),
+        new("Gumka", "M4,15 L12,7 C13,6 14.6,6 15.6,7 L19,10.4 C20,11.4 20,13 19,14 L12,21 L8,21 C7.5,21 7,20.8 6.6,20.4 L4,17.8 C3,16.8 3,16 4,15 Z M9,10 L16,17 M9,21 L19,21", "Rysowanie"),
+        new("Wiadro", "M5,11 L11,5 C11.8,4.2 13.2,4.2 14,5 L19,10 C19.8,10.8 19.8,12.2 19,13 L13,19 C12.2,19.8 10.8,19.8 10,19 L5,14 C4.2,13.2 4.2,11.8 5,11 Z M8,8 L16,16 M18,16 C18,16 20.5,18.8 20.5,20.5 C20.5,21.8 19.5,22.5 18,22.5 C16.5,22.5 15.5,21.8 15.5,20.5 C15.5,18.8 18,16 18,16 Z", "Edycja"),
+        new("Pipeta", "M4,20 L4,16.5 L13,7.5 L16.5,11 L7.5,20 L4,20 Z M12,5 L19,12 M15.5,3.5 L20.5,8.5 C21.3,9.3 21.3,10.7 20.5,11.5 L19.5,12.5 L11.5,4.5 L12.5,3.5 C13.3,2.7 14.7,2.7 15.5,3.5 Z", "Edycja"),
+        new("Tekst", "M5,6 L5,4 L19,4 L19,6 M12,4 L12,20 M8.5,20 L15.5,20", "Edycja"),
         new("Figury", "M3,3 L14,3 14,14 3,14 Z M17,12 L23,23 11,23 Z", "Edycja"),
-        new("Zaznaczanie", "M3,8 L3,3 8,3 M16,3 L21,3 21,8 M21,16 L21,21 16,21 M8,21 L3,21 3,16", "Edycja"),
-        new("Kadrowanie", "M6,2 L6,18 22,18 M2,6 L18,6 18,22", "Edycja"),
-        new("Przesuwanie", "M12,2 L12,22 M2,12 L22,12 M8,6 L12,2 16,6 M8,18 L12,22 16,18 M6,8 L2,12 6,16 M18,8 L22,12 18,16", "Edycja") };
+        new("Zaznaczanie", "M4,9 L4,6 C4,4.9 4.9,4 6,4 L9,4 M15,4 L18,4 C19.1,4 20,4.9 20,6 L20,9 M20,15 L20,18 C20,19.1 19.1,20 18,20 L15,20 M9,20 L6,20 C4.9,20 4,19.1 4,18 L4,15", "Edycja"),
+        new("Kadrowanie", "M7,3 L7,17 C7,18.1 7.9,19 9,19 L21,19 M3,7 L15,7 C16.1,7 17,7.9 17,9 L17,21", "Edycja"),
+        new("Przesuwanie", "M12,3 L12,21 M3,12 L21,12 M8.5,6.5 L12,3 L15.5,6.5 M8.5,17.5 L12,21 L15.5,17.5 M6.5,8.5 L3,12 L6.5,15.5 M17.5,8.5 L21,12 L17.5,15.5", "Edycja") };
     private ToolDescriptor? activeBrush;
     public ToolDescriptor ActiveBrush => activeBrush ?? Tools[0];
     private ToolDescriptor? selectedTool;

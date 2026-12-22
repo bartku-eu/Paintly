@@ -24,7 +24,7 @@ public sealed class ChromeDialog : Window
         var logo=new Image { Width=25,Height=25,Source=LoadLogo(),Margin=new Thickness(0,0,8,0) };
         var label=new TextBlock { Text=caption,FontWeight=FontWeight.SemiBold,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis }; Grid.SetColumn(label,1);
         var close=new Button { Classes={"caption","close"},VerticalAlignment=VerticalAlignment.Center };
-        close.Content=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse("M4,4 L16,16 M16,4 L4,16"),Stroke=Brush.Parse("#EC9199"),StrokeThickness=1.7,Width=16,Height=16,Stretch=Stretch.Uniform };
+        close.Content=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse("M5,5 L15,15 M15,5 L5,15"),Stroke=Brush.Parse("#EC9199"),StrokeThickness=1.7,Width=16,Height=16,Stretch=Stretch.Uniform };
         AutomationProperties.SetName(close,Localizer.T("Zamknij")); ToolTip.SetTip(close,Localizer.T("Zamknij")); WindowDecorationProperties.SetElementRole(close,WindowDecorationsElementRole.User);
         close.Click+=(_,_)=>Close(); Grid.SetColumn(close,2);
         bar.Children.Add(logo); bar.Children.Add(label); bar.Children.Add(close); header.Child=bar;

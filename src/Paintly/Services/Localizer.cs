@@ -261,6 +261,7 @@ public static class Localizer
         ["Paleta domyślna"] = "Default palette",
         ["Pełna paleta kolorów"] = "Full colour palette",
         ["Szybka paleta"] = "Quick palette",
+        ["Narzędzia"] = "Tools",
     };
 }
 

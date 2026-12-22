@@ -73,8 +73,12 @@
   <Style Selector="Button.icon:pointerover /template/ Border#PART_Visual"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
 
   <Style Selector="Button.action"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/></Style>
+  <Style Selector="Button.railItem"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="Button.railItem:pointerover /template/ Border#PART_Visual"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
   <Style Selector="Button.chosen"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/></Style>
+  <Style Selector="Button.railItem.chosen"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/></Style>
   <Style Selector="Button.chosen:pointerover /template/ Border#PART_Visual"><Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/></Style>
+  <Style Selector="Button.railItem.chosen:pointerover /template/ Border#PART_Visual"><Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/></Style>
 
   <Style Selector="Path.glyph"><Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/><Setter Property="StrokeThickness" Value="1.7"/><Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
   <Style Selector="Button:disabled Path.glyph"><Setter Property="Opacity" Value="0.5"/></Style>

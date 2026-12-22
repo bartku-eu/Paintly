@@ -30,7 +30,7 @@ public static class ToolPickers
     public static Control Shapes(MainViewModel vm, Action? close=null, bool flyout=false)
     {
         int columns=flyout?5:4;
-        double tileWidth=flyout?52:42, tileHeight=flyout?60:46, margin=flyout?2:0.5, iconSize=flyout?22:20, fontSize=flyout?10:8.5;
+        double tileWidth=flyout?52:42, tileHeight=flyout?60:42, margin=flyout?2:0.5, iconSize=flyout?22:20, fontSize=flyout?10:8.5;
         var wrap=new WrapPanel { Orientation=Orientation.Horizontal, Width=columns*(tileWidth+margin*2) };
         for(int i=0;i<vm.Shapes.Length;i++)
         {
@@ -175,7 +175,16 @@ public sealed class ToolRail : ScrollViewer
     {
         if(vm is null) return;
         panel.Children.Clear(); bool compact=Width<100;
-        if(Header is not null) { Header.HorizontalAlignment=compact?HorizontalAlignment.Stretch:HorizontalAlignment.Left; Header.Width=compact?double.NaN:44; panel.Children.Add(Header); }
+        if(Header is not null)
+        {
+            Header.HorizontalAlignment=HorizontalAlignment.Stretch; Header.Width=double.NaN;
+            if(Header is Grid header)
+            {
+                if(header.Children.OfType<TextBlock>().FirstOrDefault() is { } title) title.IsVisible=!compact;
+                if(header.Children.OfType<Button>().FirstOrDefault() is { } toggle) toggle.HorizontalAlignment=compact?HorizontalAlignment.Center:HorizontalAlignment.Right;
+            }
+            panel.Children.Add(Header);
+        }
         Add(vm.ActiveBrush);
         Add(vm.Tools.First(t=>t.Name=="Gumka"));
         foreach(var item in vm.Tools.Where(t=>t.Group!="Rysowanie")) Add(item);
@@ -187,7 +196,7 @@ public sealed class ToolRail : ScrollViewer
             var main=new HoldToolButton { Padding=compact?new Thickness(0):new Thickness(10,8),HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=44,Height=44,Tag=item.Name };
             var label=Localizer.T(shapes?vm.Shapes[vm.ShapeIndex]:item.Name);
             AutomationProperties.SetName(main,label); ToolTip.SetTip(main,group?label+Localizer.T(" · przytrzymaj, aby wybrać wariant (klawiatura: Alt+↓)"):label);
-            main.Classes.Set("chosen",vm.SelectedTool==item);
+            main.Classes.Add("railItem"); main.Classes.Set("chosen",vm.SelectedTool==item);
             var body=new StackPanel { Orientation=Orientation.Horizontal,Spacing=12,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=compact?HorizontalAlignment.Center:HorizontalAlignment.Left };
             body.Children.Add(ToolPickers.Icon(shapes?ToolPickers.ShapePaths[vm.ShapeIndex]:item.Path,main,compact?20:22));
             if(!compact) body.Children.Add(new TextBlock { Text=label,VerticalAlignment=VerticalAlignment.Center,MaxWidth=110,TextTrimming=TextTrimming.CharacterEllipsis });

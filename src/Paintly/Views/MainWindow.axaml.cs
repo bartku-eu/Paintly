@@ -18,7 +18,7 @@ public partial class MainWindow : Window
         Closed += (_, _) => { if (DataContext is MainViewModel vm) vm.Dispose(); };
         SizeChanged += (_, _) => UpdateLayoutMode();
         Deactivated += (_, _) => Viewport.CancelInput();
-        PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) MaximizeIcon.Data = Geometry.Parse(WindowState == WindowState.Maximized ? "M8,4 L20,4 20,16 M4,8 L16,8 16,20 4,20 Z" : "M4,4 L20,4 20,20 4,20 Z"); };
+        PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) MaximizeIcon.Data = Geometry.Parse(WindowState == WindowState.Maximized ? "M8,8 L18,8 C18.6,8 19,8.4 19,9 L19,17 C19,17.6 18.6,18 18,18 L9,18 C8.4,18 8,17.6 8,17 Z M5,15 L5,6 C5,5.4 5.4,5 6,5 L15,5" : "M6,6 L18,6 C18.6,6 19,6.4 19,7 L19,17 C19,17.6 18.6,18 18,18 L6,18 C5.4,18 5,17.6 5,17 L5,7 C5,6.4 5.4,6 6,6 Z"); };
     }
     private bool closeApproved, closePending;
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -38,9 +38,16 @@ public partial class MainWindow : Window
         Classes.Set("compact", compact);
         FileCommands.IsVisible = Bounds.Width >= 1120;
         ImageDimensions.IsVisible = Bounds.Width >= 760;
-        ToolList.Width = (railCollapsed ?? compact) ? 44 : 156;
+        bool collapsed = railCollapsed ?? compact;
+        ToolList.Width = collapsed ? 44 : 156;
+        RailTitle.IsVisible = !collapsed;
+        RailToggle.HorizontalAlignment = collapsed ? Avalonia.Layout.HorizontalAlignment.Center : Avalonia.Layout.HorizontalAlignment.Right;
+        RailToggleIcon.Data = Geometry.Parse(collapsed
+            ? "M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M9,4 L9,20 M12,9 L15,12 L12,15"
+            : "M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M9,4 L9,20 M15,9 L12,12 L15,15");
         SettingsPanel.IsVisible = !compact;
         ToolOptionsButton.IsVisible = compact;
+        FooterSettingsButton.IsVisible = compact;
         if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;
     }
     private void MinimizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

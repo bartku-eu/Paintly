@@ -190,6 +190,7 @@ static class Stage5UiChecks
             Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && !main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "portrait layout uses compact tools and hides the settings sidebar");
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
+            Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible, "slim sidebar shows only the collapse button");
             CheckToolIcons(main, 20, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
             main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
@@ -204,10 +205,28 @@ static class Stage5UiChecks
             Check(zoomBar.Bounds.Height >= 32 && zoomOrigin.Y + zoomBar.Bounds.Height <= main.ClientSize.Height - 5,
                 "footer zoom bar sits fully above the bottom edge");
             double CenterY(Control control) => control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), main)!.Value.Y;
-            var settingsButton = main.GetVisualDescendants().OfType<Button>()
-                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Ustawienia");
-            Check(Math.Abs(CenterY(zoomBar) - CenterY(settingsButton)) < 1,
+            var swapButton = main.GetVisualDescendants().OfType<Button>()
+                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Zamień kolory (X)");
+            Check(Math.Abs(CenterY(zoomBar) - CenterY(swapButton)) < 1,
                 "footer zoom bar is vertically aligned with the footer icons");
+            var settingsButton = main.GetVisualDescendants().OfType<Button>()
+                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Ustawienia" && button.IsEffectivelyVisible);
+            var sidebar = main.FindControl<Border>("SettingsPanel")!;
+            var settingsOrigin = settingsButton.TranslatePoint(default, main)!.Value;
+            var sidebarOrigin = sidebar.TranslatePoint(default, main)!.Value;
+            Check(settingsButton.FindAncestorOfType<Border>() == sidebar && settingsOrigin.Y < sidebarOrigin.Y + 48 &&
+                settingsOrigin.X + settingsButton.Bounds.Width > sidebarOrigin.X + sidebar.Bounds.Width - 28,
+                "settings button sits in the top-right corner of the sidebar");
+            var railTitle = main.FindControl<TextBlock>("RailTitle")!;
+            var railToggle = main.FindControl<Button>("RailToggle")!;
+            var rail = main.FindControl<ToolRail>("ToolList")!;
+            var toggleOrigin = railToggle.TranslatePoint(default, main)!.Value;
+            Check(railTitle.IsVisible && toggleOrigin.X + railToggle.Bounds.Width > rail.TranslatePoint(default, main)!.Value.X + rail.Bounds.Width - 12,
+                "full sidebar header shows the tools title and a small collapse button on the right");
+            var inactiveTool = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && Avalonia.Automation.AutomationProperties.GetName(b) == "Gumka");
+            var activeTool = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
+            Check(inactiveTool.Background is Avalonia.Media.ISolidColorBrush { Color.A: 0 } && activeTool.Background is Avalonia.Media.ISolidColorBrush { Color.A: > 200 },
+                "only the active tool has a button background");
             var titleButtons = new[] { "Menu aplikacji", "Minimalizuj", "Maksymalizuj lub przywróć", "Zamknij" }
                 .Select(name => main.GetVisualDescendants().OfType<Button>()
                     .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == name)).ToArray();
