@@ -37,7 +37,7 @@ public sealed class BrushStroke : IDisposable
         try
         {
             paint.Color = this.color;
-            if (kind is BrushKind.Crayon or BrushKind.Pastel or BrushKind.Charcoal) CreatePaper();
+            if (kind is BrushKind.Pencil or BrushKind.Crayon or BrushKind.Pastel or BrushKind.Charcoal) CreatePaper();
             if (kind == BrushKind.OilBrush)
             {
                 int count = Math.Clamp((int)MathF.Round(this.size / 2.5f), 4, 16);
@@ -77,7 +77,20 @@ public sealed class BrushStroke : IDisposable
     private void CreatePaper()
     {
         paper = new SKBitmap(64, 64, SKColorType.Bgra8888, SKAlphaType.Premul);
-        if (kind == BrushKind.Crayon)
+        if (kind == BrushKind.Pencil)
+        {
+            // Graphite: fine, soft speckle with slight pressure variation; never breaks into big holes.
+            int cells = 10; var clumps = new float[cells * cells];
+            for (int i = 0; i < clumps.Length; i++) clumps[i] = (float)random.NextDouble();
+            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
+            {
+                float clump = Coarse(clumps, cells, x, y), grain = (float)random.NextDouble();
+                float v = clump * .35f + grain * .65f;
+                byte alpha = v < .22f ? (byte)(v < .12f ? 10 : 48) : (byte)Math.Clamp(195 + v * 60, 0, 255);
+                paper.SetPixel(x, y, color.WithAlpha(alpha));
+            }
+        }
+        else if (kind == BrushKind.Crayon)
         {
             // Hard, dry tooth: sharp binary gaps between paper fibres.
             for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
@@ -125,6 +138,11 @@ public sealed class BrushStroke : IDisposable
         bounds = SKRect.Union(bounds, new SKRect(point.X - margin, point.Y - margin, point.X + margin, point.Y + margin));
         switch (kind)
         {
+            case BrushKind.Pencil:
+                // Soft graphite core with a slightly lighter, grainy rim.
+                paint.Color = SKColors.White.WithAlpha(150); canvas.DrawCircle(point, radius, paint);
+                paint.Color = SKColors.White.WithAlpha(235); canvas.DrawCircle(point, radius * .78f, paint);
+                break;
             case BrushKind.Marker:
                 canvas.Save();
                 canvas.Translate(point.X, point.Y); canvas.RotateDegrees(-45);

@@ -220,6 +220,7 @@ public static class Localizer
         ["Ostra linia pióra: cieńsza w górę, grubsza w dół, z płynną zmianą grubości i zwężanymi końcami."] = "Crisp pen line: thinner going up, thicker going down, with smooth width changes and tapered ends.",
         ["Półprzezroczysta, ścięta końcówka zakreślacza. Kolejne pociągnięcia przyciemniają kolor."] = "Translucent, chisel-tip highlighter. Overlapping strokes darken the colour.",
         ["Sucha, ostra kredka: mocne ziarno papieru i wyraźne prześwity."] = "Dry, crisp crayon: strong paper grain and clear gaps.",
+        ["Cienka, miękka kreska grafitowa z delikatnym ziarnem papieru. Rozmiar do 8 px."] = "Thin, soft graphite line with a subtle paper grain. Up to 8 px.",
         ["Miękki, szeroki, pudrowy ślad o gęstym kryciu i rozmytych brzegach."] = "Soft, wide, powdery stroke with dense coverage and feathered edges.",
         ["Matowy, szeroki ślad węgla: mocne ziarno, dymne brzegi i smugowy charakter."] = "Matte, broad charcoal stroke: strong grain, smoky edges and a smudged character.",
         ["Kryjący pędzel z widocznymi smugami włosia zależnymi od kierunku ruchu."] = "Opaque brush with visible bristle streaks that follow the stroke direction.",

@@ -36,7 +36,7 @@ public sealed partial class MainViewModel
         "Zaznaczanie" => Localizer.T("Przeciągnij zaznaczenie. Zmiana narzędzia zachowuje obszar; Escape usuwa zaznaczenie."),
         "Przesuwanie" => Localizer.T("Przeciągnij piksele zaznaczenia. Puszczenie zatwierdza, Escape anuluje."),
         "Kadrowanie" => Localizer.T("Przeciągnij kadr. Ciemny obszar zostanie usunięty. Enter lub Zastosuj zatwierdza, Escape anuluje."),
-        "Gumka" => engine.EraseColor.Alpha==0 ? Localizer.T("Gumka czyści do przezroczystości.") : Localizer.T("Gumka czyści do koloru tła dokumentu (białego)."), "Ołówek" => Localizer.T("Cienka kreska, rozmiar do 8 px."),
+        "Gumka" => engine.EraseColor.Alpha==0 ? Localizer.T("Gumka czyści do przezroczystości.") : Localizer.T("Gumka czyści do koloru tła dokumentu (białego)."),
         _ => Brushes.BrushCatalog.Find(SelectedTool.Name)?.LocalDescription ?? Localizer.T("Rysowanie i wypełnianie respektują aktywne zaznaczenie.")
     };
     private double tolerance=32,fontSize=36;

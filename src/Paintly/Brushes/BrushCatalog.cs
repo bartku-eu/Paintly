@@ -11,6 +11,7 @@ public sealed record BrushPreset(BrushKind Kind, string Name, string Description
     public float Spacing(float size) => Math.Max(.5f, size * (Kind switch
     {
         BrushKind.Airbrush => .16f,
+        BrushKind.Pencil => .14f,
         BrushKind.Watercolor => .09f,
         BrushKind.Calligraphy => .07f,
         BrushKind.Charcoal => .07f,
@@ -24,7 +25,7 @@ public static class BrushCatalog
     public static IReadOnlyList<BrushPreset> Presets { get; } = new[]
     {
         new BrushPreset(BrushKind.Round, "Pisak", "Równy, kryjący ślad pisaka. Krycie jest nakładane raz na całe pociągnięcie."),
-        new(BrushKind.Pencil, "Ołówek", "Cienka kreska, rozmiar do 8 px."),
+        new(BrushKind.Pencil, "Ołówek", "Cienka, miękka kreska grafitowa z delikatnym ziarnem papieru. Rozmiar do 8 px."),
         new(BrushKind.FountainPen, "Pióro wieczne", "Ostra linia pióra: cieńsza w górę, grubsza w dół, z płynną zmianą grubości i zwężanymi końcami."),
         new(BrushKind.Marker, "Zakreślacz", "Półprzezroczysta, ścięta końcówka zakreślacza. Kolejne pociągnięcia przyciemniają kolor."),
         new(BrushKind.Airbrush, "Aerograf", "Miękka mgiełka z drobnym rozpryskiem. Krycie reguluje siłę koloru; przytrzymanie go zagęszcza."),
