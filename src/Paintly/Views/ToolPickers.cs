@@ -201,11 +201,14 @@ public sealed class ToolRail : ScrollViewer
             body.Children.Add(ToolPickers.Icon(shapes?ToolPickers.ShapePaths[vm.ShapeIndex]:item.Path,main,compact?20:22));
             if(!compact) body.Children.Add(new TextBlock { Text=label,VerticalAlignment=VerticalAlignment.Center,MaxWidth=110,TextTrimming=TextTrimming.CharacterEllipsis });
             var face=new Grid(); face.Children.Add(body);
-            Border? indicator=null;
+            Control? indicator=null;
             if(group)
-                indicator=new Border { Width=8,Height=8,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,compact?6:2,6),
-                    CornerRadius=new CornerRadius(4,0,4,0),
-                    Background=vm.SelectedTool==item?Avalonia.Media.Brushes.White:Avalonia.Media.Brush.Parse("#399CFF"),Opacity=vm.SelectedTool==item?1:.6 };
+            {
+                double size=compact?5:6;
+                indicator=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse("M0,10 L10,10 L10,0 Z"),Width=size,Height=size,Stretch=Stretch.Fill,
+                    Fill=vm.SelectedTool==item?Avalonia.Media.Brushes.White:Avalonia.Media.Brush.Parse("#399CFF"),Opacity=vm.SelectedTool==item?1:.65,
+                    HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,compact?9:5,9) };
+            }
             main.Content=face;
             main.Click+=(_,_)=>{ vm.SelectedTool=item; panel.Children.OfType<Grid>().SelectMany(g=>g.Children).OfType<HoldToolButton>().FirstOrDefault(b=>Equals(b.Tag,item.Name))?.Focus(); };
             if(group) main.Hold=()=>ToolPickers.Show(main,vm,shapes);
