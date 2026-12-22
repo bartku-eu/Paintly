@@ -207,7 +207,7 @@ public sealed class ToolRail : ScrollViewer
                 double size=compact?5:6;
                 indicator=new Avalonia.Controls.Shapes.Path { Data=Geometry.Parse("M0,10 L10,10 L10,0 Z"),Width=size,Height=size,Stretch=Stretch.Fill,
                     Fill=vm.SelectedTool==item?Avalonia.Media.Brushes.White:Avalonia.Media.Brush.Parse("#399CFF"),Opacity=vm.SelectedTool==item?1:.65,
-                    HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,compact?9:5,9) };
+                    HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,IsHitTestVisible=false,Margin=new Thickness(0,0,compact?4:5,compact?4:9) };
             }
             main.Content=face;
             main.Click+=(_,_)=>{ vm.SelectedTool=item; panel.Children.OfType<Grid>().SelectMany(g=>g.Children).OfType<HoldToolButton>().FirstOrDefault(b=>Equals(b.Tag,item.Name))?.Focus(); };

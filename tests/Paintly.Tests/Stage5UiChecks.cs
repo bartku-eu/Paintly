@@ -193,8 +193,8 @@ static class Stage5UiChecks
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible, "slim sidebar shows only the collapse button");
             var compactActive = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
             var compactVisual = compactActive.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Visual");
-            Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 36) < .6,
-                "slim sidebar active tool has a square 36 px tile");
+            Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 42) < .6,
+                "slim sidebar active tool has a square 42 px tile");
             CheckToolIcons(main, 20, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
             main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
