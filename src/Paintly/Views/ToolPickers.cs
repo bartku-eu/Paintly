@@ -81,9 +81,9 @@ public static class ToolPickers
         panel.Children.Add(new TextBlock { Text=Localizer.T("Aktywny: ")+Localizer.T(vm.ActiveBrush.Name),FontSize=11,Opacity=.7,Margin=new Thickness(2,0) });
         return panel;
     }
-    public static Flyout Show(Control target,MainViewModel vm,bool shapes)
+    public static Flyout Show(Control target,MainViewModel vm,bool shapes,PlacementMode placement=PlacementMode.RightEdgeAlignedTop)
     {
-        var flyout=new Flyout { Placement=PlacementMode.RightEdgeAlignedTop };
+        var flyout=new Flyout { Placement=placement };
         var content=new ScrollViewer
         {
             Content=shapes?Shapes(vm,flyout.Hide,true):Brushes(vm,flyout.Hide),

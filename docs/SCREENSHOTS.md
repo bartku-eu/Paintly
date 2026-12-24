@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261224057)
+# Zrzuty ekranu Paintly — Beta (Build 261224070)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -18,11 +18,33 @@ Widoczne: zwinięte belki, ikonowe przyciski plików, panel narzędzi jako karta
 
 ![Główne okno Paintly w jasnym motywie](screenshots/main-light.png)
 
-## Układ kompaktowy
+## Układ kompaktowy i slim prawy pasek
 
-![Kompaktowy układ Paintly](screenshots/main-compact.png)
+![Kompaktowy układ Paintly z slim prawym paskiem](screenshots/main-compact-slim.png)
 
-W wąskim oknie etykiety narzędzi są ukryte, ikony są wyśrodkowane, a ustawienia otwierają się osobnym oknem.
+W trybie kompaktowym oba paski są wąskie: lewy (44 px) pokazuje same ikony narzędzi, a prawy (44 px) — pionowe suwaki i przełączniki ustawień aktywnego narzędzia. Prawy pasek można ukryć przyciskiem w stopce; wtedy ustawienia otwiera awaryjny przycisk popupu w stopce.
+
+![Slim prawy pasek — jasny motyw](screenshots/main-slim.png)
+
+![Slim prawy pasek — ciemny motyw](screenshots/main-slim-dark.png)
+
+Suwaki pionowe działają myszą, rysikiem, palcem, kółkiem i klawiaturą; nad każdym widać ikonę i aktualną wartość. Pędzle mają Rozmiar, Krycie i Stabilizację, Wiadro — Krycie i Tolerancję.
+
+![Slim pasek narzędzia Figury](screenshots/slim-shapes.png)
+
+Figury: Rozmiar, Krycie, przycisk aktualnej figury otwierający siatkę kształtów oraz przełącznik wypełnienia.
+
+![Siatka kształtów otwierana z prawego paska](screenshots/slim-shapes-flyout.png)
+
+![Slim pasek tekstu z flyoutem czcionki](screenshots/slim-text.png)
+
+Tekst i Kursor: przycisk `Aa` otwiera flyout z czcionką i dokładnym rozmiarem, a na pasku są pionowy rozmiar czcionki, `B`, `I` i Krycie. Zaznaczanie pokazuje lasso i kadrowanie, Kadrowanie — zatwierdź/anuluj, Przesuwanie — przełącznik kanału Alpha. Pipeta nie ma parametrów, więc zostaje przycisk pomocy `?` z opisem narzędzia.
+
+![Flyout czcionki z prawego paska](screenshots/slim-font-flyout.png)
+
+![Kompaktowy układ z ukrytym prawym paskiem](screenshots/main-compact.png)
+
+Po ukryciu prawego paska w stopce pojawia się przycisk otwierający pełne parametry narzędzia w osobnym oknie.
 
 ## Edytowalne pole tekstowe (narzędzie Tekst)
 

@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:vm="using:Paintly.ViewModels" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.ToolSettingsSlimView" x:DataType="vm:MainViewModel">
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel Spacing="6" Margin="0,2,0,2" HorizontalAlignment="Center">
+   <Button x:Name="SlimHelpButton" Classes="icon" Width="36" Height="36" ToolTip.Tip="{loc:L Pomoc narzędzia}" AutomationProperties.Name="{loc:L Pomoc narzędzia}">
+    <Button.Flyout>
+     <Flyout Placement="LeftEdgeAlignedTop">
+      <Border Background="{DynamicResource FlyoutBrush}" BorderBrush="{DynamicResource PopupEdgeBrush}" BorderThickness="1" CornerRadius="12" Padding="12" Width="220">
+       <StackPanel Spacing="6">
+        <TextBlock Text="{Binding ToolTitle}" FontWeight="SemiBold" FontSize="14"/>
+        <TextBlock Text="{Binding ToolHelp}" TextWrapping="Wrap" FontSize="11.5" Classes="muted"/>
+       </StackPanel>
+      </Border>
+     </Flyout>
+    </Button.Flyout>
+    <Path Classes="glyph" Width="17" Height="17" HorizontalAlignment="Center" Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 M9.2,9 C9.2,6.9 10.4,5.4 12.2,5.4 C14,5.4 15.2,6.6 15.2,8.3 C15.2,10 14,10.8 12.8,11.6 C12.2,12 12,12.4 12,13.4 M12,16.8 L12,17"/>
+   </Button>
+   <Border Height="1" Width="26" Background="{DynamicResource EdgeBrush}"/>
+
+   <StackPanel IsVisible="{Binding ShowsSize}" Spacing="1" HorizontalAlignment="Center" ToolTip.Tip="{loc:L Rozmiar}">
+    <Path Classes="glyph" Width="16" Height="16" HorizontalAlignment="Center" Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 M12,9 A3,3 0 1 0 12,15 A3,3 0 1 0 12,9"/>
+    <TextBlock Text="{Binding BrushSize, StringFormat='{}{0:0}'}" FontSize="10.5" LineHeight="13" HorizontalAlignment="Center" Opacity=".85"/>
+    <Slider Classes="slim" Orientation="Vertical" Minimum="1" Maximum="150" Value="{Binding BrushSize, Mode=TwoWay}" AutomationProperties.Name="{loc:L Rozmiar}"/>
+   </StackPanel>
+
+   <StackPanel IsVisible="{Binding ShowsPaintOpacity}" Spacing="1" HorizontalAlignment="Center" ToolTip.Tip="{loc:L Krycie}">
+    <Path Classes="glyph" Width="16" Height="16" HorizontalAlignment="Center" Data="M12,3.5 C12,3.5 5.5,10 5.5,14.5 A6.5,6.5 0 0 0 18.5,14.5 C18.5,10 12,3.5 12,3.5 Z"/>
+    <TextBlock Text="{Binding Opacity, StringFormat='{}{0:0}%'}" FontSize="10.5" LineHeight="13" HorizontalAlignment="Center" Opacity=".85"/>
+    <Slider Classes="slim" Orientation="Vertical" Minimum="1" Maximum="100" Value="{Binding Opacity, Mode=TwoWay}" AutomationProperties.Name="{loc:L Krycie}"/>
+   </StackPanel>
+
+   <StackPanel IsVisible="{Binding IsBrushTool}" Spacing="1" HorizontalAlignment="Center" ToolTip.Tip="{loc:L Stabilizacja pociągnięcia}">
+    <Path Classes="glyph" Width="16" Height="16" HorizontalAlignment="Center" Data="M4,16 C8,16 8,7 12,7 C16,7 16,16 20,16 M4,20 L20,20"/>
+    <TextBlock Text="{Binding Stabilization, StringFormat='{}{0:0}%'}" FontSize="10.5" LineHeight="13" HorizontalAlignment="Center" Opacity=".85"/>
+    <Slider Classes="slim" Orientation="Vertical" Minimum="0" Maximum="100" Value="{Binding Stabilization, Mode=TwoWay}" AutomationProperties.Name="{loc:L Stabilizacja pociągnięcia}"/>
+   </StackPanel>
+
+   <StackPanel IsVisible="{Binding IsBucketTool}" Spacing="1" HorizontalAlignment="Center" ToolTip.Tip="{loc:L Tolerancja wiadra}">
+    <Path Classes="glyph" Width="16" Height="16" HorizontalAlignment="Center" Data="M4,4 L20,4 L20,20 L4,20 Z M8,8 L16,8 L16,16 L8,16 Z"/>
+    <TextBlock Text="{Binding Tolerance, StringFormat='{}{0:0}'}" FontSize="10.5" LineHeight="13" HorizontalAlignment="Center" Opacity=".85"/>
+    <Slider Classes="slim" Orientation="Vertical" Minimum="0" Maximum="255" Value="{Binding Tolerance, Mode=TwoWay}" AutomationProperties.Name="{loc:L Tolerancja wiadra}"/>
+   </StackPanel>
+
+   <Button x:Name="SlimFontButton" IsVisible="{Binding ShowsTextStyle}" Classes="icon" Width="36" Height="36" ToolTip.Tip="{loc:L Czcionka}" AutomationProperties.Name="{loc:L Czcionka}">
+    <Button.Flyout>
+     <Flyout Placement="LeftEdgeAlignedTop">
+      <Border Background="{DynamicResource FlyoutBrush}" BorderBrush="{DynamicResource PopupEdgeBrush}" BorderThickness="1" CornerRadius="12" Padding="12" Width="220">
+       <StackPanel Spacing="7">
+        <TextBlock Text="{loc:L Czcionka}" FontWeight="SemiBold" FontSize="12"/>
+        <TextBox Text="{Binding FontFamily}" PlaceholderText="{loc:L Segoe UI}" AutomationProperties.Name="{loc:L Czcionka}"/>
+        <TextBlock Text="{loc:L Wielkość czcionki (px)}" FontWeight="SemiBold" FontSize="12"/>
+        <NumericUpDown Minimum="6" Maximum="300" Value="{Binding FontSize}" Width="120" HorizontalAlignment="Left" AutomationProperties.Name="{loc:L Wielkość czcionki (px)}"/>
+       </StackPanel>
+      </Border>
+     </Flyout>
+    </Button.Flyout>
+    <Grid Width="26" Height="26">
+     <TextBlock Text="Aa" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     <Path Data="M0,10 L10,10 L10,0 Z" Width="6" Height="6" Stretch="Fill" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False"/>
+    </Grid>
+   </Button>
+
+   <StackPanel IsVisible="{Binding ShowsTextStyle}" Spacing="1" HorizontalAlignment="Center" ToolTip.Tip="{loc:L Wielkość czcionki (px)}">
+    <TextBlock Text="A" FontSize="14" FontWeight="SemiBold" LineHeight="16" HorizontalAlignment="Center"/>
+    <TextBlock Text="{Binding FontSize, StringFormat='{}{0:0}'}" FontSize="10.5" LineHeight="13" HorizontalAlignment="Center" Opacity=".85"/>
+    <Slider Classes="slim" Orientation="Vertical" Minimum="6" Maximum="300" Value="{Binding FontSize, Mode=TwoWay}" AutomationProperties.Name="{loc:L Wielkość czcionki (px)}"/>
+   </StackPanel>
+
+   <ToggleButton IsVisible="{Binding ShowsTextStyle}" Classes="slimToggle" IsChecked="{Binding Bold}" ToolTip.Tip="{loc:L Pogrubienie}" AutomationProperties.Name="{loc:L Pogrubienie}">
+    <TextBlock Text="B" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </ToggleButton>
+   <ToggleButton IsVisible="{Binding ShowsTextStyle}" Classes="slimToggle" IsChecked="{Binding Italic}" ToolTip.Tip="{loc:L Kursywa}" AutomationProperties.Name="{loc:L Kursywa}">
+    <TextBlock Text="I" FontStyle="Italic" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </ToggleButton>
+
+   <StackPanel IsVisible="{Binding ShowsTextStyle}" Spacing="1" HorizontalAlignment="Center" ToolTip.Tip="{loc:L Krycie}">
+    <Path Classes="glyph" Width="16" Height="16" HorizontalAlignment="Center" Data="M12,3.5 C12,3.5 5.5,10 5.5,14.5 A6.5,6.5 0 0 0 18.5,14.5 C18.5,10 12,3.5 12,3.5 Z"/>
+    <TextBlock Text="{Binding Opacity, StringFormat='{}{0:0}%'}" FontSize="10.5" LineHeight="13" HorizontalAlignment="Center" Opacity=".85"/>
+    <Slider Classes="slim" Orientation="Vertical" Minimum="1" Maximum="100" Value="{Binding Opacity, Mode=TwoWay}" AutomationProperties.Name="{loc:L Krycie}"/>
+   </StackPanel>
+
+   <Button x:Name="SlimShapeButton" IsVisible="{Binding IsShapeTool}" Classes="icon" Width="36" Height="36" Click="ShowShapes" ToolTip.Tip="{Binding ShapeLabel}" AutomationProperties.Name="{loc:L Figura}">
+    <Grid Width="26" Height="26">
+     <Path Classes="glyph" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{Binding ShapeIconGeometry}"/>
+     <Path Data="M0,10 L10,10 L10,0 Z" Width="6" Height="6" Stretch="Fill" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False"/>
+    </Grid>
+   </Button>
+   <ToggleButton IsVisible="{Binding IsShapeTool}" Classes="slimToggle" IsChecked="{Binding FillShape}" ToolTip.Tip="{loc:L Wypełnienie kolorem konturu}" AutomationProperties.Name="{loc:L Wypełnienie kolorem konturu}">
+    <Grid Width="18" Height="18">
+     <Path Classes="glyph" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M4,4 L20,4 L20,20 L4,20 Z"/>
+     <Path Classes="fillMark" IsVisible="{Binding FillShape}" Width="7" Height="7" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Fill" Data="M0,0 L10,0 L10,10 L0,10 Z"/>
+    </Grid>
+   </ToggleButton>
+
+   <ToggleButton IsVisible="{Binding IsLassoOption}" Classes="slimToggle" IsChecked="{Binding Lasso}" ToolTip.Tip="{loc:L Zaznaczenie swobodne (lasso)}" AutomationProperties.Name="{loc:L Zaznaczenie swobodne (lasso)}">
+    <Path Classes="glyph" Width="18" Height="18" HorizontalAlignment="Center" Data="M5,16 C5,8 11,4 16,6 C21,8 20,16 14,18 C9,20 5,18 6,14 C7,10 13,9 16,12 C18,14 15,16 12,15"/>
+   </ToggleButton>
+   <Button x:Name="SlimCropButton" IsVisible="{Binding ShowsCropAction}" Classes="icon" Width="36" Height="36" Command="{Binding CropCommand}" ToolTip.Tip="{Binding CropButtonText}" AutomationProperties.Name="{Binding CropButtonText}">
+    <Grid>
+     <Path IsVisible="{Binding !IsCropTool}" Classes="glyph" Width="18" Height="18" Data="M6,2 L6,18 22,18 M2,6 L18,6 18,22"/>
+     <Path IsVisible="{Binding IsCropTool}" Classes="glyph" Width="18" Height="18" Data="M4,12 L9,17 L20,6"/>
+    </Grid>
+   </Button>
+   <Button x:Name="SlimCancelCropButton" IsVisible="{Binding IsCropTool}" Classes="icon" Width="36" Height="36" Command="{Binding DeselectCommand}" ToolTip.Tip="{loc:L Anuluj kadrowanie}" AutomationProperties.Name="{loc:L Anuluj kadrowanie}">
+    <Path Classes="glyph" Width="17" Height="17" HorizontalAlignment="Center" Data="M5,5 L19,19 M19,5 L5,19"/>
+   </Button>
+   <ToggleButton IsVisible="{Binding IsMoveTool}" Classes="slimToggle" IsChecked="{Binding AlphaMove}" ToolTip.Tip="{loc:L Kanał Alpha (przenoś tylko widoczne piksele)}" AutomationProperties.Name="{loc:L Kanał Alpha (przenoś tylko widoczne piksele)}">
+    <Path Classes="glyph" Width="17" Height="17" HorizontalAlignment="Center" Data="M4,4 L20,4 L20,20 L4,20 Z M4,4 L12,4 L12,12 L4,12 Z M12,12 L20,12 L20,20 L12,20 Z"/>
+   </ToggleButton>
+
+   <Button x:Name="SlimResetButton" IsVisible="{Binding ShowsOpacity}" Classes="icon" Width="36" Height="36" Command="{Binding ResetToolCommand}" ToolTip.Tip="{loc:L Przywróć domyślne}" AutomationProperties.Name="{loc:L Przywróć domyślne}">
+    <Path Classes="glyph" Width="17" Height="17" HorizontalAlignment="Center" Data="M19.5,12 A7.5,7.5 0 1 1 17.2,6.6 M17.2,2.8 L17.2,6.6 L21,6.6"/>
+   </Button>
+  </StackPanel>
+ </ScrollViewer>
+</UserControl>

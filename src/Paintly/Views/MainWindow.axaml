@@ -45,7 +45,14 @@
       </Grid>
      </local:CanvasViewport>
     </Grid>
-    <Border x:Name="SettingsPanel" Grid.Column="2" Width="240" Background="{DynamicResource WorkspaceBrush}" Padding="10,10,0,10"><local:ToolSettingsView/></Border>
+    <Border x:Name="SettingsPanel" Grid.Column="2" Width="240" Background="{DynamicResource WorkspaceBrush}" Padding="10,10,0,10">
+     <Grid>
+      <local:ToolSettingsView x:Name="FullToolSettings"/>
+      <Border x:Name="SlimPanelCard" Classes="panel" Padding="2" IsVisible="False">
+       <local:ToolSettingsSlimView x:Name="SlimToolSettings"/>
+      </Border>
+     </Grid>
+    </Border>
    </Grid>
    <Border Grid.Row="2" Padding="10,2" BorderBrush="#35657180" BorderThickness="0,1,0,0" ToolTip.Tip="{Binding Status}">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6">

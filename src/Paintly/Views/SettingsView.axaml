@@ -23,6 +23,7 @@
      <ComboBoxItem Tag="Full" Content="{loc:L Pełny}"/>
      <ComboBoxItem Tag="Compact" Content="{loc:L Kompakt}"/>
     </ComboBox>
+    <TextBlock Text="{loc:L Kompakt: wąskie paski narzędzi i ustawień.}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
     <CheckBox IsChecked="{Binding ShowRightSidebar}" Content="{loc:L Pokaż prawy sidebar}"/>
    </StackPanel></Border>
    <Border Classes="panel"><StackPanel Spacing="8">

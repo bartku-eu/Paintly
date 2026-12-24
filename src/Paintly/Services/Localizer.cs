@@ -197,6 +197,8 @@ public static class Localizer
         ["Wpisz # i sześć cyfr, np. #399CFF."] = "Type # and six digits, e.g. #399CFF.",
         ["Wpisz tekst i ustaw podgląd kursorem na płótnie. Kliknięcie zatwierdza tekst."] = "Type text and position the preview with the cursor on the canvas. A click confirms the text.",
         ["Kursor"] = "Cursor",
+        ["Pomoc narzędzia"] = "Tool help",
+        ["Kompakt: wąskie paski narzędzi i ustawień."] = "Compact: narrow tool and settings rails.",
         ["Kliknij pole tekstowe, aby je edytować. Przeciągnij za ramkę, aby przesunąć pole, lub za uchwyt, aby zmienić rozmiar. Delete usuwa zaznaczone pole."] = "Click a text box to edit it. Drag its frame to move the box or a handle to resize it. Delete removes the selected box.",
         ["Kliknij płótno, aby wstawić pole tekstowe i od razu pisać. Uchwyty zmieniają rozmiar i zawijają tekst."] = "Click the canvas to place a text box and start typing right away. Handles resize the box and wrap the text.",
         ["Wpisz tekst…"] = "Type text…",

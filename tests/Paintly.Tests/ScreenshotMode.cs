@@ -65,7 +65,41 @@ static class ScreenshotMode
         vm.LayoutMode = "Compact"; vm.ShowRightSidebar = true;
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-slim.png"));
-        vm.ShowRightSidebar = false; window.Width = 800; window.Height = 1050; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        foreach (var (tool, file) in new[] { ("Wiadro", "slim-bucket.png"), ("Figury", "slim-shapes.png"), ("Tekst", "slim-text.png"), ("Zaznaczanie", "slim-selection.png"), ("Kadrowanie", "slim-crop.png"), ("Przesuwanie", "slim-move.png") })
+        {
+            vm.SelectedTool = vm.Tools.First(t => t.Name == tool);
+            vm.FillShape = tool == "Figury";
+            vm.Bold = tool == "Tekst"; vm.Italic = tool == "Tekst";
+            window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Capture(window, Path.Combine(directory, file));
+        }
+        vm.FillShape = false; vm.Bold = false; vm.Italic = false;
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Figury");
+        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        var slimShapeButton = window.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Figura");
+        var slimShapesFlyout = ToolPickers.Show(slimShapeButton, vm, true, Avalonia.Controls.PlacementMode.LeftEdgeAlignedTop);
+        Dispatcher.UIThread.RunJobs(); Thread.Sleep(300); Dispatcher.UIThread.RunJobs();
+        if (slimShapesFlyout.Content is Control slimShapeContent && TopLevel.GetTopLevel(slimShapeContent) is { } slimShapeRoot)
+        { slimShapeRoot.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Capture(slimShapeRoot, Path.Combine(directory, "slim-shapes-flyout.png")); }
+        slimShapesFlyout.Hide(); Dispatcher.UIThread.RunJobs();
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Tekst");
+        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        var slimFontButton = window.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Czcionka");
+        if (slimFontButton.Flyout is Flyout slimFontFlyout)
+        {
+            slimFontFlyout.ShowAt(slimFontButton); Dispatcher.UIThread.RunJobs(); Thread.Sleep(200); Dispatcher.UIThread.RunJobs();
+            if (slimFontFlyout.Content is Control slimFontContent && TopLevel.GetTopLevel(slimFontContent) is { } slimFontRoot)
+            { slimFontRoot.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Capture(slimFontRoot, Path.Combine(directory, "slim-font-flyout.png")); }
+            slimFontFlyout.Hide(); Dispatcher.UIThread.RunJobs();
+        }
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak");
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-slim-dark.png"));
+        Avalonia.Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+        window.Width = 800; window.Height = 1050; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "main-compact-slim.png"));
+        vm.ShowRightSidebar = false; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-compact.png"));
         var about = new ChromeDialog(window, "O programie", WithDialogFooter(new AboutView(), "Zamknij", "M5,5 L19,19 M19,5 L5,19", false), 420, 620);
         about.Show(); about.UpdateLayout(); Dispatcher.UIThread.RunJobs();

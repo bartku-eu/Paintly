@@ -98,6 +98,25 @@
   <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value="0.8"/></Style>
   <Style Selector="ListBoxItem"><Setter Property="MinHeight" Value="36"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Margin" Value="0,2"/></Style>
   <Style Selector="Slider"><Setter Property="MinHeight" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Margin" Value="2,0"/></Style>
+  <Style Selector="Slider.slim">
+    <Setter Property="MinHeight" Value="0"/><Setter Property="Height" Value="84"/><Setter Property="Width" Value="36"/>
+    <Setter Property="MinWidth" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="HorizontalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="ToggleButton.slimToggle">
+    <Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/><Setter Property="MinHeight" Value="36"/>
+    <Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="ToggleButton.slimToggle:checked">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+  </Style>
+  <Style Selector="ToggleButton.slimToggle:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+  </Style>
+  <Style Selector="Path.fillMark"><Setter Property="Fill" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/></Style>
+  <Style Selector="ToggleButton.slimToggle:checked Path.fillMark"><Setter Property="Fill" Value="{DynamicResource AccentTextBrush}"/></Style>
 
   <Style Selector="Window.compact TextBlock.toolLabel"><Setter Property="IsVisible" Value="False"/></Style>
   <!-- Slim, inset scrollbar: full rounded pill, wide hit area, expands on hover without layout shift. -->

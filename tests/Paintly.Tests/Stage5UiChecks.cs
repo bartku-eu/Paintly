@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -173,6 +174,7 @@ static class Stage5UiChecks
                 Check(centers.All(point => Math.Abs(point.X - rail.Bounds.Width / 2) < .8),
                     "compact tool icons have equal left and right margins");
         }
+        layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pisak");
         layoutModel.LayoutMode="Compact";
         var main=new MainWindow { DataContext=layoutModel,Width=800,Height=1050 };
         main.Show(); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
@@ -180,8 +182,98 @@ static class Stage5UiChecks
         {
             bool HasVisualPicker() => main.GetVisualDescendants().OfType<Control>()
                 .Any(control => Avalonia.Automation.AutomationProperties.GetName(control) == "Pełna paleta kolorów");
-            Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && !main.FindControl<Border>("SettingsPanel")!.IsVisible,
-                "portrait layout uses compact tools and hides the settings sidebar");
+            var slimSettings=main.GetVisualDescendants().OfType<ToolSettingsSlimView>().Single();
+            var settingsPanel=main.FindControl<Border>("SettingsPanel")!;
+            var toolOptionsButton=main.FindControl<Button>("ToolOptionsButton")!;
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-44)<.1 && slimSettings.IsEffectivelyVisible,
+                "compact layout uses a slim tool rail and a slim right settings rail");
+            Check(!toolOptionsButton.IsEffectivelyVisible, "tool-options popup button is hidden while the slim right rail is visible");
+            Slider[] VisibleSliders() => main.GetVisualDescendants().OfType<Slider>().Where(s=>s.IsEffectivelyVisible && s.Classes.Contains("slim")).ToArray();
+            ToggleButton? VisibleToggle(string name) => main.GetVisualDescendants().OfType<ToggleButton>()
+                .FirstOrDefault(t=>t.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(t)==name);
+            Button? VisibleButton(string name) => main.GetVisualDescendants().OfType<Button>()
+                .FirstOrDefault(b=>b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b)==name);
+            var brushSliders=VisibleSliders();
+            Check(brushSliders.Length==3 && brushSliders.All(s=>s.Orientation==Avalonia.Layout.Orientation.Vertical && Math.Abs(s.Width-36)<.6 && s.Bounds.Height>=80),
+                "brush slim rail stacks three tall vertical sliders");
+            Check(brushSliders.Select(s=>Avalonia.Automation.AutomationProperties.GetName(s)).SequenceEqual(new[]{"Rozmiar","Krycie","Stabilizacja pociągnięcia"}),
+                "brush slim sliders are size, opacity and stabilization");
+            var slimSize=brushSliders[0];
+            slimSize.Value=64; Dispatcher.UIThread.RunJobs();
+            Check(Math.Abs(layoutModel.BrushSize-64)<.1, "vertical slim size slider drives the brush size");
+            layoutModel.BrushSize=24; Dispatcher.UIThread.RunJobs();
+            Check(Math.Abs(slimSize.Value-24)<.1, "brush size changes update the vertical slider");
+            var wheelPoint=slimSize.TranslatePoint(new Point(slimSize.Bounds.Width/2,slimSize.Bounds.Height/2),main)!.Value;
+            main.MouseWheel(wheelPoint,new Vector(0,1)); Dispatcher.UIThread.RunJobs();
+            Check(Math.Abs(layoutModel.BrushSize-25)<.1, "mouse wheel over a slim slider adjusts its value");
+            layoutModel.BrushSize=24; Dispatcher.UIThread.RunJobs();
+            Check(VisibleButton("Przywróć domyślne") is not null, "slim rail exposes the reset-defaults icon button");
+
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Wiadro"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            var bucketSliders=VisibleSliders();
+            Check(bucketSliders.Length==2 && bucketSliders.Select(s=>Avalonia.Automation.AutomationProperties.GetName(s)).OrderBy(n=>n).SequenceEqual(new[]{"Krycie","Tolerancja wiadra"}.OrderBy(n=>n)),
+                "bucket slim rail shows tolerance and opacity sliders");
+
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Figury"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleSliders().Length==2 && VisibleButton("Figura") is not null, "shapes slim rail shows size, opacity and the current-shape picker");
+            var fillToggle=VisibleToggle("Wypełnienie kolorem konturu");
+            layoutModel.FillShape=true; Dispatcher.UIThread.RunJobs();
+            Check(fillToggle is { IsChecked: true, IsEffectivelyVisible: true }, "fill toggle reflects the shape fill setting");
+            layoutModel.FillShape=false; layoutModel.ShapeIndex=4; Dispatcher.UIThread.RunJobs();
+            Check(layoutModel.ShapeLabel=="Elipsa", "shape picker button exposes the selected shape name");            layoutModel.ShapeIndex=2; Dispatcher.UIThread.RunJobs();
+
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Tekst"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            var textSliders=VisibleSliders();
+            Check(textSliders.Length==2 && textSliders.Select(s=>Avalonia.Automation.AutomationProperties.GetName(s)).OrderBy(n=>n).SequenceEqual(new[]{"Wielkość czcionki (px)","Krycie"}.OrderBy(n=>n)),
+                "text slim rail shows font size and opacity sliders");
+            var fontButton = VisibleButton("Czcionka");
+            var fontFlyout = fontButton?.Flyout as Flyout;
+            Check(fontButton is not null && fontFlyout is not null, "text slim rail has a font button with a settings flyout");
+            fontFlyout!.ShowAt(fontButton!); Dispatcher.UIThread.RunJobs();
+            try
+            {
+                var fontContent = (Control)fontFlyout.Content!;
+                var familyBox = fontContent.GetVisualDescendants().OfType<TextBox>().FirstOrDefault();
+                Check(fontContent.DataContext is MainViewModel && familyBox?.Text == layoutModel.FontFamily,
+                    "font flyout inherits the view model and edits the current font family");
+            }
+            finally { fontFlyout.Hide(); Dispatcher.UIThread.RunJobs(); }
+            var helpButton = VisibleButton("Pomoc narzędzia");
+            var helpFlyout = helpButton?.Flyout as Flyout;
+            Check(helpButton is not null && helpFlyout is not null, "slim rail has a help flyout");
+            helpFlyout!.ShowAt(helpButton!); Dispatcher.UIThread.RunJobs();
+            try
+            {
+                var helpContent = (Control)helpFlyout.Content!;
+                Check(helpContent.DataContext is MainViewModel && helpContent.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == layoutModel.ToolHelp),
+                    "help flyout shows the active tool description");
+            }
+            finally { helpFlyout.Hide(); Dispatcher.UIThread.RunJobs(); }
+            Check(VisibleToggle("Pogrubienie") is not null && VisibleToggle("Kursywa") is not null, "text slim rail has bold and italic toggles");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Kursor"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleSliders().Length==2 && VisibleButton("Czcionka") is not null, "cursor tool shares the text slim controls");
+
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Zaznaczanie"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleToggle("Zaznaczenie swobodne (lasso)") is not null && VisibleButton("Kadruj zaznaczenie") is not null && VisibleButton("Anuluj kadrowanie") is null,
+                "selection slim rail shows lasso and crop action");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Kadrowanie"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleButton("Zastosuj kadrowanie (Enter)") is not null && VisibleButton("Anuluj kadrowanie") is not null && VisibleToggle("Zaznaczenie swobodne (lasso)") is null,
+                "crop slim rail shows apply and cancel actions");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Przesuwanie"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleToggle("Kanał Alpha (przenoś tylko widoczne piksele)") is not null && VisibleToggle("Zaznaczenie swobodne (lasso)") is null && VisibleButton("Kadruj zaznaczenie") is null,
+                "move slim rail shows only the alpha-channel toggle");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pipeta"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleSliders().Length==0 && VisibleButton("Przywróć domyślne") is null && VisibleButton("Pomoc narzędzia") is not null,
+                "tools without settings keep the slim help button only");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pisak"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+
+            var compactSidebarToggle=main.GetVisualDescendants().OfType<Button>()
+                .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Pokaż lub ukryj prawy panel");
+            compactSidebarToggle.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(!settingsPanel.IsVisible && toolOptionsButton.IsEffectivelyVisible, "hiding the slim right rail reveals the fallback tool-options button");
+            compactSidebarToggle.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(settingsPanel.IsVisible && !toolOptionsButton.IsEffectivelyVisible, "showing the slim right rail hides the fallback popup button again");
+
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible && main.FindControl<Button>("RailToggle") is null,
                 "slim sidebar has no collapse toggle and hides the tools title");
@@ -200,8 +292,10 @@ static class Stage5UiChecks
                 .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Pokaż lub ukryj prawy panel");
             Check(sidebarToggle.IsEffectivelyVisible, "footer has a right-sidebar toggle button");
             layoutModel.LayoutMode="Full"; main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(main.FindControl<ToolRail>("ToolList")!.Width==156 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
-                "full layout restores labelled tools and the settings sidebar");
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==156 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-240)<.1,
+                "full layout restores labelled tools and the full settings sidebar");
+            Check(main.GetVisualDescendants().OfType<ToolSettingsView>().Any(v=>v.IsEffectivelyVisible) && !slimSettings.IsEffectivelyVisible && !toolOptionsButton.IsEffectivelyVisible,
+                "full layout swaps the slim controls back for the full tool settings panel");
             var fullActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && actionNames.Contains(Avalonia.Automation.AutomationProperties.GetName(b))).ToArray();
             var compactActionRows = fullActions.Where(b => !b.Classes.Contains("icon")).ToArray();
             Check(fullActions.Length == 5 && compactActionRows.Length == 5 &&

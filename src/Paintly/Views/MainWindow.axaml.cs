@@ -45,8 +45,12 @@ public partial class MainWindow : Window
         ImageDimensions.IsVisible = Bounds.Width >= 700;
         ToolList.Width = compact ? 44 : 156;
         RailTitle.IsVisible = !compact;
+        SettingsPanel.Width = compact ? 44 : 240;
+        SettingsPanel.Padding = compact ? new Thickness(0, 8, 0, 8) : new Thickness(10, 10, 0, 10);
         SettingsPanel.IsVisible = (DataContext as MainViewModel)?.ShowRightSidebar != false;
-        ToolOptionsButton.IsVisible = compact;
+        FullToolSettings.IsVisible = !compact;
+        SlimPanelCard.IsVisible = compact;
+        ToolOptionsButton.IsVisible = compact && !SettingsPanel.IsVisible;
         if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;
     }
     private void SettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

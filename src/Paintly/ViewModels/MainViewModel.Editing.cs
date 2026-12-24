@@ -15,8 +15,10 @@ public sealed partial class MainViewModel
     public bool HasSelection => selection is not null;
     public string[] Shapes { get; } = ShapeCatalog.Items.Select(s=>s.Name).ToArray();
     private int shapeIndex=2;
-    public int ShapeIndex { get=>shapeIndex; set { shapeIndex=Math.Clamp(value,0,Shapes.Length-1); Changed(); CancelInteraction?.Invoke(); } }
+    public int ShapeIndex { get=>shapeIndex; set { shapeIndex=Math.Clamp(value,0,Shapes.Length-1); Changed(); Changed(nameof(ShapeIconGeometry)); Changed(nameof(ShapeLabel)); CancelInteraction?.Invoke(); } }
     public ShapeKind Shape => (ShapeKind)ShapeIndex;
+    public Geometry ShapeIconGeometry => Geometry.Parse(ShapeCatalog.Items[ShapeIndex].IconPath);
+    public string ShapeLabel => Localizer.T(Shapes[ShapeIndex]);
     private bool fillShape, lasso;
     public bool FillShape { get=>fillShape; set { fillShape=value; Changed(); } }
     public bool Lasso { get=>lasso; set { lasso=value; Changed(); CancelInteraction?.Invoke(); } }
@@ -26,6 +28,9 @@ public sealed partial class MainViewModel
     public bool IsTextTool => SelectedTool.Name=="Tekst";
     public bool IsCursorTool => SelectedTool.Name=="Kursor";
     public bool ShowsTextStyle => IsTextTool || IsCursorTool;
+    public bool ShowsPaintOpacity => ShowsOpacity && !ShowsTextStyle;
+    public bool IsLassoOption => SelectedTool.Name == "Zaznaczanie";
+    public bool ShowsCropAction => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie";
     public bool IsBucketTool => SelectedTool.Name=="Wiadro";
     public bool IsBrushTool => SelectedTool.Group=="Rysowanie";
     public bool ShowsSize => IsBrushTool || IsShapeTool;
@@ -154,7 +159,7 @@ public sealed partial class MainViewModel
     private void ToolChanged()
     {
         CancelInteraction?.Invoke();
-        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsCursorTool),nameof(ShowsTextStyle),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
+        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsCursorTool),nameof(ShowsTextStyle),nameof(ShowsPaintOpacity),nameof(IsLassoOption),nameof(ShowsCropAction),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
         SetStatus(ToolTitle+" · "+ToolHelp);
     }
 }
