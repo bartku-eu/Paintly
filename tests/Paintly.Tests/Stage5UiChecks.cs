@@ -210,6 +210,20 @@ static class Stage5UiChecks
                 "full sidebar lists the image actions one under another with labels");
             Check(HasVisualPicker(), "full layout exposes the visual colour picker");
             CheckToolIcons(main, 22, centered: false);
+            var fileIconNames = new[] { "Nowy", "Otwórz", "Zapisz", "Cofnij", "Ponów" };
+            var fileIconCenters = new List<double>();
+            foreach (var iconName in fileIconNames)
+            {
+                var fileButton = main.GetVisualDescendants().OfType<Button>().First(b => AutomationProperties.GetName(b) == iconName);
+                var fileViewbox = fileButton.GetVisualDescendants().OfType<Viewbox>().Single();
+                var fileIconCenter = fileViewbox.TranslatePoint(new Point(fileViewbox.Bounds.Width / 2, fileViewbox.Bounds.Height / 2), main)!.Value.Y;
+                var fileButtonCenter = fileButton.TranslatePoint(new Point(fileButton.Bounds.Width / 2, fileButton.Bounds.Height / 2), main)!.Value.Y;
+                Check(Math.Abs(fileViewbox.Bounds.Width - 22) < .1 && Math.Abs(fileViewbox.Bounds.Height - 22) < .1 &&
+                    Math.Abs(fileIconCenter - fileButtonCenter) < .6, $"file toolbar icon {iconName} uses the shared scale and sits centred in its button");
+                fileIconCenters.Add(fileIconCenter);
+            }
+            Check(fileIconCenters.Max() - fileIconCenters.Min() < .6 && Math.Abs(fileIconCenters.Average() - 21) < .75,
+                "all five file toolbar icons share one vertical centre line in the title bar");
             var zoomBar = main.GetVisualDescendants().OfType<ZoomBar>().First();
             var zoomOrigin = zoomBar.TranslatePoint(default, main)!.Value;
             Check(zoomBar.Bounds.Width >= 110 && zoomOrigin.X + zoomBar.Bounds.Width <= main.ClientSize.Width,
