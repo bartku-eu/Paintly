@@ -6,7 +6,7 @@ using SkiaSharp;
 
 namespace Paintly.Views;
 
-public enum ToolCursorShape { BrushRing, Crosshair }
+public enum ToolCursorShape { BrushRing, Crosshair, None }
 
 /// <summary>Screen-space layout of the GIMP-style pointer: outline around the exact drawing point plus a tiny tool icon.</summary>
 public readonly record struct ToolCursorLayout(ToolCursorShape Shape, SKPoint Center, float Radius, SKRect IconRect, float EffectiveSize);
@@ -20,6 +20,8 @@ public static class ToolCursorOverlay
     {
         float scale = imageWidth > 0 ? (float)(bounds.Width / imageWidth) : 1f;
         float cx = (float)bounds.X + docPoint.X * scale, cy = (float)bounds.Y + docPoint.Y * scale;
+        if (toolName == "Tekst")
+            return new ToolCursorLayout(ToolCursorShape.None, new SKPoint(cx, cy), 0, SKRect.Empty, 0);
         var preset = BrushCatalog.Find(toolName);
         bool brush = toolName == "Gumka" || preset is not null;
         float effective = preset is not null ? preset.EffectiveSize(options.Size) : options.Size;
@@ -31,6 +33,7 @@ public static class ToolCursorOverlay
 
     public static void Draw(SKCanvas canvas, ToolCursorLayout layout, string? iconPath)
     {
+        if (layout.Shape == ToolCursorShape.None) return;
         using var stroke = new SKPaint { Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round };
         using var fill = new SKPaint { Style = SKPaintStyle.Fill, IsAntialias = true };
         var center = layout.Center;

@@ -27,6 +27,16 @@ static class CursorAndShapeChecks
         Check(tiny.Radius >= 3f, "tiny brush ring keeps a visible minimum radius");
         var bucket = ToolCursorOverlay.Compute(overlayBounds, 1920, 1280, new SKPoint(50, 60), pitch, "Wiadro");
         Check(bucket.Shape == ToolCursorShape.Crosshair && bucket.IconRect.Left > bucket.Center.X + 8, "non-brush tools use a crosshair with the tool icon bottom-right");
+        var textOptions = pitch with { Text = "Przykładowy tekst", FontFamily = "Segoe UI", FontSize = 24 };
+        var textCursor = ToolCursorOverlay.Compute(overlayBounds, 1920, 1280, new SKPoint(100, 100), textOptions, "Tekst");
+        Check(textCursor.Shape == ToolCursorShape.None && textCursor.IconRect.IsEmpty, "text tool has no crosshair or tool icon");
+        using (var textOverlay = new SKBitmap(80, 60))
+        {
+            using (var canvas = new SKCanvas(textOverlay)) { canvas.Clear(SKColors.Transparent); ToolCursorOverlay.Draw(canvas, textCursor, null); }
+            Check(textOverlay.Pixels.All(p => p.Alpha == 0), "text tool overlay draws nothing (only the text preview and field frame are shown)");
+        }
+        var measured = TextPainter.Measure(textOptions, new SKPoint(20, 40));
+        Check(measured.Width > 40 && measured.Height >= 20, "text preview measurement provides a field frame around the sample text");
         using (var overlay = new SKBitmap(120, 100))
         {
             using (var canvas = new SKCanvas(overlay))

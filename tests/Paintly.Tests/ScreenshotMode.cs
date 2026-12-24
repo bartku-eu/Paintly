@@ -25,6 +25,9 @@ static class ScreenshotMode
         vm.SelectedTool = vm.Tools.First(t => t.Name == "Wiadro"); vm.BrushSize = 24; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         window.MouseMove(new Point(640, 420)); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "cursor-crosshair.png"));
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Tekst"); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        window.MouseMove(new Point(600, 390)); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "cursor-text.png"));
         vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak"); vm.BrushSize = 24;
         window.MouseMove(new Point(620, 800)); window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;

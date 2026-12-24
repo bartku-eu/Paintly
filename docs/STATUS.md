@@ -4,7 +4,7 @@ Aktualizacja z 05.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261224008** (`Beta · Build 261224008`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261224010** (`Beta · Build 261224010`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261224008/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261224010/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -67,7 +67,8 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 
 ## Historia zmian nazewnictwa (24.12.2026)
 
-- Wprowadzono Build ID `YYMMDDNNN` i `build-state.json`; `tools/Build.ps1` alokuje ID przed kompilacją, buduje z `/p:BuildId` i `/p:Phase` oraz aktualizuje lokalną kopię w `artifacts/Paintly-Beta-<BuildID>/`. Pierwsze nieudane kompilacje zużyły ID 261224001–261224003; pierwszy poprawny build to 261224004, finalny 261224008.
+- Wprowadzono Build ID `YYMMDDNNN` i `build-state.json`; `tools/Build.ps1` alokuje ID przed kompilacją, buduje z `/p:BuildId` i `/p:Phase` oraz aktualizuje lokalną kopię w `artifacts/Paintly-Beta-<BuildID>/`. Pierwsze nieudane kompilacje zużyły ID 261224001–261224003; pierwszy poprawny build to 261224004, finalny 261224010.
 - About pokazuje `Beta` i `Build <BuildID>`.
 - Kursor w stylu GIMP: ukryty kursor systemowy nad płótnem, własny wskaźnik rysowany wektorowo (okrąg grubości narzędzia + kropka środka dla narzędzi pędzlowych, krzyżyk + kropka dla pozostałych, mała ikona narzędzia w prawym dolnym rogu; uwzględnia zoom, rozmiar i limit Ołówka 8 px).
+- Kursor tekstu: bez krzyżyka i ikony — tylko podgląd przykładowego tekstu z subtelną ramką pola (ramka znika po zatwierdzeniu tekstu).
 - Dodano: kolory specjalne (złoty z brokatem, tęcza/gradient), paletę 48 kolorów, okrągłe kafelki szybkiej palety, opcję kanału Alpha w przesuwaniu, okrągłe ikony kursora zgodne z paskiem, popup ustawień pod zębatką, niższe belki, ikonowe przyciski plików, listę akcji obrazu w sidebarze, wyśrodkowany nagłówek „Narzędzia”.

@@ -61,6 +61,17 @@ public static class TextPainter
         float y=p.Y;
         foreach(var line in o.Text.Replace("\r","").Split('\n')) { canvas.DrawText(line,p.X,y,SKTextAlign.Left,font,paint); y+=o.FontSize*1.25f; }
     }
+    /// <summary>Preview bounds of the text block (document coordinates); used only for the temporary field frame.</summary>
+    public static SKRect Measure(ToolOptions o, SKPoint p)
+    {
+        if(string.IsNullOrWhiteSpace(o.Text)) return SKRect.Empty;
+        using var face=SKTypeface.FromFamilyName(o.FontFamily,o.Bold?SKFontStyleWeight.Bold:SKFontStyleWeight.Normal,SKFontStyleWidth.Normal,o.Italic?SKFontStyleSlant.Italic:SKFontStyleSlant.Upright);
+        using var font=new SKFont(face,o.FontSize);
+        float width=0, y=p.Y; int lines=0;
+        foreach(var line in o.Text.Replace("\r","").Split('\n')) { width=MathF.Max(width,font.MeasureText(line)); y+=o.FontSize*1.25f; lines++; }
+        float height=MathF.Max(o.FontSize,(lines-1)*o.FontSize*1.25f+o.FontSize);
+        return new SKRect(p.X, p.Y-o.FontSize*.82f, p.X+width, p.Y-o.FontSize*.82f+height);
+    }
 }
 public sealed class TextTool : CanvasTool
 {

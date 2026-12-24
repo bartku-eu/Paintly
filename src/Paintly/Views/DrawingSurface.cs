@@ -222,7 +222,19 @@ public sealed class DrawingSurface : Control
                 {
                     canvas.Save();
                     if(selection is not null) { using var clip=selection.CreatePath(); canvas.ClipPath(clip); }
-                    TextPainter.Draw(canvas,options,point); canvas.Restore();
+                    TextPainter.Draw(canvas,options,point);
+                    var bounds=TextPainter.Measure(options,point);
+                    if(bounds.Width>0 && bounds.Height>0)
+                    {
+                        float pad=4/scale, radius=4/scale;
+                        var field=SKRect.Inflate(bounds,pad,pad);
+                        using var framePaint=new SKPaint { Style=SKPaintStyle.Stroke,IsAntialias=true };
+                        framePaint.Color=new SKColor(12,18,24,200); framePaint.StrokeWidth=2.4f/scale;
+                        canvas.DrawRoundRect(field,radius,radius,framePaint);
+                        framePaint.Color=SKColors.White; framePaint.StrokeWidth=1.1f/scale;
+                        canvas.DrawRoundRect(field,radius,radius,framePaint);
+                    }
+                    canvas.Restore();
                 }
                 if(selection is not null)
                 {
