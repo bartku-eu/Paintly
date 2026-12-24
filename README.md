@@ -4,7 +4,7 @@
 
 Offline desktop raster painting application for Windows: brushes, shapes, text, selections and pen/touch input. Built with C#, .NET 10, Avalonia and SkiaSharp.
 
-**Status:** Beta · **Build:** 261224070 (Build ID `YYMMDDNNN`) · **Platform:** Windows x64 · **Deployment:** framework-dependent
+**Status:** Beta · **Build:** 261224079 (Build ID `YYMMDDNNN`) · **Platform:** Windows x64 · **Deployment:** framework-dependent
 
 ## Build and test
 
@@ -24,7 +24,7 @@ dotnet run --project tests/Paintly.Tests -c Release -- --screenshot
 The development package is a folder, not a ZIP:
 
 ```text
-artifacts/Paintly-Beta-261224070/
+artifacts/Paintly-Beta-261224079/
 ├── Paintly.exe
 ├── Paintly.dll
 ├── Paintly.deps.json

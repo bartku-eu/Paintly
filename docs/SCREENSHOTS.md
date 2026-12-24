@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261224070)
+# Zrzuty ekranu Paintly — Beta (Build 261224079)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -28,7 +28,7 @@ W trybie kompaktowym oba paski są wąskie: lewy (44 px) pokazuje same ikony nar
 
 ![Slim prawy pasek — ciemny motyw](screenshots/main-slim-dark.png)
 
-Suwaki pionowe działają myszą, rysikiem, palcem, kółkiem i klawiaturą; nad każdym widać ikonę i aktualną wartość. Pędzle mają Rozmiar, Krycie i Stabilizację, Wiadro — Krycie i Tolerancję.
+Suwaki pionowe działają myszą, rysikiem, palcem, kółkiem i klawiaturą. Ikona, podpis, aktualna wartość i pasek każdego suwaka leżą na jednej osi; nad paskiem jest większy odstęp, a kolejne grupy są wyraźnie rozdzielone. Karta paska ma wysokość dopasowaną do liczby ustawień narzędzia (z przewijaniem tylko przy bardzo niskim oknie), a nie pusty fragment na dole. Pędzle mają Rozmiar, Krycie i Stabilizację, Wiadro — Krycie i Tolerancję.
 
 ![Slim pasek narzędzia Figury](screenshots/slim-shapes.png)
 

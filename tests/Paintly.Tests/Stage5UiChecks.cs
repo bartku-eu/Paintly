@@ -188,13 +188,17 @@ static class Stage5UiChecks
             Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-44)<.1 && slimSettings.IsEffectivelyVisible,
                 "compact layout uses a slim tool rail and a slim right settings rail");
             Check(!toolOptionsButton.IsEffectivelyVisible, "tool-options popup button is hidden while the slim right rail is visible");
-            Slider[] VisibleSliders() => main.GetVisualDescendants().OfType<Slider>().Where(s=>s.IsEffectivelyVisible && s.Classes.Contains("slim")).ToArray();
+            var slimCard=main.FindControl<Border>("SlimPanelCard")!;
+            Check(slimCard.IsEffectivelyVisible && slimCard.Bounds.Height>300 && slimCard.Bounds.Height<settingsPanel.Bounds.Height-40,
+                "slim right rail sizes to its content instead of filling the full workspace height");
+            var brushCardHeight=slimCard.Bounds.Height;
+            SlimSlider[] VisibleSliders() => main.GetVisualDescendants().OfType<SlimSlider>().Where(s=>s.IsEffectivelyVisible).ToArray();
             ToggleButton? VisibleToggle(string name) => main.GetVisualDescendants().OfType<ToggleButton>()
                 .FirstOrDefault(t=>t.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(t)==name);
             Button? VisibleButton(string name) => main.GetVisualDescendants().OfType<Button>()
                 .FirstOrDefault(b=>b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b)==name);
             var brushSliders=VisibleSliders();
-            Check(brushSliders.Length==3 && brushSliders.All(s=>s.Orientation==Avalonia.Layout.Orientation.Vertical && Math.Abs(s.Width-36)<.6 && s.Bounds.Height>=80),
+            Check(brushSliders.Length==3 && brushSliders.All(s=>Math.Abs(s.Bounds.Width-36)<.6 && s.Bounds.Height>=90),
                 "brush slim rail stacks three tall vertical sliders");
             Check(brushSliders.Select(s=>Avalonia.Automation.AutomationProperties.GetName(s)).SequenceEqual(new[]{"Rozmiar","Krycie","Stabilizacja pociągnięcia"}),
                 "brush slim sliders are size, opacity and stabilization");
@@ -206,8 +210,20 @@ static class Stage5UiChecks
             var wheelPoint=slimSize.TranslatePoint(new Point(slimSize.Bounds.Width/2,slimSize.Bounds.Height/2),main)!.Value;
             main.MouseWheel(wheelPoint,new Vector(0,1)); Dispatcher.UIThread.RunJobs();
             Check(Math.Abs(layoutModel.BrushSize-25)<.1, "mouse wheel over a slim slider adjusts its value");
+            slimSize.Focus(); Dispatcher.UIThread.RunJobs();
+            slimSize.RaiseEvent(new KeyEventArgs { RoutedEvent=InputElement.KeyDownEvent, Key=Key.Up }); Dispatcher.UIThread.RunJobs();
+            Check(Math.Abs(layoutModel.BrushSize-26)<.1, "arrow keys adjust a focused slim slider");
             layoutModel.BrushSize=24; Dispatcher.UIThread.RunJobs();
             Check(VisibleButton("Przywróć domyślne") is not null, "slim rail exposes the reset-defaults icon button");
+            double CentreX(Visual visual) => visual.TranslatePoint(new Point(visual.Bounds.Width/2,visual.Bounds.Height/2),main)!.Value.X;
+            var columnXs=slimSettings.GetVisualDescendants().OfType<Control>()
+                .Where(c=>c.IsEffectivelyVisible && (c is SlimSlider || c is Viewbox || c.Classes.Contains("slimValue") || c.Classes.Contains("slimCaption")))
+                .Select(CentreX).ToArray();
+            Check(columnXs.Length>=14 && columnXs.Max()-columnXs.Min()<.75,
+                "slim icons, captions, values and vertical sliders share one exact centre line");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pipeta"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(slimCard.Bounds.Height<brushCardHeight-150, "slim right rail shrinks when the tool has fewer settings");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pisak"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
 
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Wiadro"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             var bucketSliders=VisibleSliders();
@@ -275,6 +291,10 @@ static class Stage5UiChecks
             Check(settingsPanel.IsVisible && !toolOptionsButton.IsEffectivelyVisible, "showing the slim right rail hides the fallback popup button again");
 
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
+            main.Height=560; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(slimCard.Bounds.Height<=settingsPanel.Bounds.Height-10 && slimCard.Bounds.Height>=300,
+                "tall slim settings fit the workspace by scrolling inside the card instead of overflowing");
+            main.Height=1050; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible && main.FindControl<Button>("RailToggle") is null,
                 "slim sidebar has no collapse toggle and hides the tools title");
             string[] actionNames = { "Zmień rozmiar…", "Obrót 90° w lewo", "Obrót 90° w prawo", "Odbij poziomo", "Odbij pionowo" };
@@ -282,6 +302,12 @@ static class Stage5UiChecks
             Check(imageActions.Length == 5 &&
                 imageActions.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() == 1,
                 "compact sidebar stacks the image actions vertically at the bottom");
+            var compactTopIcon = main.GetVisualDescendants().OfType<Grid>().First(g => g.Classes.Contains("iconBox") && g.IsEffectivelyVisible);
+            var compactActionIcons = main.GetVisualDescendants().OfType<Button>()
+                .Where(b => b.IsEffectivelyVisible && actionNames.Contains(AutomationProperties.GetName(b)))
+                .Select(b => b.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First(p => p.Classes.Contains("glyph"))).ToArray();
+            Check(compactActionIcons.Length == 5 && compactActionIcons.All(icon => Math.Abs(icon.TranslatePoint(new Point(icon.Bounds.Width/2,icon.Bounds.Height/2),main)!.Value.X - compactTopIcon.TranslatePoint(new Point(compactTopIcon.Bounds.Width/2,compactTopIcon.Bounds.Height/2),main)!.Value.X) < .9),
+                "compact image-action icons align with the tool icon column");
             var compactActive = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
             var compactVisual = compactActive.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Visual");
             Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 42) < .6,
@@ -297,6 +323,11 @@ static class Stage5UiChecks
             Check(main.GetVisualDescendants().OfType<ToolSettingsView>().Any(v=>v.IsEffectivelyVisible) && !slimSettings.IsEffectivelyVisible && !toolOptionsButton.IsEffectivelyVisible,
                 "full layout swaps the slim controls back for the full tool settings panel");
             var fullActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && actionNames.Contains(Avalonia.Automation.AutomationProperties.GetName(b))).ToArray();
+            var fullTopIcon = main.GetVisualDescendants().OfType<Grid>().First(g => g.Classes.Contains("iconBox") && g.IsEffectivelyVisible);
+            var fullTopCentre = fullTopIcon.TranslatePoint(new Point(fullTopIcon.Bounds.Width/2,fullTopIcon.Bounds.Height/2),main)!.Value.X;
+            var fullActionIcons = fullActions.Select(b => b.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First(p => p.Classes.Contains("glyph"))).ToArray();
+            Check(fullActionIcons.Length == 5 && fullActionIcons.All(icon => Math.Abs(icon.TranslatePoint(new Point(icon.Bounds.Width/2,icon.Bounds.Height/2),main)!.Value.X - fullTopCentre) < 1.2),
+                "full sidebar image-action icons align with the tool icon column");
             var compactActionRows = fullActions.Where(b => !b.Classes.Contains("icon")).ToArray();
             Check(fullActions.Length == 5 && compactActionRows.Length == 5 &&
                 compactActionRows.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() == 1 &&

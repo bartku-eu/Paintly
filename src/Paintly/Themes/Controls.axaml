@@ -74,7 +74,7 @@
 
   <Style Selector="Button.railAction">
     <Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalAlignment" Value="Stretch"/>
-    <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="8,0"/><Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="10,0,4,0"/><Setter Property="FontSize" Value="12.5"/>
   </Style>
   <Style Selector="Button.railAction /template/ Border#PART_Hit"><Setter Property="Padding" Value="0,2"/></Style>
   <Style Selector="Button.railAction:pointerover /template/ Border#PART_Visual"><Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/></Style>
@@ -98,9 +98,14 @@
   <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value="0.8"/></Style>
   <Style Selector="ListBoxItem"><Setter Property="MinHeight" Value="36"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Margin" Value="0,2"/></Style>
   <Style Selector="Slider"><Setter Property="MinHeight" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Margin" Value="2,0"/></Style>
-  <Style Selector="Slider.slim">
-    <Setter Property="MinHeight" Value="0"/><Setter Property="Height" Value="84"/><Setter Property="Width" Value="36"/>
-    <Setter Property="MinWidth" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="HorizontalAlignment" Value="Center"/>
+  <Style Selector="TextBlock.slimValue">
+    <Setter Property="FontSize" Value="10.5"/><Setter Property="LineHeight" Value="13"/><Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="TextAlignment" Value="Center"/><Setter Property="Opacity" Value="0.9"/>
+  </Style>
+  <Style Selector="TextBlock.slimCaption">
+    <Setter Property="FontSize" Value="8"/><Setter Property="LineHeight" Value="10"/><Setter Property="Opacity" Value="0.72"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="TextAlignment" Value="Center"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="MaxWidth" Value="38"/>
   </Style>
   <Style Selector="ToggleButton.slimToggle">
     <Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/><Setter Property="MinHeight" Value="36"/>

@@ -23,6 +23,7 @@ public sealed partial class MainViewModel
     public bool FillShape { get=>fillShape; set { fillShape=value; Changed(); } }
     public bool Lasso { get=>lasso; set { lasso=value; Changed(); CancelInteraction?.Invoke(); } }
     public string CropButtonText => IsCropTool?"Zastosuj kadrowanie (Enter)":"Kadruj zaznaczenie";
+    public string CropShortText => IsCropTool ? Localizer.T("Zastosuj") : Localizer.T("Kadruj");
     public bool IsCropTool => SelectedTool.Name=="Kadrowanie";
     public bool IsShapeTool => SelectedTool.Name=="Figury";
     public bool IsTextTool => SelectedTool.Name=="Tekst";
@@ -31,6 +32,7 @@ public sealed partial class MainViewModel
     public bool ShowsPaintOpacity => ShowsOpacity && !ShowsTextStyle;
     public bool IsLassoOption => SelectedTool.Name == "Zaznaczanie";
     public bool ShowsCropAction => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie";
+    public bool HasSlimSettings => ShowsSize || ShowsOpacity || IsLassoOption || ShowsCropAction || IsMoveTool;
     public bool IsBucketTool => SelectedTool.Name=="Wiadro";
     public bool IsBrushTool => SelectedTool.Group=="Rysowanie";
     public bool ShowsSize => IsBrushTool || IsShapeTool;
@@ -159,7 +161,7 @@ public sealed partial class MainViewModel
     private void ToolChanged()
     {
         CancelInteraction?.Invoke();
-        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsCursorTool),nameof(ShowsTextStyle),nameof(ShowsPaintOpacity),nameof(IsLassoOption),nameof(ShowsCropAction),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
+        foreach(var property in new[]{nameof(CropButtonText),nameof(CropShortText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsCursorTool),nameof(ShowsTextStyle),nameof(ShowsPaintOpacity),nameof(IsLassoOption),nameof(ShowsCropAction),nameof(HasSlimSettings),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
         SetStatus(ToolTitle+" · "+ToolHelp);
     }
 }

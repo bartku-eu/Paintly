@@ -50,6 +50,7 @@ public partial class MainWindow : Window
         SettingsPanel.IsVisible = (DataContext as MainViewModel)?.ShowRightSidebar != false;
         FullToolSettings.IsVisible = !compact;
         SlimPanelCard.IsVisible = compact;
+        SlimPanelCard.MaxHeight = Math.Max(120, Bounds.Height - 100);
         ToolOptionsButton.IsVisible = compact && !SettingsPanel.IsVisible;
         if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;
     }

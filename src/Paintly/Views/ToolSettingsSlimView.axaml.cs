@@ -25,8 +25,8 @@ public partial class ToolSettingsSlimView : UserControl
     private static void OnSlimWheel(object? sender, PointerWheelEventArgs e)
     {
         if (e.Delta.Y == 0 || e.Source is not Visual source) return;
-        var slider = source as Slider ?? source.FindAncestorOfType<Slider>();
-        if (slider is null || !slider.Classes.Contains("slim")) return;
+        var slider = source as SlimSlider ?? source.FindAncestorOfType<SlimSlider>();
+        if (slider is null) return;
         double step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 10 : 1;
         slider.Value = Math.Clamp(slider.Value + Math.Sign(e.Delta.Y) * step, slider.Minimum, slider.Maximum);
         e.Handled = true;
