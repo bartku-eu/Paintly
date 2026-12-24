@@ -4,7 +4,7 @@ Aktualizacja z 05.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261224049** (`Beta · Build 261224049`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261224051** (`Beta · Build 261224051`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261224049/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261224051/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -67,10 +67,11 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 
 ## Historia zmian nazewnictwa (24.12.2026)
 
-- Wprowadzono Build ID `YYMMDDNNN` i `build-state.json`; `tools/Build.ps1` alokuje ID przed kompilacją, buduje z `/p:BuildId` i `/p:Phase` oraz aktualizuje lokalną kopię w `artifacts/Paintly-Beta-<BuildID>/`. Pierwsze nieudane kompilacje zużyły ID 261224001–261224003; pierwszy poprawny build to 261224004, finalny 261224049.
+- Wprowadzono Build ID `YYMMDDNNN` i `build-state.json`; `tools/Build.ps1` alokuje ID przed kompilacją, buduje z `/p:BuildId` i `/p:Phase` oraz aktualizuje lokalną kopię w `artifacts/Paintly-Beta-<BuildID>/`. Pierwsze nieudane kompilacje zużyły ID 261224001–261224003; pierwszy poprawny build to 261224004, finalny 261224051.
 - About pokazuje `Beta` i `Build <BuildID>`.
 - Kursor w stylu GIMP: ukryty kursor systemowy nad płótnem, własny wskaźnik rysowany wektorowo (okrąg grubości narzędzia + kropka środka dla narzędzi pędzlowych, krzyżyk + kropka dla pozostałych, mała ikona narzędzia w prawym dolnym rogu; uwzględnia zoom, rozmiar i limit Ołówka 8 px).
 - Narzędzie Tekst: kliknięcie płótna tworzy edytowalne pole tekstowe i od razu włącza pisanie na płótnie (natywny edytor z kursorem, zaznaczaniem i polskimi znakami). Pole ma ramkę z 4 uchwytami, zawija tekst do szerokości i rośnie w wysokości; kliknięcie poza polem lub zmiana narzędzia zatwierdza tekst (puste pole jest usuwane), a ramka znika. Zapis/eksport oraz operacje obrazu (obrót, odbicie, zmiana rozmiaru, kadrowanie) wypalają tekst do bitmapy; Undo/Redo przywraca edytowalne pole.
 - Nowe narzędzie Kursor (skrót V): nic nie rysuje. Kliknięcie istniejącego pola tekstowego wznawia edycję, przeciągnięcie za ramkę przesuwa pole, uchwyty zmieniają rozmiar, Delete/Backspace usuwa zaznaczone pole, Escape kończy edycję, kliknięcie poza odznacza. Prawy panel pokazuje ustawienia tekstu (czcionka, rozmiar, B/I, krycie, kolor), działające na żywo na aktywnym polu; gdy żadne pole nie jest aktywne, ustawiają wartości dla nowego pola.
 - Kursor nad narzędziami Tekst i Kursor nie ma krzyżyka ani ikony narzędzia — widoczny jest tylko edytor/pole tekstowe z ramką i uchwytami. W trybie tekstu pojedynczy palec tworzy/edytuje pole (nie przesuwa płótna), a dwa palce nadal przesuwają i skalują widok.
+- Edytor tekstu: migający kursor ma kolor tekstu (pełne krycie), więc nie jest biały na jasnym płótnie i nie zasłania ostatniej litery. Narożniki ramki pokazują ukośne kursory zmiany rozmiaru (`↖↘` / `↗↙`), a krawędzie — czterokierunkowy kursor przesuwania.
 - Dodano: kolory specjalne (złoty z brokatem, tęcza/gradient), paletę 48 kolorów, okrągłe kafelki szybkiej palety, opcję kanału Alpha w przesuwaniu, okrągłe ikony kursora zgodne z paskiem, popup ustawień pod zębatką, niższe belki, ikonowe przyciski plików, listę akcji obrazu w sidebarze, wyśrodkowany nagłówek „Narzędzia”.

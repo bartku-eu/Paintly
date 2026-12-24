@@ -31,7 +31,15 @@ public sealed class TextOverlayLayer : Canvas
     private static readonly Cursor ArrowCursor = new(StandardCursorType.Arrow);
     private static readonly Cursor IBeamCursor = new(StandardCursorType.Ibeam);
     private static readonly Cursor MoveCursor = new(StandardCursorType.SizeAll);
-    private static readonly Cursor ResizeCursor = new(StandardCursorType.SizeAll);
+    private static readonly Cursor NorthWestResizeCursor = new(StandardCursorType.TopLeftCorner);
+    private static readonly Cursor NorthEastResizeCursor = new(StandardCursorType.TopRightCorner);
+
+    private static Cursor CornerCursor(Corner corner) => corner switch
+    {
+        Corner.TopLeft or Corner.BottomRight => NorthWestResizeCursor,
+        Corner.TopRight or Corner.BottomLeft => NorthEastResizeCursor,
+        _ => MoveCursor,
+    };
 
     private readonly TextBox editor;
     private readonly DecorationLayer decoration;
@@ -402,6 +410,8 @@ public sealed class TextOverlayLayer : Canvas
         editor.FontWeight = text.Bold ? FontWeight.Bold : FontWeight.Normal;
         editor.FontStyle = text.Italic ? FontStyle.Italic : FontStyle.Normal;
         editor.Foreground = new SolidColorBrush(Color.FromArgb(text.Opacity, text.Color.Red, text.Color.Green, text.Color.Blue));
+        // Match the caret to the text colour so the dark theme's white caret does not hide letters on a light canvas.
+        editor.CaretBrush = new SolidColorBrush(Color.FromRgb(text.Color.Red, text.Color.Green, text.Color.Blue));
     }
 
     private void LoadEditorText(TextObject text)
@@ -521,7 +531,7 @@ public sealed class TextOverlayLayer : Canvas
         var startBounds = TextBoxLayout.Bounds(text);
         dragStartRect = new Rect(startBounds.Left, startBounds.Top, startBounds.Width, startBounds.Height);
         dragPointer = pointer; pointer.Capture(this);
-        Cursor = mode == DragMode.Move ? MoveCursor : (corner is Corner.TopLeft or Corner.BottomRight ? ResizeCursor : ResizeCursor);
+        Cursor = mode == DragMode.Move ? MoveCursor : CornerCursor(corner);
         decoration.InvalidateVisual();
     }
 
@@ -650,7 +660,7 @@ public sealed class TextOverlayLayer : Canvas
         if (activeId is { } active && engine.GetText(active) is { } activeText)
         {
             var corner = HitHandle(activeText, point);
-            if (corner != Corner.None) hoverCursor = corner is Corner.TopLeft or Corner.BottomRight ? ResizeCursor : ResizeCursor;
+            if (corner != Corner.None) hoverCursor = CornerCursor(corner);
             else if (IsOnEdge(ScreenRect(activeText), point)) hoverCursor = MoveCursor;
             else if (CursorTool && TextBoxLayout.Bounds(activeText).Contains(doc.X, doc.Y)) hoverCursor = IBeamCursor;
         }

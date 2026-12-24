@@ -82,6 +82,8 @@ static class TextToolChecks
             var styled = vm.Engine.GetText(id)!;
             Check(styled.FontSize == 48 && styled.Bold && styled.Color == new SKColor(0xDC, 0x26, 0x26),
                 "font and colour controls update the active field live");
+            Check(overlay.Editor.CaretBrush is ISolidColorBrush caretBrush && caretBrush.Color == Color.FromRgb(0xDC, 0x26, 0x26),
+                "typing caret matches the text colour instead of the theme's white caret");
             var bounds = TextBoxLayout.Bounds(styled);
             bool insideInk = false;
             using (var composite = vm.Engine.CompositeSnapshot())
@@ -144,6 +146,20 @@ static class TextToolChecks
             Check(!overlay.IsEditing && !overlay.Editor.IsVisible && overlay.ActiveTextId == id,
                 "Escape ends editing but keeps the field selected in cursor mode");
             Check(vm.Engine.Revision > beforeEscape && vm.Engine.GetText(id)!.Text.EndsWith("!"), "Escape commits the typing session to history");
+            using (var nwResize = new Cursor(StandardCursorType.TopLeftCorner))
+            using (var neResize = new Cursor(StandardCursorType.TopRightCorner))
+            using (var moveAll = new Cursor(StandardCursorType.SizeAll))
+            {
+                var escBounds = TextBoxLayout.Bounds(vm.Engine.GetText(id)!);
+                Point FieldPoint(double x, double y) => overlay.TranslatePoint(Local(x, y), window)!.Value;
+                window.MouseMove(FieldPoint(escBounds.Left, escBounds.Top)); PumpJobs();
+                Check(overlay.Cursor?.ToString() == nwResize.ToString(), "top-left corner shows the diagonal resize cursor");
+                window.MouseMove(FieldPoint(escBounds.Right, escBounds.Top)); PumpJobs();
+                Check(overlay.Cursor?.ToString() == neResize.ToString(), "top-right corner shows the opposite diagonal resize cursor");
+                window.MouseMove(FieldPoint(escBounds.Left, (escBounds.Top + escBounds.Bottom) / 2)); PumpJobs();
+                Check(overlay.Cursor?.ToString() == moveAll.ToString(), "frame edge shows the four-way move cursor");
+                window.MouseMove(Win(680, 520)); PumpJobs();
+            }
 
             long beforeStyle = vm.Engine.Revision;
             vm.Italic = true; PumpJobs();
