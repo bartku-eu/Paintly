@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261224010)
+# Zrzuty ekranu Paintly — Beta (Build 261224049)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -23,6 +23,18 @@ Widoczne: zwinięte belki, ikonowe przyciski plików, panel narzędzi jako karta
 ![Kompaktowy układ Paintly](screenshots/main-compact.png)
 
 W wąskim oknie etykiety narzędzi są ukryte, ikony są wyśrodkowane, a ustawienia otwierają się osobnym oknem.
+
+## Edytowalne pole tekstowe (narzędzie Tekst)
+
+![Edytowalne pole tekstowe z ramką i uchwytami](screenshots/cursor-text.png)
+
+Kliknięcie płótna od razu tworzy pole tekstowe i włącza pisanie na płótnie. Ramka z czterema uchwytami służy tylko do edycji i zmiany rozmiaru (tekst zawija się do szerokości); po zatwierdzeniu zostaje sam tekst. Nad polem nie ma krzyżyka ani ikony narzędzia.
+
+## Narzędzie Kursor
+
+![Pole tekstowe zaznaczone narzędziem Kursor](screenshots/text-kursor.png)
+
+Kursor (skrót V) nic nie rysuje: kliknięcie pola wznawia edycję, przeciągnięcie za ramkę przesuwa pole, uchwyty zmieniają rozmiar, Delete usuwa zaznaczone pole, a Escape kończy edycję. Prawy panel pokazuje ustawienia tekstu działające na żywo na aktywnym polu.
 
 ## Ustawienia narzędzia
 

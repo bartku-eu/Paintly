@@ -18,10 +18,10 @@ public sealed partial class RasterDocument : IDisposable
     private BrushStroke? brushStroke;
     private long revision, nextRevision;
     private readonly LinkedList<State> undo = new(), redo = new();
-    private sealed record State(SKBitmap Image, long Revision);
+    private sealed record State(SKBitmap? Image, long Revision, TextObject[] Texts);
     public SKColor EraseColor { get; }
     public long HistoryBudget { get; }
-    public long HistoryBytes { get { lock (sync) return undo.Concat(redo).Sum(s => (long)s.Image.ByteCount); } }
+    public long HistoryBytes { get { lock (sync) return undo.Concat(redo).Sum(s => (long)(s.Image?.ByteCount ?? 0)); } }
     public long Revision { get { lock (sync) return revision; } }
     public bool CanUndo { get { lock (sync) return undo.Count > 0; } }
     public bool CanRedo { get { lock (sync) return redo.Count > 0; } }
@@ -69,16 +69,16 @@ public sealed partial class RasterDocument : IDisposable
         if (image.GetPixels() == IntPtr.Zero) { image.Dispose(); throw new OutOfMemoryException(); }
         image.Erase(background); return image;
     }
-    private static void Clear(LinkedList<State> list) { foreach (var s in list) s.Image.Dispose(); list.Clear(); }
+    private static void Clear(LinkedList<State> list) { foreach (var s in list) s.Image?.Dispose(); list.Clear(); }
     private void TrimHistory()
     {
         while (HistoryBytes > HistoryBudget || undo.Count + redo.Count > 100)
         {
             var list = undo.Count > 0 ? undo : redo;
-            var state = list.First!; list.RemoveFirst(); state.Value.Image.Dispose();
+            var state = list.First!; list.RemoveFirst(); state.Value.Image?.Dispose();
         }
     }
-    private void Install(SKBitmap next, bool record = true)
+    private void Install(SKBitmap next, bool record = true, bool clearTexts = false)
     {
         SKBitmap? layer = null; SKCanvas? layerCanvas = null;
         try
@@ -87,9 +87,10 @@ public sealed partial class RasterDocument : IDisposable
             { layer = CreateBitmap(next.Width, next.Height, SKColors.Transparent); layerCanvas = new SKCanvas(layer); }
         }
         catch { layerCanvas?.Dispose(); layer?.Dispose(); next.Dispose(); throw; }
-        if (record) { Clear(redo); undo.AddLast(new State(bitmap, revision)); revision = ++nextRevision; }
+        if (record) { Clear(redo); undo.AddLast(new State(bitmap, revision, CloneTexts())); revision = ++nextRevision; }
         bitmap = next; cachedImage?.Dispose(); cachedImage = null;
         if (layer is not null) { previewCanvas.Dispose(); preview.Dispose(); preview = layer; previewCanvas = layerCanvas!; }
+        if (clearTexts) textObjects.Clear();
         active = false; ClearBrushStroke(); ClearMovePreview(); TrimHistory();
     }
     public bool Undo() => Navigate(undo, redo);
@@ -101,11 +102,20 @@ public sealed partial class RasterDocument : IDisposable
             if (from.Last is not { } node) return false;
             var state = node.Value;
             // Allocate dimension-dependent resources before changing ownership or history.
-            var layer = CreateBitmap(state.Image.Width, state.Image.Height, SKColors.Transparent);
-            SKCanvas layerCanvas;
-            try { layerCanvas = new SKCanvas(layer); } catch { layer.Dispose(); throw; }
-            from.RemoveLast(); to.AddLast(new State(bitmap, revision)); bitmap = state.Image; revision = state.Revision; cachedImage?.Dispose(); cachedImage = null;
-            previewCanvas.Dispose(); preview.Dispose(); preview = layer; previewCanvas = layerCanvas;
+            SKBitmap? layer = null; SKCanvas? layerCanvas = null;
+            if (state.Image is not null)
+            {
+                layer = CreateBitmap(state.Image.Width, state.Image.Height, SKColors.Transparent);
+                try { layerCanvas = new SKCanvas(layer); } catch { layer.Dispose(); throw; }
+            }
+            // A text-only state keeps the same raster; the opposite stack must not own a second reference to it.
+            from.RemoveLast(); to.AddLast(new State(state.Image is null ? null : bitmap, revision, CloneTexts()));
+            if (state.Image is not null)
+            {
+                bitmap = state.Image; cachedImage?.Dispose(); cachedImage = null;
+                previewCanvas.Dispose(); preview.Dispose(); preview = layer!; previewCanvas = layerCanvas!;
+            }
+            SetTextsLocked(state.Texts); revision = state.Revision;
             active = false; ClearBrushStroke(); ClearMovePreview(); TrimHistory(); return true;
         }
     }
@@ -188,7 +198,7 @@ public sealed partial class RasterDocument : IDisposable
             Install(next);
         }
     }
-    public void Render(SKCanvas canvas, float width, float height)
+    public void Render(SKCanvas canvas, float width, float height, Guid? suppressTextId = null)
     {
         lock (sync)
         {
@@ -220,6 +230,7 @@ public sealed partial class RasterDocument : IDisposable
                     else canvas.DrawBitmap(preview, 0, 0, composite);
                 }
                 if (needsLayer) { canvas.Restore(); canvas.Restore(); }
+                DrawTextsLocked(canvas, suppressTextId);
             }
             finally { canvas.Restore(); }
         }

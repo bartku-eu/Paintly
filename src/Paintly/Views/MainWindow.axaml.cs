@@ -67,17 +67,47 @@ public partial class MainWindow : Window
     private void FitCanvas(object? sender,RoutedEventArgs e) => Viewport.FitToView();
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if(e.Handled) { base.OnKeyDown(e); return; }
         if(e.Key==Key.D0 && e.KeyModifiers==KeyModifiers.Control) { Viewport.FitToView(); e.Handled=true; }
-        else if(DataContext is MainViewModel vm && !IsTextEntry(e.Source) && HandleShortcut(vm, e)) e.Handled=true;
+        else if(DataContext is MainViewModel vm && !IsTextEntry(e.Source))
+        {
+            if(HandleCommandShortcut(vm, e) || HandleShortcut(vm, e)) e.Handled=true;
+        }
         base.OnKeyDown(e);
     }
 
     private static bool IsTextEntry(object? source) => source is TextBox or NumericUpDown or ComboBox or AutoCompleteBox;
 
+    /// <summary>Document and clipboard shortcuts. Handled after text editors had their chance, so typing keeps native undo/copy/paste.</summary>
+    private static bool HandleCommandShortcut(MainViewModel vm, KeyEventArgs e)
+    {
+        var m = e.KeyModifiers;
+        if(m == KeyModifiers.None && e.Key == Key.Delete) { if(vm.DeleteCommand.CanExecute(null)) vm.DeleteCommand.Execute(null); return true; }
+        if(m == KeyModifiers.Control)
+        {
+            switch(e.Key)
+            {
+                case Key.N: if(vm.NewCommand.CanExecute(null)) vm.NewCommand.Execute(null); return true;
+                case Key.O: if(vm.OpenCommand.CanExecute(null)) vm.OpenCommand.Execute(null); return true;
+                case Key.S: if(vm.SaveCommand.CanExecute(null)) vm.SaveCommand.Execute(null); return true;
+                case Key.Z: if(vm.UndoCommand.CanExecute(null)) vm.UndoCommand.Execute(null); return true;
+                case Key.Y: if(vm.RedoCommand.CanExecute(null)) vm.RedoCommand.Execute(null); return true;
+                case Key.C: if(vm.CopyCommand.CanExecute(null)) vm.CopyCommand.Execute(null); return true;
+                case Key.X: if(vm.CutCommand.CanExecute(null)) vm.CutCommand.Execute(null); return true;
+                case Key.V: if(vm.PasteCommand.CanExecute(null)) vm.PasteCommand.Execute(null); return true;
+                case Key.A: if(vm.SelectAllCommand.CanExecute(null)) vm.SelectAllCommand.Execute(null); return true;
+                case Key.D: if(vm.DeselectCommand.CanExecute(null)) vm.DeselectCommand.Execute(null); return true;
+            }
+        }
+        if(m == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.S) { if(vm.SaveAsCommand.CanExecute(null)) vm.SaveAsCommand.Execute(null); return true; }
+        if(m == (KeyModifiers.Control | KeyModifiers.Shift) && e.Key == Key.Z) { if(vm.RedoCommand.CanExecute(null)) vm.RedoCommand.Execute(null); return true; }
+        return false;
+    }
+
     private static readonly Dictionary<Key, string> ToolKeys = new()
     {
         [Key.B] = "Pisak", [Key.P] = "Ołówek", [Key.E] = "Gumka", [Key.G] = "Wiadro", [Key.I] = "Pipeta",
-        [Key.T] = "Tekst", [Key.R] = "Figury", [Key.M] = "Zaznaczanie", [Key.H] = "Przesuwanie",
+        [Key.T] = "Tekst", [Key.V] = "Kursor", [Key.R] = "Figury", [Key.M] = "Zaznaczanie", [Key.H] = "Przesuwanie",
     };
 
     public static bool HandleShortcut(MainViewModel vm, KeyEventArgs e)

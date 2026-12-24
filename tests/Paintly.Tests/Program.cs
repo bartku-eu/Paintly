@@ -12,7 +12,7 @@ NativeCore.DisableCoreDumps();
 
 static void Check(bool ok, string label) { if (!ok) throw new Exception(label); Console.WriteLine("PASS " + label); }
 if(args.Contains("--brush-sheet")) { BrushDistinctnessChecks.Sheet(Path.GetFullPath("tests/artifacts")); return; }
-if(args.Contains("--ui")) { Stage5UiChecks.Run(); Console.WriteLine("UI CHECKS PASSED"); return; }
+if(args.Contains("--ui")) { Stage5UiChecks.Run(); TextToolChecks.RunUi(); Console.WriteLine("UI CHECKS PASSED"); return; }
 if(args.Contains("--screenshot")) { ScreenshotMode.Run(Path.GetFullPath("tests/artifacts/ui")); return; }
 if(args.Contains("--performance")) { Stage6Performance.Run(Path.GetFullPath("tests/artifacts"),args.Contains("--baseline")?"baseline":"current"); return; }
 var files = new ImageFileService();
@@ -31,6 +31,7 @@ try
     Stage6Checks.Run();
     CursorAndShapeChecks.Run();
     Stage31Checks.Run();
+    TextModelChecks.Run(temp);
     Stage3Checks.Run(temp);
     await Stage3Checks.RunViewModelAsync(temp);
     foreach (var (width, height) in new[] { (1920,1080), (3840,2160) })

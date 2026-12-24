@@ -25,9 +25,15 @@ public sealed partial class RasterDocument
         lock (sync)
         {
             var next = CreateBitmap(width,height,SKColors.Transparent);
-            try { using var canvas = new SKCanvas(next); using var image = SKImage.FromBitmap(bitmap); canvas.DrawImage(image, new SKRect(0,0,width,height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None)); }
+            bool flatten = textObjects.Count > 0;
+            try
+            {
+                using var source = flatten ? CompositeBitmapLocked() : null;
+                using var canvas = new SKCanvas(next); using var image = SKImage.FromBitmap(source ?? bitmap);
+                canvas.DrawImage(image, new SKRect(0,0,width,height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+            }
             catch { next.Dispose(); throw; }
-            Install(next);
+            Install(next, clearTexts: flatten);
         }
     }
     public void Transform(ImageTransform transform)
@@ -37,8 +43,10 @@ public sealed partial class RasterDocument
             bool quarter = transform is ImageTransform.RotateRight or ImageTransform.RotateLeft;
             int w = quarter ? Height : Width, h = quarter ? Width : Height;
             var next = CreateBitmap(w,h,SKColors.Transparent);
+            bool flatten = textObjects.Count > 0;
             try
             {
+                using var source = flatten ? CompositeBitmapLocked() : null;
                 using var canvas = new SKCanvas(next);
                 switch (transform)
                 {
@@ -48,23 +56,28 @@ public sealed partial class RasterDocument
                     case ImageTransform.FlipHorizontal: canvas.Translate(w,0); canvas.Scale(-1,1); break;
                     case ImageTransform.FlipVertical: canvas.Translate(0,h); canvas.Scale(1,-1); break;
                 }
-                canvas.DrawBitmap(bitmap,0,0);
+                canvas.DrawBitmap(source ?? bitmap,0,0);
             }
             catch { next.Dispose(); throw; }
-            Install(next);
+            Install(next, clearTexts: flatten);
         }
     }
     public SKBitmap Extract(SelectionRegion? selection)
     {
-        lock (sync)
+        lock (sync) return ExtractFrom(bitmap, selection);
+    }
+    private SKBitmap ExtractFrom(SKBitmap source, SelectionRegion? selection)
+    {
+        var bounds = selection?.Bounds(source.Width,source.Height) ?? new SKRectI(0,0,source.Width,source.Height);
+        if (bounds.Width < 1 || bounds.Height < 1) throw new ArgumentException("Zaznaczenie jest puste.");
+        var result = CreateBitmap(bounds.Width,bounds.Height,SKColors.Transparent);
+        try
         {
-            var bounds = selection?.Bounds(Width,Height) ?? new SKRectI(0,0,Width,Height);
-            if (bounds.Width < 1 || bounds.Height < 1) throw new ArgumentException("Zaznaczenie jest puste.");
-            var result = CreateBitmap(bounds.Width,bounds.Height,SKColors.Transparent);
             using var canvas = new SKCanvas(result); canvas.Translate(-bounds.Left,-bounds.Top);
             if (selection is not null) { using var clip = selection.CreatePath(); canvas.ClipPath(clip); }
-            canvas.DrawBitmap(bitmap,0,0); return result;
+            canvas.DrawBitmap(source,0,0); return result;
         }
+        catch { result.Dispose(); throw; }
     }
     public void Delete(SelectionRegion? selection)
     {
@@ -111,7 +124,16 @@ public sealed partial class RasterDocument
         canvas.DrawPath(path,erase); canvas.DrawBitmap(movingPixels,movingBounds.Left+moveX,movingBounds.Top+moveY);
     }
     public void Paste(SKBitmap image, int x, int y) => Edit(canvas => canvas.DrawBitmap(image,x,y),false);
-    public void Crop(SelectionRegion selection) { lock(sync) Install(Extract(selection)); }
+    public void Crop(SelectionRegion selection)
+    {
+        lock(sync)
+        {
+            if(textObjects.Count==0) { Install(Extract(selection)); return; }
+            using var composite=CompositeBitmapLocked();
+            var cropped=ExtractFrom(composite, selection);
+            Install(cropped, clearTexts:true);
+        }
+    }
     // Scanline fill uses a visited bitmap and a stack of spans, rather than a queue of millions of pixels.
     public bool FloodFill(int x,int y,SKColor color,byte opacity,int tolerance)
     {

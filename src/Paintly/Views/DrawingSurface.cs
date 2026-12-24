@@ -59,7 +59,12 @@ public sealed class DrawingSurface : Control
         Unbind(); vm=DataContext as MainViewModel;
         if(vm is not null) { vm.VisualChanged+=InvalidateVisual; vm.CancelInteraction+=Cancel; vm.PropertyChanged+=OptionsChanged; UpdateCursor(); }
     }
-    private void UpdateCursor() => Cursor=ToolCursors.Hidden;
+    private static readonly Cursor ArrowCursor = new(StandardCursorType.Arrow);
+    private static readonly Cursor TextCursor = new(StandardCursorType.Ibeam);
+    private void UpdateCursor()
+    {
+        Cursor = vm?.SelectedTool.Name switch { "Kursor" => ArrowCursor, "Tekst" => TextCursor, _ => ToolCursors.Hidden };
+    }
     private void UpdatePointerAppearance(IPointer input)
     {
         if(input.Type==PointerType.Touch || (pointer is not null && pointer!=input)) return;
@@ -93,6 +98,7 @@ public sealed class DrawingSurface : Control
         base.OnPointerPressed(e);
         UpdatePointerAppearance(e.Pointer);
         if(pointer is not null || Document is null || vm is not { IsBusy:false } model) return;
+        if(model.SelectedTool.Name is "Tekst" or "Kursor") return; // handled by the text overlay layer above the surface
         var properties=e.GetCurrentPoint(this).Properties;
         bool touch=e.Pointer.Type==PointerType.Touch;
         bool secondary=!touch && !properties.IsLeftButtonPressed && properties.IsRightButtonPressed;
@@ -195,11 +201,10 @@ public sealed class DrawingSurface : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        var preview=vm?.IsBusy==false && session is null && (!usingPen || vm.IsTextTool) ? hover : null;
         string? iconPath=vm is null ? null : vm.SelectedTool.Name=="Figury" ? ToolPickers.ShapePaths[(int)vm.Shape] : vm.SelectedTool.Path;
-        if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,preview,vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true,cursorPoint,iconPath));
+        if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true,cursorPoint,iconPath,vm?.EditingTextId));
     }
-    private sealed class RasterOperation(Rect bounds,RasterDocument document,SelectionRegion? selection,SKPoint? hover,string? toolName,ToolOptions? options,bool crop,SKPoint? cursorPoint,string? iconPath) : ICustomDrawOperation
+    private sealed class RasterOperation(Rect bounds,RasterDocument document,SelectionRegion? selection,string? toolName,ToolOptions? options,bool crop,SKPoint? cursorPoint,string? iconPath,Guid? editingTextId) : ICustomDrawOperation
     {
         private readonly int imageWidth=document.Width, imageHeight=document.Height;
         private readonly float imageScale=(float)(bounds.Width/document.Width);
@@ -211,31 +216,13 @@ public sealed class DrawingSurface : Control
         {
             var feature=context.TryGetFeature<ISkiaSharpApiLeaseFeature>(); if(feature is null) return;
             using var lease=feature.Lease(); var canvas=lease.SkCanvas;
-            document.Render(canvas,(float)bounds.Width,(float)bounds.Height);
+            document.Render(canvas,(float)bounds.Width,(float)bounds.Height,editingTextId);
 
             canvas.Save();
             try
             {
                 float scale=(float)bounds.Width/imageWidth;
                 canvas.Scale(scale,(float)bounds.Height/imageHeight);
-                if(hover is { } point && options is not null && toolName=="Tekst")
-                {
-                    canvas.Save();
-                    if(selection is not null) { using var clip=selection.CreatePath(); canvas.ClipPath(clip); }
-                    TextPainter.Draw(canvas,options,point);
-                    var bounds=TextPainter.Measure(options,point);
-                    if(bounds.Width>0 && bounds.Height>0)
-                    {
-                        float pad=4/scale, radius=4/scale;
-                        var field=SKRect.Inflate(bounds,pad,pad);
-                        using var framePaint=new SKPaint { Style=SKPaintStyle.Stroke,IsAntialias=true };
-                        framePaint.Color=new SKColor(12,18,24,200); framePaint.StrokeWidth=2.4f/scale;
-                        canvas.DrawRoundRect(field,radius,radius,framePaint);
-                        framePaint.Color=SKColors.White; framePaint.StrokeWidth=1.1f/scale;
-                        canvas.DrawRoundRect(field,radius,radius,framePaint);
-                    }
-                    canvas.Restore();
-                }
                 if(selection is not null)
                 {
                     using var path=selection.CreatePath();

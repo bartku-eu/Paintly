@@ -79,6 +79,11 @@ public sealed class TextTool : CanvasTool
     {
         if(!string.IsNullOrWhiteSpace(c.Options.Text)) c.Execute(()=>c.Document.Edit(canvas=>TextPainter.Draw(canvas,c.Options,p)));
     }
+}
+/// <summary>Canvas-side behaviour lives in the text overlay; pressing the canvas with this tool never paints pixels.</summary>
+public sealed class CursorTool : CanvasTool
+{
+    public override void Begin(ToolContext c,SKPoint p) { }
 }public sealed class ShapeTool : CanvasTool
 {
     private SKPoint start;
@@ -198,7 +203,7 @@ public static class ToolFactory
     public static ITool Create(string name,ShapeKind shape,bool lasso) => name switch
     {
         "Pisak" => new ClassicBrush(), "Ołówek" => new PencilTool(), "Gumka" => new EraserTool(),
-        "Wiadro" => new BucketTool(), "Pipeta" => new PickerTool(), "Tekst" => new TextTool(),
+        "Kursor" => new CursorTool(), "Wiadro" => new BucketTool(), "Pipeta" => new PickerTool(), "Tekst" => new TextTool(),
         "Figury" when shape==ShapeKind.Polygon => new PolygonTool(), "Figury" when shape==ShapeKind.Curve => new CurveTool(), "Figury" => new ShapeTool(),
         "Zaznaczanie" when lasso => new LassoSelectTool(), "Zaznaczanie" => new RectangleSelectTool(),
         "Kadrowanie" => new CropTool(), "Przesuwanie" => new MoveSelectionTool(),

@@ -24,16 +24,19 @@ public sealed partial class MainViewModel
     public bool IsCropTool => SelectedTool.Name=="Kadrowanie";
     public bool IsShapeTool => SelectedTool.Name=="Figury";
     public bool IsTextTool => SelectedTool.Name=="Tekst";
+    public bool IsCursorTool => SelectedTool.Name=="Kursor";
+    public bool ShowsTextStyle => IsTextTool || IsCursorTool;
     public bool IsBucketTool => SelectedTool.Name=="Wiadro";
     public bool IsBrushTool => SelectedTool.Group=="Rysowanie";
     public bool ShowsSize => IsBrushTool || IsShapeTool;
-    public bool ShowsOpacity => IsBrushTool || IsBucketTool || IsTextTool || IsShapeTool;
+    public bool ShowsOpacity => IsBrushTool || IsBucketTool || ShowsTextStyle || IsShapeTool;
     public bool IsSelectionTool => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie" or "Przesuwanie";
     public bool IsMoveTool => SelectedTool.Name == "Przesuwanie";
     public string ToolHelp => SelectedTool.Name switch
     {
         "Figury" => Localizer.T("Krzywa: końce, potem punkt wygięcia. Wielokąt: klikaj wierzchołki, Enter kończy. Escape anuluje."),
-        "Tekst" => Localizer.T("Wpisz tekst i ustaw podgląd kursorem na płótnie. Kliknięcie zatwierdza tekst."),
+        "Kursor" => Localizer.T("Kliknij pole tekstowe, aby je edytować. Przeciągnij za ramkę, aby przesunąć pole, lub za uchwyt, aby zmienić rozmiar. Delete usuwa zaznaczone pole."),
+        "Tekst" => Localizer.T("Kliknij płótno, aby wstawić pole tekstowe i od razu pisać. Uchwyty zmieniają rozmiar i zawijają tekst."),
         "Zaznaczanie" => Localizer.T("Przeciągnij zaznaczenie. Zmiana narzędzia zachowuje obszar; Escape usuwa zaznaczenie."),
         "Przesuwanie" => Localizer.T("Przeciągnij piksele zaznaczenia. Puszczenie zatwierdza, Escape anuluje."),
         "Kadrowanie" => Localizer.T("Przeciągnij kadr. Ciemny obszar zostanie usunięty. Enter lub Zastosuj zatwierdza, Escape anuluje."),
@@ -76,7 +79,7 @@ public sealed partial class MainViewModel
         RedoCommand=Command(()=>Modify(()=>engine.Redo()),()=>engine.CanRedo);
         CopyCommand=Command(()=>CopyAsync(false)); CutCommand=Command(()=>CopyAsync(true));
         PasteCommand=Command(PasteAsync);
-        DeleteCommand=Command(()=>Modify(()=>engine.Delete(Selection)));
+        DeleteCommand=Command(()=>Modify(()=>engine.Delete(Selection)),()=>HasSelection);
         SelectAllCommand=Command(()=>{ Selection=SelectionRegion.Rectangle(new(0,0),new(engine.Width,engine.Height)); return Task.CompletedTask; });
         DeselectCommand=Command(()=>{ Selection=null; return Task.CompletedTask; },()=>HasSelection);
         CropCommand=Command(()=>Modify(()=>engine.Crop(Selection!),true),()=>HasSelection);
@@ -134,11 +137,24 @@ public sealed partial class MainViewModel
         finally { SetBusy(false); VisualChanged?.Invoke(); }
     }
     public Task ReportErrorAsync(Exception e) => dialogs.ShowErrorAsync(e.Message);
+    private Guid? editingTextId;
+    /// <summary>Text box currently edited by the native overlay; the raster renderer skips it to avoid double drawing.</summary>
+    public Guid? EditingTextId { get => editingTextId; set { if(editingTextId==value) return; editingTextId=value; Changed(); } }
+    /// <summary>Called by the text overlay after live changes (redraw) or a committed text edit (dirty state, undo/redo).</summary>
+    public void NotifyTextChanged(bool committed)
+    {
+        if(committed)
+        {
+            dirty=engine.Revision!=savedRevision;
+            Changed(nameof(IsDirty)); Changed(nameof(DocumentTitle)); RefreshCommands();
+        }
+        VisualChanged?.Invoke();
+    }
     public void Pick(SKColor c) => SelectedColor=new SolidColorBrush(Color.FromRgb(c.Red,c.Green,c.Blue));
     private void ToolChanged()
     {
         CancelInteraction?.Invoke();
-        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
+        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsCursorTool),nameof(ShowsTextStyle),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
         SetStatus(ToolTitle+" · "+ToolHelp);
     }
 }

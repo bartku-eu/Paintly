@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Paintly.Input;
 using Paintly.ViewModels;
 
@@ -18,7 +19,15 @@ public sealed class CanvasViewport : ScrollViewer
     private bool navigating, releasing, transferring;
     protected override Type StyleKeyOverride => typeof(ScrollViewer);
     private MainViewModel? model;
-    private DrawingSurface? Surface => Content as DrawingSurface;
+    private DrawingSurface? Surface => Content as DrawingSurface ?? (Content as Panel)?.Children.OfType<DrawingSurface>().FirstOrDefault();
+    private TextOverlayLayer? Overlay => (Content as Panel)?.Children.OfType<TextOverlayLayer>().FirstOrDefault();
+    private bool IsCanvasSource(object? source)
+    {
+        if (source is not Visual visual || Surface is null) return false;
+        if (ReferenceEquals(visual, Surface)) return true;
+        if (Content is not Panel host) return false;
+        return ReferenceEquals(visual, host) || visual.GetVisualAncestors().Contains(host);
+    }
 
     public CanvasViewport()
     {
@@ -26,7 +35,7 @@ public sealed class CanvasViewport : ScrollViewer
         AddHandler(PointerMovedEvent, Moved, RoutingStrategies.Tunnel, true);
         AddHandler(PointerReleasedEvent, Released, RoutingStrategies.Tunnel, true);
         AddHandler(PointerCaptureLostEvent, CaptureLost, RoutingStrategies.Bubble, true);
-        AddHandler(KeyDownEvent, (_, e) => { if(e.Key==Key.Escape) CancelInput(); }, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, (_, e) => { if(e.Key==Key.Escape && Overlay?.HasActiveText != true) CancelInput(); }, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) => Bind();
         AttachedToVisualTree += (_, _) => Bind();
         DetachedFromVisualTree += (_, _) => { CancelInput(); if(model is not null) model.CancelInteraction-=CancelInput; model=null; };
@@ -55,11 +64,12 @@ public sealed class CanvasViewport : ScrollViewer
             rejected[e.Pointer.Id]=e.Pointer; e.Pointer.Capture(this); e.Handled=true; return;
         }
         contacts[e.Pointer.Id]=new(e.Pointer,e.GetPosition(this));
-        if(contacts.Count>=2 || !model.DrawWithTouch || e.Source is not DrawingSurface || navigating)
+        bool textInteraction = model.SelectedTool.Name is "Tekst" or "Kursor";
+        if(contacts.Count>=2 || (!model.DrawWithTouch && !textInteraction) || !IsCanvasSource(e.Source) || navigating)
         {
             bool wasNavigating=navigating; navigating=true;
             transferring=true;
-            try { Surface?.CancelInput(); foreach(var contact in contacts.Values) contact.Pointer.Capture(this); }
+            try { Surface?.CancelInput(); Overlay?.CommitAndDeselect(); foreach(var contact in contacts.Values) contact.Pointer.Capture(this); }
             finally { transferring=false; }
             if(!wasNavigating || contacts.Count<=2) Rebase();
             e.Handled=true;
@@ -134,7 +144,7 @@ public sealed class CanvasViewport : ScrollViewer
         contacts.Clear(); rejected.Clear(); navigating=false;
         foreach(var pointer in pointers) Release(pointer);
     }
-    public void CancelInput() { CancelTouches(); Surface?.CancelInput(); if(policy.PenDown) policy.ReleasePen(Now); }
+    public void CancelInput() { CancelTouches(); Surface?.CancelInput(); Overlay?.CommitAndDeselect(); if(policy.PenDown) policy.ReleasePen(Now); }
     public void FitToView()
     {
         CancelInput();

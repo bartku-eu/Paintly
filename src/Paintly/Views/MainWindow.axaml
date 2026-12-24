@@ -1,19 +1,4 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:chrome="using:Avalonia.Controls.Chrome" xmlns:vm="using:Paintly.ViewModels" xmlns:m="using:Paintly.Models" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.MainWindow" x:DataType="vm:MainViewModel" Background="{DynamicResource ShellBrush}" WindowDecorations="BorderOnly" ExtendClientAreaToDecorationsHint="True" Title="Paintly" Width="1240" Height="820" MinWidth="720" MinHeight="560">
-  <Window.KeyBindings>
-   <KeyBinding Gesture="Ctrl+N" Command="{Binding NewCommand}"/>
-   <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}"/>
-   <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}"/>
-   <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}"/>
-   <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}"/>
-   <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}"/>
-   <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}"/>
-   <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyCommand}"/>
-   <KeyBinding Gesture="Ctrl+X" Command="{Binding CutCommand}"/>
-   <KeyBinding Gesture="Ctrl+V" Command="{Binding PasteCommand}"/>
-   <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectAllCommand}"/>
-   <KeyBinding Gesture="Ctrl+D" Command="{Binding DeselectCommand}"/>
-   <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}"/>
-  </Window.KeyBindings>
   <Grid RowDefinitions="Auto,*,42">
    <Border chrome:WindowDecorationProperties.ElementRole="TitleBar" Background="{DynamicResource ShellBrush}" Padding="12,0,6,0" Height="42" BorderBrush="#35657180" BorderThickness="0,0,0,1">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
@@ -54,7 +39,10 @@
     <Grid Grid.Column="1" RowDefinitions="Auto,*" Background="{DynamicResource WorkspaceBrush}">
      <Grid Margin="20,8,12,8" ColumnDefinitions="*,Auto"><TextBlock Text="{Binding DocumentTitle}" FontWeight="Medium" VerticalAlignment="Center"/><Button Grid.Column="1" Classes="subtle" Padding="10,0" FontSize="12" VerticalAlignment="Center" Click="FitCanvas" ToolTip.Tip="{loc:L Dopasuj płótno do okna (Ctrl+0)}" AutomationProperties.Name="{loc:L Cały obraz}"><StackPanel Classes="buttonContent"><Path Classes="glyph" Data="M5,9 L5,6 C5,5.4 5.4,5 6,5 L9,5 M15,5 L18,5 C18.6,5 19,5.4 19,6 L19,9 M19,15 L19,18 C19,18.6 18.6,19 18,19 L15,19 M9,19 L6,19 C5.4,19 5,18.6 5,18 L5,15" Width="14" Height="14"/><TextBlock Text="{loc:L Cały obraz}" VerticalAlignment="Center"/></StackPanel></Button></Grid>
      <local:CanvasViewport x:Name="Viewport" Grid.Row="1" BringIntoViewOnFocusChange="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="28">
-      <local:DrawingSurface Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" Document="{Binding Engine}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Płótno do rysowania"/>
+      <Grid x:Name="CanvasHost" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" HorizontalAlignment="Center" VerticalAlignment="Center">
+       <local:DrawingSurface x:Name="DrawingSurface" Document="{Binding Engine}" AutomationProperties.Name="Płótno do rysowania"/>
+       <local:TextOverlayLayer x:Name="TextOverlay"/>
+      </Grid>
      </local:CanvasViewport>
     </Grid>
     <Border x:Name="SettingsPanel" Grid.Column="2" Width="240" Background="{DynamicResource WorkspaceBrush}" Padding="10,10,0,10"><local:ToolSettingsView/></Border>

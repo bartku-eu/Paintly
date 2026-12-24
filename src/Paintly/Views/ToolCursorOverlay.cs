@@ -20,7 +20,7 @@ public static class ToolCursorOverlay
     {
         float scale = imageWidth > 0 ? (float)(bounds.Width / imageWidth) : 1f;
         float cx = (float)bounds.X + docPoint.X * scale, cy = (float)bounds.Y + docPoint.Y * scale;
-        if (toolName == "Tekst")
+        if (toolName is "Tekst" or "Kursor")
             return new ToolCursorLayout(ToolCursorShape.None, new SKPoint(cx, cy), 0, SKRect.Empty, 0);
         var preset = BrushCatalog.Find(toolName);
         bool brush = toolName == "Gumka" || preset is not null;

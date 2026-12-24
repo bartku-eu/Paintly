@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Paintly.Services;
@@ -26,8 +27,18 @@ static class ScreenshotMode
         window.MouseMove(new Point(640, 420)); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "cursor-crosshair.png"));
         vm.SelectedTool = vm.Tools.First(t => t.Name == "Tekst"); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-        window.MouseMove(new Point(600, 390)); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
+        var textOverlay = window.GetVisualDescendants().OfType<TextOverlayLayer>().First();
+        var fieldPoint = textOverlay.TranslatePoint(new Point(110, 80), window)!.Value;
+        window.MouseDown(fieldPoint, MouseButton.Left); window.MouseUp(fieldPoint, MouseButton.Left); Dispatcher.UIThread.RunJobs();
+        window.KeyTextInput("Przykładowy tekst do edycji"); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "cursor-text.png"));
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Dispatcher.UIThread.RunJobs();
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Kursor"); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        textOverlay = window.GetVisualDescendants().OfType<TextOverlayLayer>().First();
+        var selectPoint = textOverlay.TranslatePoint(new Point(115, 85), window)!.Value;
+        window.MouseDown(selectPoint, MouseButton.Left); window.MouseUp(selectPoint, MouseButton.Left); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "text-kursor.png"));
         vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak"); vm.BrushSize = 24;
         window.MouseMove(new Point(620, 800)); window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;

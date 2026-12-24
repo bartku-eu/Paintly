@@ -27,7 +27,7 @@ public sealed class ImageFileService
     {
         string extension=Path.GetExtension(path).ToLowerInvariant();
         if(extension is not (".png" or ".jpg" or ".jpeg" or ".bmp" or ".webp")) throw new ArgumentException(Localizer.T("Obsługiwane formaty: PNG, JPG, BMP i WebP."));
-        using var snapshot=document.Snapshot();
+        using var snapshot=document.CompositeSnapshot();
         SKBitmap? flattened=null;
         try
         {

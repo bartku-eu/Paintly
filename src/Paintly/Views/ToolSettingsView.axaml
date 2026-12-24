@@ -28,8 +28,7 @@
      <CheckBox Content="{loc:L Wypełnienie kolorem konturu}" IsChecked="{Binding FillShape}"/>
     </StackPanel>
 
-    <StackPanel IsVisible="{Binding IsTextTool}" Spacing="6">
-     <TextBox Text="{Binding Text}" AcceptsReturn="True" MinHeight="60" PlaceholderText="{loc:L 'Wpisz tekst, potem kliknij płótno'}" AutomationProperties.Name="{loc:L Tekst}"/>
+    <StackPanel IsVisible="{Binding ShowsTextStyle}" Spacing="6">
      <TextBox Text="{Binding FontFamily}" PlaceholderText="{loc:L Segoe UI}" AutomationProperties.Name="{loc:L Czcionka}"/>
      <StackPanel Orientation="Horizontal" Spacing="6">
       <NumericUpDown Minimum="6" Maximum="300" Value="{Binding FontSize}" Width="110" AutomationProperties.Name="{loc:L Wielkość czcionki (px)}"/>
