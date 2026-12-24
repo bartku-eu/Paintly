@@ -24,6 +24,7 @@ public sealed class DrawingSurface : Control
     private string? toolKey;
     private MainViewModel? vm;
     private SKPoint? hover;
+    private SKPoint? cursorPoint;
     private bool deferredTouchAction;
     private bool usingPen;
     private readonly DispatcherTimer airbrushTimer = new() { Interval=TimeSpan.FromMilliseconds(33) };
@@ -36,7 +37,7 @@ public sealed class DrawingSurface : Control
     }
     public DrawingSurface()
     {
-        ClipToBounds=true; Focusable=true; Cursor=new Cursor(StandardCursorType.Cross);
+        ClipToBounds=true; Focusable=true; Cursor=ToolCursors.Hidden;
         airbrushTimer.Tick+=(_,_)=>
         {
             if(pointer is null || session is null || vm?.IsBusy!=false) { airbrushTimer.Stop(); return; }
@@ -58,10 +59,7 @@ public sealed class DrawingSurface : Control
         Unbind(); vm=DataContext as MainViewModel;
         if(vm is not null) { vm.VisualChanged+=InvalidateVisual; vm.CancelInteraction+=Cancel; vm.PropertyChanged+=OptionsChanged; UpdateCursor(); }
     }
-    private void UpdateCursor()
-    {
-        if(vm is not null) Cursor=usingPen || vm.IsTextTool ? ToolCursors.Hidden : ToolCursors.Get(vm.SelectedTool);
-    }
+    private void UpdateCursor() => Cursor=ToolCursors.Hidden;
     private void UpdatePointerAppearance(IPointer input)
     {
         if(input.Type==PointerType.Touch || (pointer is not null && pointer!=input)) return;
@@ -72,13 +70,14 @@ public sealed class DrawingSurface : Control
         UpdateCursor();
         InvalidateVisual();
     }
-    private void OptionsChanged(object? sender,PropertyChangedEventArgs e) { if(e.PropertyName==nameof(MainViewModel.SelectedTool)) UpdateCursor(); InvalidateVisual(); }
+    private void OptionsChanged(object? sender,PropertyChangedEventArgs e) { UpdateCursor(); RequestRender(); }
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
         UpdatePointerAppearance(e.Pointer);
+        if (Document is not null && e.Pointer.Type != PointerType.Touch) { cursorPoint = Position(e); RequestRender(); }
     }
-    protected override void OnPointerExited(PointerEventArgs e) { hover=null; InvalidateVisual(); base.OnPointerExited(e); }
+    protected override void OnPointerExited(PointerEventArgs e) { hover=null; cursorPoint=null; RequestRender(); base.OnPointerExited(e); }
     public static SKPoint ToDocument(double x,double y,double viewWidth,double viewHeight,int imageWidth,int imageHeight)
         => new((float)(x*imageWidth/viewWidth),(float)(y*imageHeight/viewHeight));
     private SKPoint Position(PointerEventArgs e)
@@ -106,6 +105,7 @@ public sealed class DrawingSurface : Control
             string key=$"{name}:{model.Shape}:{model.Lasso}";
             if(key!=toolKey) { Cancel(); tool=ToolFactory.Create(name,model.Shape,model.Lasso); toolKey=key; }
             session=Context(model,e.Pointer.Type==PointerType.Pen && tool is BrushTool,secondary); var p=Position(e);
+            cursorPoint=touch?null:p;
             session.Pressure=PointerPolicy.Pressure(properties.Pressure,e.Pointer.Type==PointerType.Pen,session.Options.UsePenPressure);
             deferredTouchAction=touch && tool is BucketTool or PickerTool or TextTool;
             if(deferredTouchAction) { pointer=e.Pointer; pointer.Capture(this); }
@@ -127,8 +127,11 @@ public sealed class DrawingSurface : Control
         UpdatePointerAppearance(e.Pointer);
         if(Document is null || vm?.IsBusy!=false) return;
         if(e.Pointer.Type==PointerType.Touch && pointer!=e.Pointer) return;
+        bool touch=e.Pointer.Type==PointerType.Touch;
+        var pointerPos=Position(e);
+        cursorPoint=touch?null:pointerPos;
         bool penEraser=e.Pointer.Type==PointerType.Pen && (e.Properties.IsEraser || e.Properties.IsInverted);
-        hover=session is null && !penEraser ? Position(e) : null;
+        hover=session is null && !touch && !penEraser ? pointerPos : null;
         RequestRender();
         if(session is null) return;
         if(pointer!=e.Pointer && tool is not PolygonTool { Pending:true } && tool is not CurveTool { Pending:true }) return;
@@ -154,6 +157,7 @@ public sealed class DrawingSurface : Control
         if(pointer!=e.Pointer || session is null) return;
         airbrushTimer.Stop();
         var captured=pointer; pointer=null; captured.Capture(null);
+        if (e.Pointer.Type != PointerType.Touch && Document is not null) cursorPoint = Position(e);
         try
         {
             // Pen release commonly reports pressure zero; keep the last contact pressure.
@@ -191,12 +195,14 @@ public sealed class DrawingSurface : Control
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        var preview=vm?.IsBusy==false && session is null && (!usingPen || vm.IsTextTool)?hover:null;
-        if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,preview,vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true));
+        var preview=vm?.IsBusy==false && session is null && (!usingPen || vm.IsTextTool) ? hover : null;
+        string? iconPath=vm is null ? null : vm.SelectedTool.Name=="Figury" ? ToolPickers.ShapePaths[(int)vm.Shape] : vm.SelectedTool.Path;
+        if(Document is { } document) context.Custom(new RasterOperation(new Rect(Bounds.Size),document,vm?.Selection,preview,vm?.SelectedTool.Name,vm?.Options,vm?.IsCropTool==true,cursorPoint,iconPath));
     }
-    private sealed class RasterOperation(Rect bounds,RasterDocument document,SelectionRegion? selection,SKPoint? hover,string? toolName,ToolOptions? options,bool crop) : ICustomDrawOperation
+    private sealed class RasterOperation(Rect bounds,RasterDocument document,SelectionRegion? selection,SKPoint? hover,string? toolName,ToolOptions? options,bool crop,SKPoint? cursorPoint,string? iconPath) : ICustomDrawOperation
     {
         private readonly int imageWidth=document.Width, imageHeight=document.Height;
+        private readonly float imageScale=(float)(bounds.Width/document.Width);
         public Rect Bounds=>bounds;
         public bool HitTest(Point p)=>bounds.Contains(p);
         public bool Equals(ICustomDrawOperation? other)=>false;
@@ -212,34 +218,29 @@ public sealed class DrawingSurface : Control
             {
                 float scale=(float)bounds.Width/imageWidth;
                 canvas.Scale(scale,(float)bounds.Height/imageHeight);
-                if(hover is { } point && options is not null)
+                if(hover is { } point && options is not null && toolName=="Tekst")
                 {
-                    if(toolName=="Tekst")
-                    {
-                        canvas.Save();
-                        if(selection is not null) { using var clip=selection.CreatePath(); canvas.ClipPath(clip); }
-                        TextPainter.Draw(canvas,options,point); canvas.Restore();
-                    }
-                    if(toolName is not null && (toolName=="Gumka" || BrushCatalog.Find(toolName) is not null))
-                    {
-                        float radius=(toolName=="Ołówek"?Math.Min(options.Size,8):options.Size)/2;
-                        using var outline=new SKPaint { Style=SKPaintStyle.Stroke,IsAntialias=true,Color=SKColors.White,StrokeWidth=3/scale };
-                        canvas.DrawCircle(point,radius,outline); outline.Color=SKColors.Black; outline.StrokeWidth=1/scale; canvas.DrawCircle(point,radius,outline);
-                    }
+                    canvas.Save();
+                    if(selection is not null) { using var clip=selection.CreatePath(); canvas.ClipPath(clip); }
+                    TextPainter.Draw(canvas,options,point); canvas.Restore();
                 }
-                if(selection is null) return;
-                using var path=selection.CreatePath();
-                if(crop)
+                if(selection is not null)
                 {
-                    canvas.Save(); canvas.ClipPath(path,SKClipOperation.Difference,true);
-                    using var dim=new SKPaint { Color=new SKColor(0,0,0,150) }; canvas.DrawRect(0,0,imageWidth,imageHeight,dim); canvas.Restore();
+                    using var path=selection.CreatePath();
+                    if(crop)
+                    {
+                        canvas.Save(); canvas.ClipPath(path,SKClipOperation.Difference,true);
+                        using var dim=new SKPaint { Color=new SKColor(0,0,0,150) }; canvas.DrawRect(0,0,imageWidth,imageHeight,dim); canvas.Restore();
+                    }
+                    using var paint=new SKPaint { Style=SKPaintStyle.Stroke, StrokeWidth=1.5f/scale, Color=SKColors.White, IsAntialias=true };
+                    canvas.DrawPath(path,paint);
+                    using var dash=SKPathEffect.CreateDash([5/scale,5/scale],0);
+                    paint.Color=SKColors.Black; paint.PathEffect=dash; canvas.DrawPath(path,paint);
                 }
-                using var paint=new SKPaint { Style=SKPaintStyle.Stroke, StrokeWidth=1.5f/scale, Color=SKColors.White, IsAntialias=true };
-                canvas.DrawPath(path,paint);
-                using var dash=SKPathEffect.CreateDash([5/scale,5/scale],0);
-                paint.Color=SKColors.Black; paint.PathEffect=dash; canvas.DrawPath(path,paint);
             }
             finally { canvas.Restore(); }
+            if(cursorPoint is { } cursor && options is not null && toolName is not null && !string.IsNullOrWhiteSpace(toolName))
+                ToolCursorOverlay.Draw(canvas,ToolCursorOverlay.Compute(bounds,imageWidth,imageHeight,cursor,options,toolName),iconPath);
         }
     }
 }

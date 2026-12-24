@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261224006)
+# Zrzuty ekranu Paintly — Beta (Build 261224008)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 

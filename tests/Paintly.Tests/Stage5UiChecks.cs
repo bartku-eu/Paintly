@@ -95,7 +95,6 @@ static class Stage5UiChecks
                 if(phase==2) target.RaiseEvent(new PointerReleasedEventArgs(target,pen,window,point,0,props,KeyModifiers.None,MouseButton.Left));
                 if(pump) Dispatcher.UIThread.RunJobs();
             }
-            var mouseCursor=surface.Cursor;
             var firstPoint=new Point(260,295);
             var secondPoint=new Point(440,295);
             Pen(0,firstPoint,1,pump:false); Pen(2,new(300,295),0,pump:false);
@@ -108,13 +107,12 @@ static class Stage5UiChecks
 
             using var hiddenCursor=new Cursor(StandardCursorType.None);
             Pen(1,new(250,330),0);
-            Check(surface.Cursor?.ToString()==hiddenCursor.ToString() && !ReferenceEquals(surface.Cursor,mouseCursor),
-                "pen hover hides the drawing cursor");
+            Check(surface.Cursor?.ToString()==hiddenCursor.ToString(),"the OS cursor stays hidden over the canvas (custom overlay is drawn instead)");
             vm.SelectedTool=vm.Tools.First(t=>t.Name=="Ołówek");
-            Check(surface.Cursor?.ToString()==hiddenCursor.ToString(),"changing tools with a pen keeps the cursor hidden");
+            Check(surface.Cursor?.ToString()==hiddenCursor.ToString(),"changing tools keeps the OS cursor hidden");
             vm.SelectedTool=vm.Tools.First(t=>t.Name=="Pisak");
             window.MouseMove(new(260,330));
-            Check(ReferenceEquals(surface.Cursor,mouseCursor),"mouse movement restores the tool cursor");
+            Check(surface.Cursor?.ToString()==hiddenCursor.ToString(),"mouse movement also uses the overlay cursor");
             Pen(0,new(250,330),.1f); Pen(1,new(500,330),1);
             Check(vm.Engine.HasStroke,"pen pointer routes through the real pressure drawing path");
             double beforeTouchZoom=vm.Zoom; var beforeTouchOffset=viewport.Offset;

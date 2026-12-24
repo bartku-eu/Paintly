@@ -14,6 +14,35 @@ static class CursorAndShapeChecks
             Check(Enumerable.Range(0,40).Any(x => Enumerable.Range(0,40).Any(y => image.GetPixel(x,y).Alpha > 200)),
                 "cursor renders visible artwork: "+name);
         }
+        var overlayBounds = new Avalonia.Rect(0, 0, 1920, 1280);
+        var pitch = new ToolOptions(SKColors.Blue, 24, 255, ShapeKind.Rectangle, false, 32, "", "Segoe UI", 20, false, false);
+        var ring = ToolCursorOverlay.Compute(overlayBounds, 1920, 1280, new SKPoint(400, 300), pitch, "Pisak");
+        Check(ring.Shape == ToolCursorShape.BrushRing && Math.Abs(ring.Radius - 12f) < .01f && ring.IconRect.Left > ring.Center.X + ring.Radius,
+            "brush cursor ring matches tool thickness and icon sits bottom-right outside the ring");
+        var pencil = ToolCursorOverlay.Compute(overlayBounds, 1920, 1280, new SKPoint(10, 10), pitch with { Size = 40 }, "Ołówek");
+        Check(Math.Abs(pencil.EffectiveSize - 8f) < .01f && Math.Abs(pencil.Radius - 4f) < .01f, "pencil cursor honours its 8 px limit");
+        var zoomed = ToolCursorOverlay.Compute(new Avalonia.Rect(0, 0, 672, 448), 1920, 1280, new SKPoint(400, 300), pitch, "Pisak");
+        Check(Math.Abs(zoomed.Radius - 4.2f) < .05f, "brush cursor ring scales with view zoom");
+        var tiny = ToolCursorOverlay.Compute(new Avalonia.Rect(0, 0, 192, 128), 1920, 1280, new SKPoint(10, 10), pitch with { Size = 4 }, "Pisak");
+        Check(tiny.Radius >= 3f, "tiny brush ring keeps a visible minimum radius");
+        var bucket = ToolCursorOverlay.Compute(overlayBounds, 1920, 1280, new SKPoint(50, 60), pitch, "Wiadro");
+        Check(bucket.Shape == ToolCursorShape.Crosshair && bucket.IconRect.Left > bucket.Center.X + 8, "non-brush tools use a crosshair with the tool icon bottom-right");
+        using (var overlay = new SKBitmap(120, 100))
+        {
+            using (var canvas = new SKCanvas(overlay))
+            {
+                canvas.Clear(new SKColor(40, 80, 120));
+                ToolCursorOverlay.Draw(canvas, ring, null);
+            }
+            Check(overlay.GetPixel(40, 18).Alpha > 0 && overlay.GetPixel(40, 20).Alpha == 255, "overlay paints the ring outline and exact centre dot");
+            using var cross = new SKBitmap(120, 100);
+            using (var canvas = new SKCanvas(cross))
+            {
+                canvas.Clear(new SKColor(40, 80, 120));
+                ToolCursorOverlay.Draw(canvas, bucket with { Center = new SKPoint(40, 40), IconRect = new SKRect(52, 52, 68, 68) }, "M3,3 L20,20");
+            }
+            Check(cross.GetPixel(40, 40).Alpha == 255 && cross.GetPixel(40, 34).Alpha > 0, "overlay paints the crosshair and centre dot");
+        }
         Check(ShapeCatalog.Items.Count==Enum.GetValues<ShapeKind>().Length,"shape picker and renderer catalogue stay aligned");
         for(int i=0;i<ShapeCatalog.Items.Count;i++) Check((int)ShapeCatalog.Items[i].Kind==i,"shape catalogue index "+i);
         foreach(var shape in ShapeCatalog.Items.Skip(8))

@@ -19,6 +19,14 @@ static class ScreenshotMode
         var window = new MainWindow { DataContext = vm, Width = 1240, Height = 820 };
         window.Show(); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-dark.png"));
+        vm.BrushSize = 80; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        window.MouseMove(new Point(600, 390)); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "cursor-brush.png"));
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Wiadro"); vm.BrushSize = 24; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        window.MouseMove(new Point(640, 420)); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
+        Capture(window, Path.Combine(directory, "cursor-crosshair.png"));
+        vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak"); vm.BrushSize = 24;
+        window.MouseMove(new Point(620, 800)); window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); Dispatcher.UIThread.RunJobs();
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-light.png"));
