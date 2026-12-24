@@ -4,7 +4,7 @@ Aktualizacja z 05.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Wersja: **0.4.0-beta.1** (kontynuacja linii 0.1.x; wcześniejsze etykiety „RC” dla 0.1.1 zostały znormalizowane do fazy Beta bez resetowania numeru).
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261224006** (`Beta · Build 261224006`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -12,7 +12,7 @@ Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało
 - assety w `assets/` (`icons/paintly.ico`, `images/logo.png`, `icon.png` dla OpenCode);
 - skrypty i materiały pakowania w `tools/`;
 - testy w `tests/Paintly.Tests` zamiast `tests/Paintly.Checks`;
-- paczka rozwojowa jako folder `artifacts/Paintly-<wersja>/` bez `App/` i bez ZIP-a (w `artifacts/` zachowywane są 3 najnowsze buildy);
+- lokalne kopie testowe jako foldery `artifacts/Paintly-Beta-<BuildID>/` bez `App/` i bez ZIP-a (zachowywane 3 najnowsze); pakiety milowe dopiero w `Releases/Paintly-Beta-<BuildID>/` po zgodzie;
 - EXE, biblioteki i pliki runtime w katalogu głównym paczki, branding w `assets/`, instrukcja, notices i licencje obok;
 - skrót `Paintly.lnk` w folderze paczki, wskazujący `Paintly.exe`.
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-0.4.0-beta.1/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez `tools/Publish-Windows.ps1` na Windows.
+- Paczka `artifacts/Paintly-Beta-261224006/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -57,3 +57,16 @@ Zaplanowane na następny etap (Beta — zgodność ze standardem):
 ## Zasada publikacji
 
 Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela należy sprawdzić `git status` i diff, utworzyć commit opisujący etap, wykonać push do prywatnego repozytorium i zweryfikować wynik. Dopiero potem rozpoczyna się następny etap. Osobne polecenie właściciela o zapisie na GitHub również upoważnia do publikacji.
+
+
+## Historia incydentu core dump (21–24.12.2026)
+
+- 21–22.12.2026 w katalogu głównym powstawały pliki `core.<pid>` (32 pliki, ~8,3 GB) przy iteracyjnych uruchomieniach testów.
+- Przyczyna ustalona bez backtrace: nieudane przebiegi testów kończyły się nieobsłużonym wyjątkiem (`Unhandled exception`) → `abort()` (SIGABRT, kod 134), a `ulimit -c` był `unlimited` i `core_pattern=core`. Pełny zestaw uruchamia proces główny + proces `--ui`, więc nieudany przebieg zostawiał parę dumpów. Udane przebiegi (również z `--screenshot`) nie tworzą `core.*`.
+- 24.12.2026: `tests/Paintly.Tests/Program.cs` ustawia `RLIMIT_CORE=0` (z wyjątkiem jawnego `PAINTLY_ALLOW_CORE=1` do diagnostyki poza repo), usunięto zaległe dumpy; skrypty budujące korzystają z `--no-build` po kompilacji. Pełny zestaw i tryby `--ui`, `--screenshot`, `--brush-sheet`, `--performance` przechodzą bez powstawania `core.*`.
+
+## Historia zmian nazewnictwa (24.12.2026)
+
+- Wprowadzono Build ID `YYMMDDNNN` i `build-state.json`; `tools/Build.ps1` alokuje ID przed kompilacją, buduje z `/p:BuildId` i `/p:Phase` oraz aktualizuje lokalną kopię w `artifacts/Paintly-Beta-<BuildID>/`. Pierwsze nieudane kompilacje zużyły ID 261224001–261224003; pierwszy poprawny build to 261224004, finalny 261224006.
+- About pokazuje `Beta` i `Build <BuildID>`.
+- Dodano: kolory specjalne (złoty z brokatem, tęcza/gradient), paletę 48 kolorów, okrągłe kafelki szybkiej palety, opcję kanału Alpha w przesuwaniu, okrągłe ikony kursora zgodne z paskiem, popup ustawień pod zębatką, niższe belki, ikonowe przyciski plików, listę akcji obrazu w sidebarze, wyśrodkowany nagłówek „Narzędzia”.

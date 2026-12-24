@@ -49,6 +49,10 @@ static class ScreenshotMode
         about.Show(); about.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(about, Path.Combine(directory, "about.png"));
         about.Close();
+        var settingsPopup = new ChromeDialog(window, "Ustawienia", new SettingsView { DataContext = vm }, 420, 660);
+        settingsPopup.Show(); settingsPopup.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        Capture(settingsPopup, Path.Combine(directory, "settings-popup.png"));
+        settingsPopup.Close();
         var dialog = new ChromeDialog(window, "Ustawienia", new ToolSettingsView { DataContext = vm, Margin = new Thickness(12) }, 340, Math.Min(650, window.Height * .9));
         dialog.Show(); dialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(dialog, Path.Combine(directory, "settings.png"));
@@ -76,7 +80,7 @@ static class ScreenshotMode
         DockPanel.SetDock(pickerActions, Dock.Bottom);
         pickerBody.Children.Add(pickerActions);
         pickerBody.Children.Add(new ScrollViewer { Content = new StackPanel { Margin = new Thickness(18, 16, 18, 0), Children = { pickerView } }, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
-        var colorDialog = new ChromeDialog(window, "Kolor", pickerBody, 380, 740);
+        var colorDialog = new ChromeDialog(window, "Kolor", pickerBody, 380, 780);
         colorDialog.Show(); colorDialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(colorDialog, Path.Combine(directory, "color-picker.png"));
         colorDialog.Close();
@@ -90,14 +94,6 @@ static class ScreenshotMode
         darkBrushes.Show(); darkBrushes.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(darkBrushes, Path.Combine(directory, "brushes-dark.png"));
         darkBrushes.Close();
-        if (window.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Menu aplikacji") is { Flyout: MenuFlyout menuFlyout } menuButton)
-        {
-            menuFlyout.ShowAt(menuButton); Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(400); Dispatcher.UIThread.RunJobs();
-            if (TopLevel.GetTopLevel(menuFlyout.Popup.Child) is { } menuPopup)
-                Capture(menuPopup, Path.Combine(directory, "menu.png"));
-            menuFlyout.Hide(); Dispatcher.UIThread.RunJobs();
-        }
         window.Width = 1240; window.Height = 560; vm.SelectedTool = vm.Tools.First(t => t.Name == "Figury"); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         var panelScroll = window.GetVisualDescendants().OfType<ToolSettingsView>().First().GetVisualDescendants().OfType<ScrollViewer>().First();
         panelScroll.Classes.Add("scrolling"); panelScroll.Offset = new Vector(0, 40); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();

@@ -11,7 +11,7 @@
 - **Problem being solved:** A compact local painting tool that handles mouse, pen and touch input, including pen pressure, palm rejection and canvas gestures, without cloud services or accounts.
 - **Target users:** The owner, working locally on Windows (including a Surface Go 2 with pen); no multi-user or server scenario.
 - **Owner's intended use:** Personal drawing, annotation and image editing on Windows tablets and desktops.
-- **Starting version:** `0.2.0-beta.1` — continues the existing project version line from `0.1.2`. Earlier informal "RC" labels are normalised to the Beta phase; no version number is reset.
+- **Starting version / phase:** project is in **Beta**; pre-RTM builds use the project Build ID `YYMMDDNNN` (`Beta · Build <BuildID>`) and no `0.x` product version. Retired historical labels `0.2.0-beta.1`/`0.4.0-beta.1` are superseded by `Release.md`.
 - **Branding/logo supplied:** Yes. New Paintly icon set supplied in `/workspace/Projects/Icons`; canonical files are kept in `assets/`.
 - **Reference applications/products:** OneNote (pen latency comparison), classic raster image editors.
 
@@ -276,7 +276,7 @@ Do not invent URLs or clickable destinations.
 ## 10. Platforms and deployment
 
 - **Development environment:** Windows 11 is the target development and verification environment. Current automation runs on Linux; this is a documented limitation, not a claim of native Windows verification.
-- **Development-stage package:** Windows x64, Release, framework-dependent, folder `artifacts/Paintly-<Version>/` with `Paintly.exe` at the package root; the build script keeps only the three newest builds in `artifacts/`.
+- **Development-stage local build copy:** Windows x64, Release, framework-dependent, folder `artifacts/Paintly-Beta-<BuildID>/` with `Paintly.exe` at the package root; the build script keeps only the three newest test copies in `artifacts/` (not official releases). Approved milestone packages use `Releases/Paintly-Beta-<BuildID>/` per `Release.md`.
 - **RTM targets:** To be selected by the owner; Windows is the current focus, Linux is not yet approved.
 - **RTM deployment variants:** To be selected at RC/RTM per `Release.md`.
 - **Other architectures/platforms:** None approved.

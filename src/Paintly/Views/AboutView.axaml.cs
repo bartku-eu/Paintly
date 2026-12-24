@@ -9,7 +9,7 @@ public partial class AboutView : UserControl
     {
         InitializeComponent();
         Logo.Source = RuntimeAssets.LoadLogo();
-        VersionText.Text = Localizer.F("Wersja {0}", AppInfo.Version);
-        BuildText.Text = Localizer.F("Build {0}", AppInfo.Build);
+        VersionText.Text = AppInfo.Phase;
+        BuildText.Text = Localizer.F("Build {0}", AppInfo.BuildId);
     }
 }

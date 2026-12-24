@@ -29,6 +29,7 @@ public sealed partial class MainViewModel
     public bool ShowsSize => IsBrushTool || IsShapeTool;
     public bool ShowsOpacity => IsBrushTool || IsBucketTool || IsTextTool || IsShapeTool;
     public bool IsSelectionTool => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie" or "Przesuwanie";
+    public bool IsMoveTool => SelectedTool.Name == "Przesuwanie";
     public string ToolHelp => SelectedTool.Name switch
     {
         "Figury" => Localizer.T("Krzywa: końce, potem punkt wygięcia. Wielokąt: klikaj wierzchołki, Enter kończy. Escape anuluje."),
@@ -51,7 +52,7 @@ public sealed partial class MainViewModel
     public SKColor ActiveColor => SelectedColor is ISolidColorBrush b ? new(b.Color.R,b.Color.G,b.Color.B) : SKColors.Black;
     // Stabilization is allowed to smooth tremor but not to trail the pen tip by more than one screen pixel.
     public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic,(float)Stabilization,UsePenPressure,
-        (float)(1.0/Math.Max(.1,Zoom/100)));
+        (float)(1.0/Math.Max(.1,Zoom/100)), Settings.SpecialColor is "gold" or "rainbow" ? Settings.SpecialColor : null, AlphaMove);
     public AsyncCommand UndoCommand { get; private set; } = null!;
     public AsyncCommand RedoCommand { get; private set; } = null!;
     public AsyncCommand CopyCommand { get; private set; } = null!;
@@ -137,7 +138,7 @@ public sealed partial class MainViewModel
     private void ToolChanged()
     {
         CancelInteraction?.Invoke();
-        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
+        foreach(var property in new[]{nameof(CropButtonText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
         SetStatus(ToolTitle+" · "+ToolHelp);
     }
 }

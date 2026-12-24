@@ -4,7 +4,7 @@
 
 Offline desktop raster painting application for Windows: brushes, shapes, text, selections and pen/touch input. Built with C#, .NET 10, Avalonia and SkiaSharp.
 
-**Status:** Beta · **Version:** 0.4.0-beta.1 · **Platform:** Windows x64 · **Deployment:** framework-dependent
+**Status:** Beta · **Build:** 261224006 (Build ID `YYMMDDNNN`) · **Platform:** Windows x64 · **Deployment:** framework-dependent
 
 ## Build and test
 
@@ -24,7 +24,7 @@ dotnet run --project tests/Paintly.Tests -c Release -- --screenshot
 The development package is a folder, not a ZIP:
 
 ```text
-artifacts/Paintly-0.4.0-beta.1/
+artifacts/Paintly-Beta-261224006/
 ├── Paintly.exe
 ├── Paintly.dll
 ├── Paintly.deps.json
@@ -40,13 +40,14 @@ artifacts/Paintly-0.4.0-beta.1/
 
 Run `Paintly.exe` or `Paintly.lnk`. The package requires **.NET Runtime 10.0 x64** (`Microsoft.NETCore.App`, 10.0.0 or a compatible 10.0.x update).
 
-Standard builds are written to `artifacts/Paintly-<Version>/`; only the three newest builds are kept and the oldest is removed automatically. Rebuild with:
+Development builds use a project-wide **Build ID** `YYMMDDNNN` (phase Beta), persisted in `build-state.json` and allocated before compilation by `tools/allocate_build_id.py`. Local test copies are written to `artifacts/Paintly-Beta-<BuildID>/`; only the three newest are kept. `Releases/` is reserved for owner-approved milestone packages (`Releases/Paintly-Beta-<BuildID>/`).
 
 ```powershell
-powershell -NoProfile -File tools/Publish-Windows.ps1
+pwsh -NoProfile -File tools/Build.ps1 -Publish      # build + tests + local test copy
+pwsh -NoProfile -File tools/Publish-Windows.ps1     # same via the Windows publish entry point
 ```
 
-The script also runs on Linux with `pwsh`; the `.lnk` shortcut is created only on Windows (and skipped with a notice elsewhere).
+The `.lnk` shortcut is created only on Windows (skipped with a notice elsewhere). Direct Release builds require `/p:BuildId=...` (the scripts pass it automatically).
 
 ## Documentation
 
@@ -62,6 +63,6 @@ The script also runs on Linux with `pwsh`; the `.lnk` shortcut is created only o
 
 ## Current limitations
 
-- Features planned for stages 10–14 (recent files, autosave and recovery, export options, pixel grid, view rotation/rulers, multi-document tabs) are not implemented yet.
+- Features planned for later stages (recent files, autosave and recovery, export options, pixel grid, view rotation/rulers, multi-document tabs) are not implemented yet. The current milestone display shows **Beta** and the **Build ID**, not a `0.x` version.
 - Pen pressure, touch gestures and palm rejection still require physical verification on the owner's Surface Go 2.
 - No installer, code signing or auto-update yet.

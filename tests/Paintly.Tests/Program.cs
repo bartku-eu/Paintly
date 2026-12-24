@@ -1,9 +1,14 @@
+using System.Runtime.InteropServices;
 using Paintly.Drawing;
 using Paintly.Services;
 using Paintly.Tools;
 using Paintly.Views;
 using Paintly.ViewModels;
 using SkiaSharp;
+
+// Prevent .NET abort/unhandled exceptions from writing multi-hundred-MB core files into the repo.
+// Set PAINTLY_ALLOW_CORE=1 only for deliberate crash diagnostics in a directory outside the repository.
+NativeCore.DisableCoreDumps();
 
 static void Check(bool ok, string label) { if (!ok) throw new Exception(label); Console.WriteLine("PASS " + label); }
 if(args.Contains("--brush-sheet")) { BrushDistinctnessChecks.Sheet(Path.GetFullPath("tests/artifacts")); return; }
@@ -115,8 +120,17 @@ sealed class FakeDialogs : IDocumentDialogs
     public Task ShowErrorAsync(string message) { ErrorSeen = true; return Task.CompletedTask; }
 }
 
+static class NativeCore
+{
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RLimit { public ulong Current; public ulong Maximum; }
 
+    [DllImport("libc", SetLastError = true)]
+    private static extern int setrlimit(int resource, ref RLimit limit);
 
-
-
-
+    public static void DisableCoreDumps()
+    {
+        if ((!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) || Environment.GetEnvironmentVariable("PAINTLY_ALLOW_CORE") == "1") return;
+        try { var limit = new RLimit { Current = 0, Maximum = 0 }; setrlimit(4 /* RLIMIT_CORE */, ref limit); } catch { }
+    }
+}

@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly 0.2.0-beta.1
+# Zrzuty ekranu Paintly — Beta (Build 261224006)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -12,7 +12,7 @@ Obrazy przedstawiają zawartość aplikacji bez systemowej ramki okna. Skala to 
 
 ![Główne okno Paintly w ciemnym motywie](screenshots/main-dark.png)
 
-Widoczne: płaski pasek narzędzi z oznaczeniem grup w prawym dolnym rogu, panel ustawień, paleta 24 kolorów z przyciskiem dowolnego koloru na końcu oraz stopka z wymiarem i zoomem.
+Widoczne: zwinięte belki, ikonowe przyciski plików, panel narzędzi jako karta (tylko aktywne narzędzie ma tło), lista akcji obrazu pod narzędziami, panel ustawień narzędzia oraz stopka z paletą podstawowych kolorów, przyciskiem pełnej palety, przełącznikiem panelu i zoomem.
 
 ## Główne okno — motyw jasny
 
@@ -28,7 +28,9 @@ W wąskim oknie etykiety narzędzi są ukryte, ikony są wyśrodkowane, a ustawi
 
 ![Ustawienia narzędzia](screenshots/settings.png)
 
-![Sekcja koloru i operacji obrazu](screenshots/settings-color.png)
+## Ustawienia aplikacji (popup)
+
+![Ustawienia aplikacji](screenshots/settings-popup.png)
 
 ## Wybór dowolnego koloru
 
@@ -40,4 +42,4 @@ Pole nasycenia i jasności, pasek odcienia, szybka paleta, podgląd i pole HEX. 
 
 ![Panel wariantów pędzla](screenshots/brushes-dark.png)
 
-Panel otwierany przez przytrzymanie aktywnego pędzla. Siatka 3×3, półprzezroczyste tło, cień i podświetlenie aktywnego wariantu.
+Panel otwierany przez przytrzymanie aktywnego pędzla (11 wariantów, w tym Pióro wieczne, Węgiel i Pędzel olejny).

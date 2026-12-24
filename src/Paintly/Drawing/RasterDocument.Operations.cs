@@ -70,11 +70,11 @@ public sealed partial class RasterDocument
     {
         Edit(canvas => { using var paint = new SKPaint { BlendMode = SKBlendMode.Src, Color=EraseColor }; if (selection is null) canvas.DrawRect(0,0,Width,Height,paint); else { using var path = selection.CreatePath(); canvas.DrawPath(path,paint); } },false);
     }
-    public void MoveSelection(SelectionRegion selection, int dx, int dy)
+    public void MoveSelection(SelectionRegion selection, int dx, int dy, bool alphaOnly = false)
     {
         lock (sync)
         {
-            using var part = Extract(selection); var b = selection.Bounds(Width,Height);
+            using var part = alphaOnly ? ExtractContent(selection) : Extract(selection); var b = selection.Bounds(Width,Height);
             Edit(canvas => { using var paint = new SKPaint { BlendMode = SKBlendMode.Src, Color=EraseColor }; using var path = selection.CreatePath(); canvas.DrawPath(path,paint); canvas.DrawBitmap(part,b.Left+dx,b.Top+dy); },false);
         }
     }
@@ -82,9 +82,24 @@ public sealed partial class RasterDocument
     private SelectionRegion? movingRegion;
     private SKRectI movingBounds;
     private int moveX,moveY;
-    public void BeginMovePreview(SelectionRegion region)
+    public void BeginMovePreview(SelectionRegion region, bool alphaOnly = false)
     {
-        lock(sync) { ClearMovePreview(); movingPixels=Extract(region); movingRegion=region; movingBounds=region.Bounds(Width,Height); moveX=moveY=0; }
+        lock(sync) { ClearMovePreview(); movingPixels=alphaOnly ? ExtractContent(region) : Extract(region); movingRegion=region; movingBounds=region.Bounds(Width,Height); moveX=moveY=0; }
+    }
+    /// <summary>Extracts only visible content: transparent pixels (or the opaque background colour) are excluded so moving does not drag the background.</summary>
+    private SKBitmap ExtractContent(SelectionRegion selection)
+    {
+        var b = selection.Bounds(Width,Height);
+        var part = Extract(selection);
+        bool keyOpaque = EraseColor.Alpha == 255;
+        var erase = EraseColor;
+        for (int y = 0; y < part.Height; y++) for (int x = 0; x < part.Width; x++)
+        {
+            var c = part.GetPixel(x,y);
+            if (c.Alpha == 0 || keyOpaque && c.Red == erase.Red && c.Green == erase.Green && c.Blue == erase.Blue && c.Alpha == erase.Alpha)
+                part.SetPixel(x,y,SKColors.Transparent);
+        }
+        return part;
     }
     public void UpdateMovePreview(int dx,int dy) { lock(sync) { moveX=dx; moveY=dy; } }
     private void ClearMovePreview() { movingPixels?.Dispose(); movingPixels=null; movingRegion=null; }

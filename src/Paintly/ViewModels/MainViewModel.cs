@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Media;
 using Paintly.Models;
 using Paintly.Services;
@@ -65,11 +66,27 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         "#17191E", "#FFFFFF", "#8A8A8A", "#DC2626", "#FFE34D", "#5DD177",
         "#399CFF", "#8A55E8", "#F97316", "#22D3EE", "#F5A0C5", "#C08457",
         "#4A4A4A", "#D9D9D9", "#7F1D1D", "#FF514A", "#FFAB36", "#14532D",
-        "#20B6BE", "#1E3A8A", "#2563EB", "#6366F1", "#DF58D7", "#92400E"
+        "#20B6BE", "#1E3A8A", "#2563EB", "#6366F1", "#DF58D7", "#92400E",
+        "#2D3436", "#636E72", "#B2BEC3", "#DFE6E9", "#F5F0E6",
+        "#5B2A86", "#9B59B6", "#C39BD3", "#E8DAEF", "#FF6B9D",
+        "#00B894", "#55EFC4", "#00CEC9", "#81ECEC", "#0984E3",
+        "#0652DD", "#1B1464", "#FDCB6E", "#E17055", "#D63031",
+        "#2D6A4F", "#74C69D", "#B08968", "#E6B89C"
     ];
     private IBrush color = Brush.Parse("#399CFF");
     private string colorHex="#399CFF";
-    public IBrush SelectedColor { get => color; set { color=value; colorHex=value is ISolidColorBrush b?$"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}":"#399CFF"; RememberRecent(colorHex); Changed(); Changed(nameof(ColorHex)); Changed(nameof(IsColorHexValid)); } }
+    public IBrush SelectedColor { get => color; set { color=value; colorHex=value is ISolidColorBrush b?$"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}":"#399CFF"; Settings.SpecialColor=""; SaveSettings(); RememberRecent(colorHex); Changed(); Changed(nameof(ColorHex)); Changed(nameof(IsColorHexValid)); Changed(nameof(SelectedColorBrush)); } }
+    private static readonly IBrush GoldSpecial = new LinearGradientBrush { StartPoint = RelativePoint.TopLeft, EndPoint = RelativePoint.BottomRight, GradientStops = { new GradientStop(Color.Parse("#FFF3B0"), 0), new GradientStop(Color.Parse("#D9A62E"), .55), new GradientStop(Color.Parse("#9C6B12"), 1) } };
+    private static readonly IBrush RainbowSpecial = new LinearGradientBrush { StartPoint = RelativePoint.TopLeft, EndPoint = RelativePoint.BottomRight, GradientStops = { new GradientStop(Color.Parse("#FF4D4D"), 0), new GradientStop(Color.Parse("#FFD24D"), .22), new GradientStop(Color.Parse("#5DD177"), .45), new GradientStop(Color.Parse("#22D3EE"), .65), new GradientStop(Color.Parse("#399CFF"), .82), new GradientStop(Color.Parse("#8A55E8"), 1) } };
+    public IBrush SelectedColorBrush => Settings.SpecialColor switch { "gold" => GoldSpecial, "rainbow" => RainbowSpecial, _ => SelectedColor };
+    public string SpecialColor => Settings.SpecialColor;
+    public void SelectSpecial(string id)
+    {
+        if (id is not ("gold" or "rainbow" or "")) return;
+        Settings.SpecialColor = id; SaveSettings();
+        Changed(nameof(SpecialColor)); Changed(nameof(SelectedColorBrush));
+    }
+    public bool AlphaMove { get=>Settings.AlphaMove; set { if(Settings.AlphaMove==value) return; Settings.AlphaMove=value; SaveSettings(); Changed(); } }
     public string ColorHex
     {
         get=>colorHex;

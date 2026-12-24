@@ -16,6 +16,9 @@ public sealed class AppSettings
     /// <summary>"Full" (default) or "Compact" interface layout.</summary>
     public string LayoutMode { get; set; } = "Full";
     public bool ShowRightSidebar { get; set; } = true;
+    public bool AlphaMove { get; set; } = true;
+    /// <summary>Special paint style: "" (solid), "gold" or "rainbow".</summary>
+    public string SpecialColor { get; set; } = "";
     /// <summary>Secondary colour, used with the right mouse button.</summary>
     public string SecondaryColor { get; set; } = "#FFFFFF";
     public List<string> CustomPalette { get; set; } = new();
@@ -35,6 +38,7 @@ public sealed class AppSettings
         if (Language is not ("pl" or "en")) Language = "pl";
         if (Theme is not ("Dark" or "Light" or "System")) Theme = "Dark";
         if (LayoutMode is not ("Full" or "Compact")) LayoutMode = "Full";
+        if (SpecialColor is not ("gold" or "rainbow")) SpecialColor = "";
         if (!IsHexColor(SecondaryColor)) SecondaryColor = "#FFFFFF";
         CustomPalette = (CustomPalette ?? new()).Where(IsHexColor).Select(c => c.ToUpperInvariant()).Distinct().Take(MaxCustomColors).ToList();
         RecentColors = (RecentColors ?? new()).Where(IsHexColor).Select(c => c.ToUpperInvariant()).Distinct().Take(MaxRecentColors).ToList();

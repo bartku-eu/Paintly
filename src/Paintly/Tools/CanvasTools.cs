@@ -3,7 +3,7 @@ using Paintly.Brushes;
 using SkiaSharp;
 namespace Paintly.Tools;
 public enum ShapeKind { Line, Curve, Rectangle, RoundedRectangle, Ellipse, Triangle, Arrow, Polygon, Heart, Star, Diamond, Pentagon, Hexagon, Trapezoid, Lightning, SpeechBubble, Plus }
-public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic, float Stabilization = 0, bool UsePenPressure = true, float MaxVisualLag = float.PositiveInfinity);
+public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic, float Stabilization = 0, bool UsePenPressure = true, float MaxVisualLag = float.PositiveInfinity, string? Special = null, bool AlphaMove = false);
 public sealed class ToolContext(RasterDocument document, ToolOptions options, SelectionRegion? selection,
     Action<SelectionRegion?> select, Action<SKColor> pick, Action<Action> execute, Action changed)
 {
@@ -35,7 +35,7 @@ public class BrushTool : CanvasTool
     protected virtual bool Erase => false;
     protected virtual BrushKind Kind => BrushKind.Round;
     protected virtual float Size(ToolOptions o) => o.Size;
-    public override void Begin(ToolContext c, SKPoint p) => c.Document.BeginBrush(p,Kind,Size(c.Options),c.Options.Color,c.Options.Opacity,c.Options.Stabilization,Erase,pressure:c.Options.UsePenPressure?c.Pressure:1,maxLag:c.Options.MaxVisualLag);
+    public override void Begin(ToolContext c, SKPoint p) => c.Document.BeginBrush(p,Kind,Size(c.Options),c.Options.Color,c.Options.Opacity,c.Options.Stabilization,Erase,pressure:c.Options.UsePenPressure?c.Pressure:1,maxLag:c.Options.MaxVisualLag,special:c.Options.Special);
     public override void Move(ToolContext c, SKPoint p) => c.Document.Move(p,c.Options.UsePenPressure?c.Pressure:1);
     public override void End(ToolContext c, SKPoint p) { c.Document.FinishBrush(p); c.Execute(() => c.Document.Commit()); }
 }
@@ -138,13 +138,13 @@ public sealed class CropTool : RectangleSelectTool { } // The explicit Crop comm
 public sealed class MoveSelectionTool : CanvasTool
 {
     private SKPoint start; private bool valid;
-    public override void Begin(ToolContext c, SKPoint p) { start=p; valid=c.Selection?.Contains(p)==true; if(valid) c.Document.BeginMovePreview(c.Selection!); }
+    public override void Begin(ToolContext c, SKPoint p) { start=p; valid=c.Selection?.Contains(p)==true; if(valid) c.Document.BeginMovePreview(c.Selection!,c.Options.AlphaMove); }
     public override void Move(ToolContext c, SKPoint p) { if(valid) { c.Document.UpdateMovePreview((int)(p.X-start.X),(int)(p.Y-start.Y)); c.Select(c.Selection!.Offset((int)(p.X-start.X),(int)(p.Y-start.Y))); } }
     public override void End(ToolContext c, SKPoint p)
     {
         if(!valid) return;
         int dx=(int)(p.X-start.X),dy=(int)(p.Y-start.Y);
-        c.Execute(() => { c.Document.MoveSelection(c.Selection!,dx,dy); });
+        c.Execute(() => { c.Document.MoveSelection(c.Selection!,dx,dy,c.Options.AlphaMove); });
         c.Select(c.Selection!.Offset(dx,dy));
     }
     public override void Cancel(ToolContext c) { c.Document.Cancel(); c.Select(c.Selection); }

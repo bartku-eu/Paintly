@@ -3,7 +3,7 @@ namespace Paintly.Input;
 /// <summary>Input decisions independent of controls and digitizer hardware.</summary>
 public sealed class PointerPolicy
 {
-    public const long PenQuietMilliseconds = 600;
+    public const long PenQuietMilliseconds = 320;
     private long lastPen = long.MinValue;
     public bool PenDown { get; private set; }
     public void PenSeen(long now, bool down) { lastPen = now; PenDown = down; }

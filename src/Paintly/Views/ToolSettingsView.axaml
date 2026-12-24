@@ -39,6 +39,7 @@
     </StackPanel>
 
     <Button Classes="action subtle" IsVisible="{Binding ShowsOpacity}" Content="{loc:L Przywróć domyślne}" Command="{Binding ResetToolCommand}" ToolTip.Tip="{loc:L Przywróć ustawienia narzędzia}"/>
+    <CheckBox IsVisible="{Binding IsMoveTool}" IsChecked="{Binding AlphaMove}" Content="{loc:L Kanał Alpha (przenoś tylko widoczne piksele)}"/>
     <StackPanel IsVisible="{Binding IsSelectionTool}" Spacing="6">
      <CheckBox IsVisible="{Binding !IsCropTool}" Content="{loc:L Zaznaczenie swobodne (lasso)}" IsChecked="{Binding Lasso}"/>
      <local:IconButton Classes="action" Label="{Binding CropButtonText}" Glyph="M6,2 L6,18 22,18 M2,6 L18,6 18,22" Command="{Binding CropCommand}"/>

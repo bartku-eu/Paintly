@@ -9,6 +9,7 @@ TestResults/
 tests/artifacts/
 artifacts/
 Releases/
+build-state.lock
 
 # Local machine and temporary files
 core

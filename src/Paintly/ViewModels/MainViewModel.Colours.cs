@@ -17,7 +17,7 @@ public sealed partial class MainViewModel
     /// <summary>Narrow windows hide the custom/recent groups and show fewer palette swatches in the footer.</summary>
     public bool CompactLayout { get => compactLayout; set { if (compactLayout == value) return; compactLayout = value; Changed(nameof(CompactLayout)); Changed(nameof(FooterPalette)); Changed(nameof(ShowFooterExtras)); Changed(nameof(HasFooterRecent)); } }
     public bool ShowFooterExtras => !compactLayout;
-    public IReadOnlyList<string> FooterPalette => Palette.Take(compactLayout ? 8 : Palette.Length / 2).ToArray();
+    public IReadOnlyList<string> FooterPalette => Palette.Take(compactLayout ? 8 : 12).ToArray();
     public IReadOnlyList<string> FooterRecentColors => RecentColors.Take(AppSettings.MaxRecentColors / 2).ToArray();
     public bool HasFooterRecent => FooterRecentColors.Count > 0;
     public SKColor SecondarySkColor => SKColor.Parse(secondaryHex);

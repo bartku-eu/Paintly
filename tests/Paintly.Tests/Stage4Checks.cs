@@ -79,6 +79,39 @@ static class Stage4Checks
             using var single = dot.Snapshot(); Check(Alpha(single) > 0, "click without movement paints: " + preset.Name);
         }
         Check(hashes.Count == BrushCatalog.Items.Count, "all brush styles have distinct raster output");
+        using (var doc = new RasterDocument(120, 80, SKColors.White))
+        {
+            doc.Edit(canvas => { using var p = new SKPaint { Color = SKColors.Red }; canvas.DrawRect(20, 20, 40, 30, p); });
+            using var before = doc.Snapshot();
+            var region = SelectionRegion.Rectangle(new(15, 15), new(65, 55));
+            doc.BeginMovePreview(region, alphaOnly: true);
+            doc.UpdateMovePreview(35, 10);
+            using var preview = doc.Snapshot();
+            Check(preview.GetPixel(95, 45).Red > 200 && preview.GetPixel(20, 20).Red == 255,
+                "alpha-aware move preview carries the object without its white background");
+            doc.Cancel();
+            doc.MoveSelection(region, 35, 10, alphaOnly: true);
+            using var moved = doc.Snapshot();
+            Check(moved.GetPixel(80, 45).Red > 200 && moved.GetPixel(35, 35).Red == 255 && moved.GetPixel(75, 25).Red == 255,
+                "alpha-aware move leaves destination background outside the object untouched");
+        }
+        foreach (var (kind, special) in new[] { (BrushKind.Round, "rainbow"), (BrushKind.Round, "gold"), (BrushKind.Crayon, "rainbow"), (BrushKind.Pencil, "gold") })
+        {
+            using var d = new RasterDocument(420, 120, SKColors.White);
+            d.BeginBrush(new(30, 60), kind, 28, SKColors.Blue, 255, special: special);
+            for (int x = 60; x < 390; x += 2) d.Move(new(x, 60 + MathF.Sin(x / 30f) * 12));
+            d.FinishBrush(new(390, 60)); d.Commit();
+            using var pixels = d.Snapshot();
+            var colors = new HashSet<int>();
+            for (int x = 50; x < 380; x += 7)
+            {
+                var c = pixels.GetPixel(x, 60);
+                if (c.Alpha > 80) colors.Add((c.Red >> 4) << 8 | (c.Green >> 4) << 4 | (c.Blue >> 4));
+            }
+            Check(colors.Count > (special == "gold" ? 1 : 4), $"{special} special paint renders along the stroke: {kind}");
+            if (special == "gold")
+                Check(pixels.Pixels.Any(c => c.Alpha > 120 && c.Red > 245 && c.Green > 235 && c.Blue > 190), $"gold paint contains bright sparkles: {kind}");
+        }
         CheckSmoothing(); CheckMaterials(); BrushRefinementChecks.Run();
         if (reportDirectory is not null) { Directory.CreateDirectory(reportDirectory); CreateReport(reportDirectory); BrushRefinementChecks.CreateSheet(reportDirectory); }
     }

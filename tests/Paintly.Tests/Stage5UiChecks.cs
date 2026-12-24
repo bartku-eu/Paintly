@@ -187,8 +187,9 @@ static class Stage5UiChecks
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible && main.FindControl<Button>("RailToggle") is null,
                 "slim sidebar has no collapse toggle and hides the tools title");
-            var imageActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b) is "Zmień rozmiar…" or "Obrót 90° w prawo" or "Odbij poziomo").ToArray();
-            Check(imageActions.Length == 3 && imageActions.All(b => b.IsEffectivelyVisible) &&
+            string[] actionNames = { "Zmień rozmiar…", "Obrót 90° w lewo", "Obrót 90° w prawo", "Odbij poziomo", "Odbij pionowo" };
+            var imageActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && actionNames.Contains(Avalonia.Automation.AutomationProperties.GetName(b))).ToArray();
+            Check(imageActions.Length == 5 &&
                 imageActions.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() == 1,
                 "compact sidebar stacks the image actions vertically at the bottom");
             var compactActive = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
@@ -203,9 +204,12 @@ static class Stage5UiChecks
             layoutModel.LayoutMode="Full"; main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(main.FindControl<ToolRail>("ToolList")!.Width==156 && main.FindControl<Border>("SettingsPanel")!.IsVisible,
                 "full layout restores labelled tools and the settings sidebar");
-            var fullActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b) is "Zmień rozmiar…" or "Obrót 90° w prawo" or "Odbij poziomo").ToArray();
-            Check(fullActions.Length == 3 && fullActions.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() > 1,
-                "full sidebar shows the image actions in a grid");
+            var fullActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && actionNames.Contains(Avalonia.Automation.AutomationProperties.GetName(b))).ToArray();
+            var compactActionRows = fullActions.Where(b => !b.Classes.Contains("icon")).ToArray();
+            Check(fullActions.Length == 5 && compactActionRows.Length == 5 &&
+                compactActionRows.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() == 1 &&
+                compactActionRows.All(b => b.GetVisualDescendants().OfType<TextBlock>().Any(t => !string.IsNullOrWhiteSpace(t.Text))),
+                "full sidebar lists the image actions one under another with labels");
             Check(HasVisualPicker(), "full layout exposes the visual colour picker");
             CheckToolIcons(main, 22, centered: false);
             var zoomBar = main.GetVisualDescendants().OfType<ZoomBar>().First();
@@ -238,12 +242,12 @@ static class Stage5UiChecks
             var activeTool = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
             Check(inactiveTool.Background is Avalonia.Media.ISolidColorBrush { Color.A: 0 } && activeTool.Background is Avalonia.Media.ISolidColorBrush { Color.A: > 200 },
                 "only the active tool has a button background");
-            var titleButtons = new[] { "Menu aplikacji", "Minimalizuj", "Maksymalizuj lub przywróć", "Zamknij" }
+            var titleButtons = new[] { "Ustawienia", "Minimalizuj", "Maksymalizuj lub przywróć", "Zamknij" }
                 .Select(name => main.GetVisualDescendants().OfType<Button>()
                     .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == name)).ToArray();
             var titleCenters = titleButtons.Select(CenterY).ToArray();
             Check(titleCenters.Max() - titleCenters.Min() < 1,
-                "title bar hamburger and window buttons share one centre line");
+                "title bar settings and window buttons share one centre line");
             var zoomPoint = zoomBar.TranslatePoint(new Point(zoomBar.Bounds.Width * .8, zoomBar.Bounds.Height / 2), main)!.Value;
             main.MouseDown(zoomPoint, MouseButton.Left); main.MouseUp(zoomPoint, MouseButton.Left); Dispatcher.UIThread.RunJobs();
             Check(layoutModel.Zoom > 100, "footer zoom bar responds to pointer input");

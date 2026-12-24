@@ -87,7 +87,7 @@ public sealed class DrawingSurface : Control
         return ToDocument(p.X,p.Y,Bounds.Width,Bounds.Height,Document!.Width,Document.Height);
     }
     private async void Fail(Exception error) { Cancel(); if(vm is not null) await vm.ReportErrorAsync(error); }
-    private ToolContext Context(MainViewModel model, bool completeBeforeNextInput, bool secondary = false) => new(Document!,secondary ? model.Options with { Color=model.SecondarySkColor } : model.Options,model.Selection,
+    private ToolContext Context(MainViewModel model, bool completeBeforeNextInput, bool secondary = false) => new(Document!,secondary ? model.Options with { Color=model.SecondarySkColor, Special=null } : model.Options,model.Selection,
         region=>model.Selection=region,model.Pick, action=>{ _=model.EditFromToolAsync(action,completeBeforeNextInput); },InvalidateVisual);
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {

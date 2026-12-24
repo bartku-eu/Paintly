@@ -53,24 +53,13 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName is nameof(MainViewModel.LayoutMode) or nameof(MainViewModel.ShowRightSidebar)) UpdateLayoutMode();
     }
-    private void SetLanguage(object? sender, RoutedEventArgs e)
-    {
-        if (sender is MenuItem { Tag: string lang } && DataContext is MainViewModel vm) vm.Language = lang;
-    }
-    private void SetLayoutMode(object? sender, RoutedEventArgs e)
-    {
-        if (sender is MenuItem { Tag: string mode } && DataContext is MainViewModel vm) vm.LayoutMode = mode;
-    }
     private void ToggleRightSidebar(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel vm) vm.ShowRightSidebar = !vm.ShowRightSidebar;
     }
-    private void MenuOpening(object? sender, EventArgs e)
+    private async void ShowSettings(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not MainViewModel vm) return;
-        LanguagePolish.IsChecked = vm.Language == "pl"; LanguageEnglish.IsChecked = vm.Language == "en";
-        ThemeDark.IsChecked = vm.Theme == "Dark"; ThemeLight.IsChecked = vm.Theme == "Light"; ThemeSystem.IsChecked = vm.Theme == "System";
-        LayoutFull.IsChecked = vm.LayoutMode == "Full"; LayoutCompact.IsChecked = vm.LayoutMode == "Compact";
+        if (DataContext is MainViewModel vm) await SettingsDialog.ShowAsync(this, vm);
     }
     private void MinimizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void MaximizeWindow(object? sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
@@ -145,7 +134,9 @@ public partial class MainWindow : Window
         if (DataContext is not MainViewModel vm) return;
         var current = vm.SelectedColor is ISolidColorBrush brush ? brush.Color : Colors.Black;
         var chosen = await ColorPickerDialog.ShowAsync(this, current, vm.Palette, vm.CustomColors, vm.RecentColors);
-        if (chosen is { } color) vm.SelectedColor = new SolidColorBrush(color);
+        if (chosen is null) return;
+        if (chosen.Special is { } special) vm.SelectSpecial(special);
+        else if (chosen.Color is { } color) vm.SelectedColor = new SolidColorBrush(color);
     }
     private void SetTheme(object? sender, RoutedEventArgs e)
     {

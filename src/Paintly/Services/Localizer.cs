@@ -283,8 +283,14 @@ public static class Localizer
         ["Paleta własna"] = "Custom palette",
         ["Paleta domyślna"] = "Default palette",
         ["Pełna paleta kolorów"] = "Full colour palette",
+        ["Dwa palce przesuwają i powiększają płótno. Rysik ma pierwszeństwo przed dotykiem płótna."] = "Two fingers pan and zoom the canvas. The stylus takes priority over touch on the canvas.",
+        ["Kolory specjalne"] = "Special colours",
+        ["Złoty z brokatem"] = "Sparkling gold",
+        ["Tęcza (gradient)"] = "Rainbow (gradient)",
         ["Szybka paleta"] = "Quick palette",
         ["Narzędzia"] = "Tools",
+        ["Gdy wyłączone, jeden palec przesuwa płótno, a rysuje tylko rysik. Po włączeniu jeden palec rysuje jak rysik; dwa palce nadal przesuwają i powiększają płótno. Rysik ma pierwszeństwo przed dotykiem."] = "When off, one finger pans the canvas and only the stylus draws. When on, one finger draws like the stylus; two fingers still pan and zoom. The stylus takes priority over touch.",
+        ["Kanał Alpha (przenoś tylko widoczne piksele)"] = "Alpha channel (move only visible pixels)",
     };
 }
 

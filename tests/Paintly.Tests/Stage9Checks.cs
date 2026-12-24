@@ -73,12 +73,17 @@ static class Stage9Checks
             Check(vm.CustomColors.Count == AppSettings.MaxCustomColors && AppSettings.MaxCustomColors == 8, "custom palette is limited to eight colours");
             vm.RemoveCustomColor("#123456");
             Check(!vm.CustomColors.Contains("#123456"), "custom colours can be removed");
-            Check(vm.Palette.Length == 24 && vm.FooterPalette.Count == 12, "footer shows half of the default palette");
+            Check(vm.Palette.Length == 48 && vm.Palette.Distinct().Count() == 48 && vm.FooterPalette.Count == 12, "palette offers 48 colours while the footer shows 12 basic ones");
             Check(vm.FooterPalette.Take(8).Contains("#399CFF") && vm.FooterPalette.Take(8).Contains("#8A55E8") && vm.FooterPalette.Take(8).Contains("#5DD177"), "footer palette includes blue, purple and green basics");
             Check(vm.FooterRecentColors.Count == 6, "footer shows half of the recent colours");
             vm.CompactLayout = true;
             Check(vm.FooterPalette.Count == 8 && !vm.ShowFooterExtras, "compact footer shows fewer swatches and hides custom/recent groups");
             vm.CompactLayout = false;
+            vm.AlphaMove = false; Check(!vm.AlphaMove, "alpha move option can be disabled");
+            vm.AlphaMove = true;
+            vm.SelectSpecial("gold"); Check(vm.Options.Special == "gold", "special gold paint style is applied to tool options");
+            vm.SelectSpecial("rainbow"); Check(vm.Options.Special == "rainbow", "special rainbow paint style is applied to tool options");
+            vm.SelectedColor = Avalonia.Media.Brush.Parse("#112233"); Check(vm.Options.Special is null, "choosing a solid colour clears the special style");
             Check(persisted, "colour changes are persisted through the settings callback");
         }
 

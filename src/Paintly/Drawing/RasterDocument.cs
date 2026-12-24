@@ -139,14 +139,14 @@ public sealed partial class RasterDocument : IDisposable
         }
     }
     public void BeginBrush(SKPoint point, BrushKind kind, float size, SKColor color, byte opacity,
-        float stabilization = 0, bool erase = false, int? seed = null, float pressure = 1, float maxLag = float.PositiveInfinity)
+        float stabilization = 0, bool erase = false, int? seed = null, float pressure = 1, float maxLag = float.PositiveInfinity, string? special = null)
     {
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
             StartPreview(erase ? opacity : BrushCatalog.Get(kind).StrokeOpacity(opacity), erase);
             try { brushStroke = new BrushStroke(previewCanvas, kind, point, size,
-                erase && EraseColor.Alpha == 255 ? EraseColor : color, stabilization, seed ?? Random.Shared.Next(), pressure, maxLag); }
+                erase && EraseColor.Alpha == 255 ? EraseColor : color, stabilization, seed ?? Random.Shared.Next(), pressure, maxLag, erase ? null : special); }
             catch { active = false; throw; }
         }
     }

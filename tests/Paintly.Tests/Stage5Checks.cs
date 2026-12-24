@@ -18,7 +18,8 @@ static class Stage5Checks
         policy.PenSeen(100,true);
         Check(policy.SuppressTouch(5000,false),"active pen suppresses touch even without palm heuristics");
         policy.ReleasePen(5000);
-        Check(policy.SuppressTouch(5500,true) && !policy.SuppressTouch(5601,true),"pen guard expires after a short quiet period");
+        Check(PointerPolicy.PenQuietMilliseconds <= 400,"pen quiet period is short enough for responsive touch");
+        Check(policy.SuppressTouch(5000 + PointerPolicy.PenQuietMilliseconds - 10,true) && !policy.SuppressTouch(5000 + PointerPolicy.PenQuietMilliseconds + 1,true),"pen guard expires after a short quiet period");
         Check(policy.SuppressTouch(6000,true,45,15) && !policy.SuppressTouch(6000,false,45,15),"large touch rejection is optional");
 
         foreach(var kind in Enum.GetValues<BrushKind>())
