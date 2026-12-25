@@ -185,11 +185,22 @@ static class Stage5UiChecks
             var slimSettings=main.GetVisualDescendants().OfType<ToolSettingsSlimView>().Single();
             var settingsPanel=main.FindControl<Border>("SettingsPanel")!;
             var toolOptionsButton=main.FindControl<Button>("ToolOptionsButton")!;
-            Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-44)<.1 && slimSettings.IsEffectivelyVisible,
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-58)<.1 && slimSettings.IsEffectivelyVisible,
                 "compact layout uses a slim tool rail and a slim right settings rail");
             Check(!toolOptionsButton.IsEffectivelyVisible, "tool-options popup button is hidden while the slim right rail is visible");
             var slimCard=main.FindControl<Border>("SlimPanelCard")!;
-            Check(slimCard.IsEffectivelyVisible && slimCard.Bounds.Height>300 && slimCard.Bounds.Height<settingsPanel.Bounds.Height-40,
+            var compactFileNames = new[] { "Nowy", "Otwórz", "Zapisz", "Cofnij", "Ponów" };
+            Check(compactFileNames.All(name => main.GetVisualDescendants().OfType<Button>().Any(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && AutomationProperties.GetName(b) == name)),
+                "compact layout keeps the file toolbar buttons visible in the title bar");
+            var leftCompactCard=main.FindControl<Border>("ToolPanelCard")!;
+            Check(Math.Abs(settingsPanel.Bounds.Width-leftCompactCard.Bounds.Width)<.1 && Math.Abs(settingsPanel.TranslatePoint(new Point(settingsPanel.Bounds.Width,0),main)!.Value.X-(main.ClientSize.Width-8))<.6,
+                "compact right card matches the left card width and keeps a light gap from the window edge");
+            Check(!slimSettings.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Classes.Contains("slimCaption")),
+                "slim right rail relies on icons and tooltips instead of caption text");
+            var slimIcons = slimSettings.GetVisualDescendants().OfType<Viewbox>().Where(v => v.IsEffectivelyVisible && Math.Abs(v.Width-20)<.1 && Math.Abs(v.Height-20)<.1).ToArray();
+            Check(slimIcons.Length >= 5,
+                "slim right rail uses the same 20 px icon scale as the compact left rail");
+            Check(slimCard.IsEffectivelyVisible && slimCard.Bounds.Height>280 && slimCard.Bounds.Height<main.ClientSize.Height-260,
                 "slim right rail sizes to its content instead of filling the full workspace height");
             var brushCardHeight=slimCard.Bounds.Height;
             SlimSlider[] VisibleSliders() => main.GetVisualDescendants().OfType<SlimSlider>().Where(s=>s.IsEffectivelyVisible).ToArray();
@@ -217,10 +228,10 @@ static class Stage5UiChecks
             Check(VisibleButton("Przywróć domyślne") is not null, "slim rail exposes the reset-defaults icon button");
             double CentreX(Visual visual) => visual.TranslatePoint(new Point(visual.Bounds.Width/2,visual.Bounds.Height/2),main)!.Value.X;
             var columnXs=slimSettings.GetVisualDescendants().OfType<Control>()
-                .Where(c=>c.IsEffectivelyVisible && (c is SlimSlider || c is Viewbox || c.Classes.Contains("slimValue") || c.Classes.Contains("slimCaption")))
+                .Where(c=>c.IsEffectivelyVisible && (c is SlimSlider || c is Viewbox || c.Classes.Contains("slimValue")))
                 .Select(CentreX).ToArray();
-            Check(columnXs.Length>=14 && columnXs.Max()-columnXs.Min()<.75,
-                "slim icons, captions, values and vertical sliders share one exact centre line");
+            Check(columnXs.Length>=11 && columnXs.Max()-columnXs.Min()<.75,
+                "slim icons, values and vertical sliders share one exact centre line");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pipeta"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(slimCard.Bounds.Height<brushCardHeight-150, "slim right rail shrinks when the tool has fewer settings");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pisak"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
@@ -231,12 +242,12 @@ static class Stage5UiChecks
                 "bucket slim rail shows tolerance and opacity sliders");
 
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Figury"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(VisibleSliders().Length==2 && VisibleButton("Figura") is not null, "shapes slim rail shows size, opacity and the current-shape picker");
+            Check(VisibleSliders().Length==2 && VisibleButton("Figura") is null, "shapes slim rail shows size and opacity without duplicating the shape picker");
             var fillToggle=VisibleToggle("Wypełnienie kolorem konturu");
             layoutModel.FillShape=true; Dispatcher.UIThread.RunJobs();
             Check(fillToggle is { IsChecked: true, IsEffectivelyVisible: true }, "fill toggle reflects the shape fill setting");
             layoutModel.FillShape=false; layoutModel.ShapeIndex=4; Dispatcher.UIThread.RunJobs();
-            Check(layoutModel.ShapeLabel=="Elipsa", "shape picker button exposes the selected shape name");            layoutModel.ShapeIndex=2; Dispatcher.UIThread.RunJobs();
+            Check(layoutModel.ShapeLabel=="Elipsa", "held shape picker keeps exposing the selected shape name");            layoutModel.ShapeIndex=2; Dispatcher.UIThread.RunJobs();
 
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Tekst"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             var textSliders=VisibleSliders();
@@ -267,17 +278,23 @@ static class Stage5UiChecks
             finally { helpFlyout.Hide(); Dispatcher.UIThread.RunJobs(); }
             Check(VisibleToggle("Pogrubienie") is not null && VisibleToggle("Kursywa") is not null, "text slim rail has bold and italic toggles");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Kursor"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(VisibleSliders().Length==2 && VisibleButton("Czcionka") is not null, "cursor tool shares the text slim controls");
+            Check(VisibleSliders().Length==0 && VisibleButton("Czcionka") is null, "cursor hides text controls when no text box is selected");
+            layoutModel.SetActiveTextBox(true); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleSliders().Length==2 && VisibleButton("Czcionka") is not null, "cursor shows text slim controls for a selected text box");
+            layoutModel.SetActiveTextBox(false); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
 
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Zaznaczanie"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(VisibleToggle("Zaznaczenie swobodne (lasso)") is not null && VisibleButton("Kadruj zaznaczenie") is not null && VisibleButton("Anuluj kadrowanie") is null,
-                "selection slim rail shows lasso and crop action");
+            Check(VisibleToggle("Zaznaczenie swobodne (lasso)") is not null && VisibleToggle("Tło przezroczyste (przenoś tylko elementy)") is not null && VisibleButton("Kadruj zaznaczenie") is not null && VisibleButton("Anuluj kadrowanie") is null,
+                "selection slim rail shows lasso, transparent-move and crop action");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Kadrowanie"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(VisibleButton("Zastosuj kadrowanie (Enter)") is not null && VisibleButton("Anuluj kadrowanie") is not null && VisibleToggle("Zaznaczenie swobodne (lasso)") is null,
                 "crop slim rail shows apply and cancel actions");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Przesuwanie"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(VisibleToggle("Kanał Alpha (przenoś tylko widoczne piksele)") is not null && VisibleToggle("Zaznaczenie swobodne (lasso)") is null && VisibleButton("Kadruj zaznaczenie") is null,
-                "move slim rail shows only the alpha-channel toggle");
+            Check(VisibleToggle("Tło przezroczyste (przenoś tylko elementy)") is not null && VisibleToggle("Zaznaczenie swobodne (lasso)") is null && VisibleButton("Kadruj zaznaczenie") is null,
+                "move slim rail shows only the transparent-background toggle");
+            layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Różdżka"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(VisibleSliders().Length==1 && VisibleSliders()[0].Maximum==255 && VisibleToggle("Tylko przyległe piksele") is not null,
+                "magic wand slim rail shows tolerance and contiguity");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pipeta"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(VisibleSliders().Length==0 && VisibleButton("Przywróć domyślne") is null && VisibleButton("Pomoc narzędzia") is not null,
                 "tools without settings keep the slim help button only");
@@ -292,7 +309,7 @@ static class Stage5UiChecks
 
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
             main.Height=560; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(slimCard.Bounds.Height<=settingsPanel.Bounds.Height-10 && slimCard.Bounds.Height>=300,
+            Check(slimCard.Bounds.Height<=main.ClientSize.Height-42-42-16 && slimCard.Bounds.Height+slimCard.TranslatePoint(default,main)!.Value.Y<=main.ClientSize.Height-42-8,
                 "tall slim settings fit the workspace by scrolling inside the card instead of overflowing");
             main.Height=1050; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible && main.FindControl<Button>("RailToggle") is null,
@@ -318,8 +335,13 @@ static class Stage5UiChecks
                 .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Pokaż lub ukryj prawy panel");
             Check(sidebarToggle.IsEffectivelyVisible, "footer has a right-sidebar toggle button");
             layoutModel.LayoutMode="Full"; main.Width=1240; main.Height=820; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(main.FindControl<ToolRail>("ToolList")!.Width==156 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-240)<.1,
-                "full layout restores labelled tools and the full settings sidebar");
+            var leftCard=main.FindControl<Border>("ToolPanelCard")!;
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==156 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Bounds.Width-leftCard.Bounds.Width)<.1 &&
+                Math.Abs(settingsPanel.TranslatePoint(new Point(settingsPanel.Bounds.Width,0),main)!.Value.X-(main.ClientSize.Width-8))<.6,
+                "full layout restores labelled tools and the right sidebar matches the left card width and outer gap");
+            Check(!main.GetVisualDescendants().OfType<ShapePicker>().Any(p => p.IsEffectivelyVisible) &&
+                !main.GetVisualDescendants().OfType<Button>().Any(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Figura"),
+                "right panels no longer duplicate the shape picker; it stays on the held tool rail button");
             Check(main.GetVisualDescendants().OfType<ToolSettingsView>().Any(v=>v.IsEffectivelyVisible) && !slimSettings.IsEffectivelyVisible && !toolOptionsButton.IsEffectivelyVisible,
                 "full layout swaps the slim controls back for the full tool settings panel");
             var fullActions = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && actionNames.Contains(Avalonia.Automation.AutomationProperties.GetName(b))).ToArray();
@@ -335,6 +357,23 @@ static class Stage5UiChecks
                 "full sidebar lists the image actions one under another with labels");
             Check(HasVisualPicker(), "full layout exposes the visual colour picker");
             CheckToolIcons(main, 22, centered: false);
+            var drawingSurface = main.GetVisualDescendants().OfType<DrawingSurface>().Single();
+            var canvasCentre = drawingSurface.TranslatePoint(new Point(drawingSurface.Bounds.Width / 2, drawingSurface.Bounds.Height / 2), main)!.Value;
+            layoutModel.SetPrimaryHex("#ABCDEF"); layoutModel.SetSecondaryHex("#112233");
+            layoutModel.SelectedTool = layoutModel.Tools.First(t => t.Name == "Pipeta"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            main.MouseDown(canvasCentre, MouseButton.Right); main.MouseUp(canvasCentre, MouseButton.Right); Dispatcher.UIThread.RunJobs();
+            Check(layoutModel.ColorHex == "#ABCDEF" && layoutModel.SecondaryColorHex == "#FFFFFF",
+                "right-click pipette sets the secondary colour and leaves the primary untouched");
+            double oldOpacityForBucket = layoutModel.Opacity;
+            layoutModel.SelectedTool = layoutModel.Tools.First(t => t.Name == "Wiadro"); layoutModel.Opacity = 100; layoutModel.SetSecondaryHex("#223344");
+            main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            main.MouseDown(canvasCentre, MouseButton.Right); main.MouseUp(canvasCentre, MouseButton.Right); Dispatcher.UIThread.RunJobs(); Pump(layoutModel); Dispatcher.UIThread.RunJobs();
+            Check(layoutModel.Engine.Sample(20, 20) == layoutModel.SecondarySkColor,
+                "right-click bucket fills with the secondary colour");
+            layoutModel.UndoCommand.Execute(null); Pump(layoutModel); Dispatcher.UIThread.RunJobs();
+            layoutModel.Opacity = oldOpacityForBucket;
+            layoutModel.SetPrimaryHex("#399CFF"); layoutModel.SetSecondaryHex("#FFFFFF");
+            layoutModel.SelectedTool = layoutModel.Tools.First(t => t.Name == "Pisak"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             var fileIconNames = new[] { "Nowy", "Otwórz", "Zapisz", "Cofnij", "Ponów" };
             var fileIconCenters = new List<double>();
             foreach (var iconName in fileIconNames)

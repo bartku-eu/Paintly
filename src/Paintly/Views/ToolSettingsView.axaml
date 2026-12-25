@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Paintly.Views" xmlns:vm="using:Paintly.ViewModels" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.ToolSettingsView" x:DataType="vm:MainViewModel">
  <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Spacing="6" Margin="0,0,10,0">
-   <Border Classes="panel"><StackPanel Spacing="7">
+  <StackPanel Spacing="7" Margin="0,0,0,0">
     <TextBlock Text="{Binding ToolTitle}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
     <TextBlock Text="{Binding ToolHelp}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
 
@@ -22,10 +21,12 @@
      <Slider Minimum="0" Maximum="255" Value="{Binding Tolerance}" AutomationProperties.Name="{loc:L Tolerancja wiadra}"/>
     </StackPanel>
 
-    <StackPanel IsVisible="{Binding IsShapeTool}" Spacing="6">
-     <TextBlock Classes="label" Text="{loc:L Figura}"/>
-     <local:ShapePicker/>
-     <CheckBox Content="{loc:L Wypełnienie kolorem konturu}" IsChecked="{Binding FillShape}"/>
+    <CheckBox IsVisible="{Binding IsShapeTool}" Content="{loc:L Wypełnienie kolorem konturu}" IsChecked="{Binding FillShape}"/>
+
+    <StackPanel IsVisible="{Binding IsWandTool}" Spacing="6">
+     <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="label" Text="{loc:L Tolerancja}"/><TextBlock Grid.Column="1" Classes="label" Text="{Binding Tolerance,StringFormat='{}{0:0}'}"/></Grid>
+     <Slider Minimum="0" Maximum="255" Value="{Binding Tolerance}" AutomationProperties.Name="{loc:L Tolerancja różdżki}"/>
+     <CheckBox Content="{loc:L Tylko przyległe piksele}" IsChecked="{Binding WandContiguous}" ToolTip.Tip="{loc:L Tylko przyległe obszary (różdżka)}"/>
     </StackPanel>
 
     <StackPanel IsVisible="{Binding ShowsTextStyle}" Spacing="6">
@@ -38,14 +39,12 @@
     </StackPanel>
 
     <Button Classes="action subtle" IsVisible="{Binding ShowsOpacity}" Content="{loc:L Przywróć domyślne}" Command="{Binding ResetToolCommand}" ToolTip.Tip="{loc:L Przywróć ustawienia narzędzia}"/>
-    <CheckBox IsVisible="{Binding IsMoveTool}" IsChecked="{Binding AlphaMove}" Content="{loc:L Kanał Alpha (przenoś tylko widoczne piksele)}"/>
+    <CheckBox IsVisible="{Binding ShowsTransparentMove}" IsChecked="{Binding AlphaMove}" Content="{loc:L Tło przezroczyste (przenoś tylko elementy)}" ToolTip.Tip="{loc:L Kolor pomocniczy jest pomijany razem z przezroczystymi pikselami}"/>
     <StackPanel IsVisible="{Binding IsSelectionTool}" Spacing="6">
      <CheckBox IsVisible="{Binding !IsCropTool}" Content="{loc:L Zaznaczenie swobodne (lasso)}" IsChecked="{Binding Lasso}"/>
      <local:IconButton Classes="action" Label="{Binding CropButtonText}" Glyph="M6,2 L6,18 22,18 M2,6 L18,6 18,22" Command="{Binding CropCommand}"/>
      <local:IconButton Classes="action" IsVisible="{Binding IsCropTool}" Label="{loc:L Anuluj kadrowanie}" Glyph="M5,5 L19,19 M19,5 L5,19" Command="{Binding DeselectCommand}"/>
     </StackPanel>
-   </StackPanel></Border>
-
   </StackPanel>
  </ScrollViewer>
 </UserControl>

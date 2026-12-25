@@ -27,6 +27,7 @@ static class Stage9Checks
             Check(Key(vm, Avalonia.Input.Key.B) && vm.SelectedTool.Name == "Pisak", "B selects the brush");
             Check(Key(vm, Avalonia.Input.Key.G) && vm.SelectedTool.Name == "Wiadro", "G selects the bucket");
             Check(Key(vm, Avalonia.Input.Key.T) && vm.SelectedTool.Name == "Tekst", "T selects the text tool");
+            Check(Key(vm, Avalonia.Input.Key.W) && vm.SelectedTool.Name == "Różdżka", "W selects the magic wand");
             Check(Key(vm, Avalonia.Input.Key.OemCloseBrackets) == true, "] is handled");
             vm.SelectedTool = vm.Tools.First(t => t.Name == "Pisak");
             double before = vm.BrushSize;

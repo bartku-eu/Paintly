@@ -128,15 +128,15 @@ static class TextToolChecks
             PumpJobs(); window.UpdateLayout(); PumpJobs();
             Check(vm.Engine.GetText(temporaryId) is null && vm.Engine.TextCount == 1, "switching tools commits and drops an empty field");
             Check(overlay.ActiveTextId is null && !overlay.IsEditing && overlay.IsHitTestVisible, "cursor tool keeps the overlay active for selecting text");
-            Check(vm.ShowsTextStyle && !vm.ShowsSize && vm.ShowsOpacity && vm.ToolHelp.Contains("pole tekstowe"),
-                "cursor tool shows text style controls and its hint");
+            Check(!vm.ShowsTextStyle && vm.ToolHelp.Contains("pole tekstowe"),
+                "cursor tool hides text style controls until a text box is selected and shows its hint");
 
             var existing = vm.Engine.GetText(id)!;
             var eb = TextBoxLayout.Bounds(existing);
             var inside = new SKPoint((eb.Left + eb.Right) / 2, (eb.Top + eb.Bottom) / 2);
             Click(window, Win(inside.X, inside.Y));
-            Check(overlay.ActiveTextId == id && overlay.IsEditing && overlay.Editor.IsVisible && overlay.Editor.IsFocused,
-                "cursor click inside an existing field enters text editing");
+            Check(overlay.ActiveTextId == id && overlay.IsEditing && overlay.Editor.IsVisible && overlay.Editor.IsFocused && vm.ShowsTextStyle && vm.ShowsOpacity && !vm.ShowsSize,
+                "cursor click selects the field, enters text editing and reveals text style controls");
             Check(overlay.Editor.Text == existing.Text, "editor shows the stored text when editing resumes");
             overlay.Editor.CaretIndex = overlay.Editor.Text?.Length ?? 0; PumpJobs();
             window.KeyTextInput("!"); PumpJobs();
@@ -184,7 +184,7 @@ static class TextToolChecks
             existing = vm.Engine.GetText(id)!; eb = TextBoxLayout.Bounds(existing);
             inside = new SKPoint((eb.Left + eb.Right) / 2, (eb.Top + eb.Bottom) / 2);
             Click(window, Win(650, 500));
-            Check(overlay.ActiveTextId is null && !overlay.IsEditing, "cursor click outside any field deselects it");
+            Check(overlay.ActiveTextId is null && !overlay.IsEditing && !vm.ShowsTextStyle, "cursor click outside any field deselects it and hides text style controls");
             Click(window, Win(inside.X, inside.Y));
             Check(overlay.IsEditing && overlay.ActiveTextId == id, "cursor can reselect a committed field");
             overlay.Editor.CaretIndex = overlay.Editor.Text?.Length ?? 0; PumpJobs();

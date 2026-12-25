@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261224079)
+# Zrzuty ekranu Paintly — Beta (Build 261225025)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -22,23 +22,27 @@ Widoczne: zwinięte belki, ikonowe przyciski plików, panel narzędzi jako karta
 
 ![Kompaktowy układ Paintly z slim prawym paskiem](screenshots/main-compact-slim.png)
 
-W trybie kompaktowym oba paski są wąskie: lewy (44 px) pokazuje same ikony narzędzi, a prawy (44 px) — pionowe suwaki i przełączniki ustawień aktywnego narzędzia. Prawy pasek można ukryć przyciskiem w stopce; wtedy ustawienia otwiera awaryjny przycisk popupu w stopce.
+W trybie kompaktowym oba paski są wąskie: lewy pokazuje same ikony narzędzi, a prawy — pionowe suwaki i przełączniki ustawień aktywnego narzędzia. Karty obu pasków mają tę samą szerokość (58 px) i taki sam lekki odstęp od krawędzi okna; ikony mają wspólną skalę 20 px. Pasek plików w belce tytułu pozostaje widoczny. Prawy pasek można ukryć przyciskiem w stopce; wtedy ustawienia otwiera awaryjny przycisk popupu w stopce.
 
 ![Slim prawy pasek — jasny motyw](screenshots/main-slim.png)
 
 ![Slim prawy pasek — ciemny motyw](screenshots/main-slim-dark.png)
 
-Suwaki pionowe działają myszą, rysikiem, palcem, kółkiem i klawiaturą. Ikona, podpis, aktualna wartość i pasek każdego suwaka leżą na jednej osi; nad paskiem jest większy odstęp, a kolejne grupy są wyraźnie rozdzielone. Karta paska ma wysokość dopasowaną do liczby ustawień narzędzia (z przewijaniem tylko przy bardzo niskim oknie), a nie pusty fragment na dole. Pędzle mają Rozmiar, Krycie i Stabilizację, Wiadro — Krycie i Tolerancję.
+Suwaki pionowe działają myszą, rysikiem, palcem, kółkiem i klawiaturą. Ikona, aktualna wartość i pasek każdego suwaka leżą na jednej osi; nad paskiem jest większy odstęp, a kolejne grupy są wyraźnie rozdzielone. Zamiast drobnych podpisów zostały ikony i tooltipy po najechaniu. Karta paska ma wysokość dopasowaną do liczby ustawień narzędzia (z przewijaniem tylko przy bardzo niskim oknie), a nie pusty fragment na dole. Pędzle mają Rozmiar, Krycie i Stabilizację, Wiadro — Krycie i Tolerancję.
 
 ![Slim pasek narzędzia Figury](screenshots/slim-shapes.png)
 
-Figury: Rozmiar, Krycie, przycisk aktualnej figury otwierający siatkę kształtów oraz przełącznik wypełnienia.
+Figury: Rozmiar, Krycie i przełącznik wypełnienia. Wybór kształtu pozostał wyłącznie w menu przytrzymania narzędzia Figury na lewym pasku — prawy panel go nie powiela.
 
-![Siatka kształtów otwierana z prawego paska](screenshots/slim-shapes-flyout.png)
+![Siatka kształtów otwierana z lewego paska](screenshots/slim-shapes-flyout.png)
 
 ![Slim pasek tekstu z flyoutem czcionki](screenshots/slim-text.png)
 
-Tekst i Kursor: przycisk `Aa` otwiera flyout z czcionką i dokładnym rozmiarem, a na pasku są pionowy rozmiar czcionki, `B`, `I` i Krycie. Zaznaczanie pokazuje lasso i kadrowanie, Kadrowanie — zatwierdź/anuluj, Przesuwanie — przełącznik kanału Alpha. Pipeta nie ma parametrów, więc zostaje przycisk pomocy `?` z opisem narzędzia.
+Tekst: przycisk `Aa` otwiera flyout z czcionką i dokładnym rozmiarem, a na pasku są pionowy rozmiar czcionki, `B`, `I` i Krycie. Kursor pokazuje te kontrolki tylko wtedy, gdy jakieś pole tekstowe jest zaznaczone. Zaznaczanie pokazuje lasso, przełącznik „Tło przezroczyste (przenoś tylko elementy)” i kadrowanie; Przesuwanie — ten sam przełącznik tła; Kadrowanie — zatwierdź/anuluj. Pipeta nie ma parametrów, więc zostaje przycisk pomocy `?` z opisem narzędzia.
+
+![Slim pasek magicznej różdżki](screenshots/slim-wand.png)
+
+Magiczna różdżka (skrót `W`): suwak tolerancji i przełącznik „Tylko przyległe piksele”. Kliknięcie zaznacza obszar podobnego koloru; `Shift` dodaje, `Ctrl` odejmuje, `Escape` czyści zaznaczenie.
 
 ![Flyout czcionki z prawego paska](screenshots/slim-font-flyout.png)
 
@@ -50,13 +54,13 @@ Po ukryciu prawego paska w stopce pojawia się przycisk otwierający pełne para
 
 ![Edytowalne pole tekstowe z ramką i uchwytami](screenshots/cursor-text.png)
 
-Kliknięcie płótna od razu tworzy pole tekstowe i włącza pisanie na płótnie. Ramka z czterema uchwytami służy tylko do edycji i zmiany rozmiaru (tekst zawija się do szerokości); po zatwierdzeniu zostaje sam tekst. Nad polem nie ma krzyżyka ani ikony narzędzia.
+Kliknięcie płótna od razu tworzy pole tekstowe i włącza pisanie na płótnie. Pola ma delikatną, przerywaną ramkę z czterema uchwytami służącymi tylko do edycji i zmiany rozmiaru (tekst zawija się do szerokości); po zatwierdzeniu zostaje sam tekst. Nad polem nie ma krzyżyka ani ikony narzędzia.
 
 ## Narzędzie Kursor
 
 ![Pole tekstowe zaznaczone narzędziem Kursor](screenshots/text-kursor.png)
 
-Kursor (skrót V) nic nie rysuje: kliknięcie pola wznawia edycję, przeciągnięcie za ramkę przesuwa pole, uchwyty zmieniają rozmiar, Delete usuwa zaznaczone pole, a Escape kończy edycję. Prawy panel pokazuje ustawienia tekstu działające na żywo na aktywnym polu.
+Kursor (skrót V) nic nie rysuje: kliknięcie pola wznawia edycję, przeciągnięcie za ramkę przesuwa pole, uchwyty zmieniają rozmiar, Delete usuwa zaznaczone pole, a Escape kończy edycję. Prawy panel pokazuje ustawienia tekstu dopiero, gdy jakieś pole jest zaznaczone; wtedy działają na żywo na aktywnym polu, a po odznaczeniu znikają.
 
 ## Ustawienia narzędzia
 

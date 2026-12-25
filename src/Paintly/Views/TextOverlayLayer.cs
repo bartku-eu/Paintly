@@ -132,6 +132,7 @@ public sealed class TextOverlayLayer : Canvas
             vm.CancelInteraction -= CommitAndDeselect;
         }
         if (vm is not null && vm.EditingTextId is not null) vm.EditingTextId = null;
+        vm?.SetActiveTextBox(false);
         vm = null; engine = null; activeId = null; editing = false; hoverId = null;
         dragMode = DragMode.None; dragPointer = null;
         if (editor is not null) editor.IsVisible = false;
@@ -166,10 +167,12 @@ public sealed class TextOverlayLayer : Canvas
             hoverId = null;
             editor.IsVisible = false;
             dragMode = DragMode.None;
+            vm?.SetActiveTextBox(false);
         }
         else
         {
             Cursor = CursorTool ? ArrowCursor : IBeamCursor;
+            vm?.SetActiveTextBox(activeId is not null);
             UpdateEditorVisibility();
         }
         decoration.InvalidateVisual();
@@ -221,6 +224,7 @@ public sealed class TextOverlayLayer : Canvas
             if (text is null)
             {
                 CloseEditor(); activeId = null; editing = false; dragMode = DragMode.None; dragPointer = null;
+                vm?.SetActiveTextBox(false);
             }
             else if (!editing && dragMode == DragMode.None)
             {
@@ -293,7 +297,7 @@ public sealed class TextOverlayLayer : Canvas
             if (CursorTool)
             {
                 if (activeId is { } id && engine.GetText(id) is not null) { sessionBaseline = engine.CaptureTexts(); sessionRevision = engine.Revision; Focus(); }
-                else { activeId = null; }
+                else { activeId = null; vm?.SetActiveTextBox(false); }
             }
             else CommitAndDeselect();
             UpdateEditorAndDecorations();
@@ -305,6 +309,7 @@ public sealed class TextOverlayLayer : Canvas
     {
         CommitActive(removeIfEmpty: true);
         activeId = null; editing = false; hoverId = null;
+        vm?.SetActiveTextBox(false);
         CloseEditor();
         sessionBaseline = Array.Empty<TextObject>(); sessionRevision = 0;
         decoration.InvalidateVisual();
@@ -430,6 +435,7 @@ public sealed class TextOverlayLayer : Canvas
         if (dragPointer is not null) { dragPointer.Capture(null); dragPointer = null; }
         if (captureBaseline) { sessionBaseline = engine.CaptureTexts(); sessionRevision = engine.Revision; }
         activeId = id; editing = true; hoverId = null;
+        vm.SetActiveTextBox(true);
         vm.EditingTextId = id;
         SyncStylePanel(text);
         // Panel synchronisation may have modified nothing; reload current values after it.
@@ -452,6 +458,7 @@ public sealed class TextOverlayLayer : Canvas
         var text = engine.GetText(id);
         if (text is null) { CommitAndDeselect(); return; }
         activeId = id; editing = false; editor.IsVisible = false;
+        vm.SetActiveTextBox(true);
         if (vm.EditingTextId is not null) vm.EditingTextId = null;
         sessionBaseline = engine.CaptureTexts(); sessionRevision = engine.Revision;
         SyncStylePanel(text);
@@ -524,6 +531,7 @@ public sealed class TextOverlayLayer : Canvas
             if (vm.EditingTextId is not null) vm.EditingTextId = null;
         }
         activeId = id;
+        vm.SetActiveTextBox(true);
         sessionBaseline = engine.CaptureTexts(); sessionRevision = engine.Revision;
         dragMode = mode; dragCorner = corner;
         dragStartDoc = ToDocument(origin);
@@ -741,7 +749,7 @@ public sealed class TextOverlayLayer : Canvas
         if (vm is null || engine is null || activeId is not { } id || editing) return;
         engine.RemoveTextLive(id);
         bool changed = engine.CommitTextChange(sessionBaseline, sessionRevision);
-        activeId = null; CloseEditor();
+        activeId = null; vm.SetActiveTextBox(false); CloseEditor();
         sessionBaseline = engine.CaptureTexts(); sessionRevision = engine.Revision;
         if (changed) vm.NotifyTextChanged(true);
         else vm.NotifyTextChanged(false);
@@ -751,8 +759,15 @@ public sealed class TextOverlayLayer : Canvas
     private void DrawDecorations(DrawingContext context)
     {
         if (vm is null || engine is null || !TextMode || Bounds.Width <= 0 || Bounds.Height <= 0) return;
-        var dark = new SolidColorBrush(Color.FromArgb(235, 12, 18, 24));
+        var dark = new SolidColorBrush(Color.FromArgb(230, 12, 18, 24));
         var light = Avalonia.Media.Brushes.White;
+        // Fine dashed outline: a darker under-stroke for light backgrounds and a lighter
+        // inner stroke for dark ones. Handles stay solid so the resize corners remain obvious.
+        var dash = new DashStyle(new double[] { 4, 3 }, 0);
+        var darkDash = new Pen(dark, 1.7, dash);
+        var lightDash = new Pen(light, 0.9, dash);
+        var hoverDark = new Pen(dark, 1.3, dash);
+        var hoverLight = new Pen(light, 0.8, dash);
         var items = engine.TextObjects;
         foreach (var text in items)
         {
@@ -762,17 +777,17 @@ public sealed class TextOverlayLayer : Canvas
             var rect = ScreenRect(text);
             if (hovered)
             {
-                context.DrawRectangle(null, new Pen(dark, 2.0), rect);
-                context.DrawRectangle(null, new Pen(light, 0.9), rect);
+                context.DrawRectangle(null, hoverDark, rect);
+                context.DrawRectangle(null, hoverLight, rect);
                 continue;
             }
-            context.DrawRectangle(null, new Pen(dark, 2.4), rect);
-            context.DrawRectangle(null, new Pen(light, 1.1), rect);
+            context.DrawRectangle(null, darkDash, rect);
+            context.DrawRectangle(null, lightDash, rect);
             if (activeId is null) continue;
             foreach (var point in new[] { rect.TopLeft, rect.TopRight, rect.BottomLeft, rect.BottomRight })
             {
-                var handle = new Rect(point.X - 4, point.Y - 4, 8, 8);
-                context.DrawRectangle(light, new Pen(dark, 1.4), handle);
+                var handle = new Rect(point.X - 3.5, point.Y - 3.5, 7, 7);
+                context.DrawRectangle(light, new Pen(dark, 1.3), handle);
             }
         }
     }

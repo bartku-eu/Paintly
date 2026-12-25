@@ -30,6 +30,7 @@ try
     Stage5Checks.Run();
     Stage6Checks.Run();
     CursorAndShapeChecks.Run();
+    FeatureChecks.Run();
     Stage31Checks.Run();
     TextModelChecks.Run(temp);
     Stage3Checks.Run(temp);

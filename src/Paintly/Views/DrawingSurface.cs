@@ -92,7 +92,7 @@ public sealed class DrawingSurface : Control
     }
     private async void Fail(Exception error) { Cancel(); if(vm is not null) await vm.ReportErrorAsync(error); }
     private ToolContext Context(MainViewModel model, bool completeBeforeNextInput, bool secondary = false) => new(Document!,secondary ? model.Options with { Color=model.SecondarySkColor, Special=null } : model.Options,model.Selection,
-        region=>model.Selection=region,model.Pick, action=>{ _=model.EditFromToolAsync(action,completeBeforeNextInput); },InvalidateVisual);
+        region=>model.Selection=region,model.Pick, action=>{ _=model.EditFromToolAsync(action,completeBeforeNextInput); },InvalidateVisual,model.PickSecondary);
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -111,6 +111,9 @@ public sealed class DrawingSurface : Control
             string key=$"{name}:{model.Shape}:{model.Lasso}";
             if(key!=toolKey) { Cancel(); tool=ToolFactory.Create(name,model.Shape,model.Lasso); toolKey=key; }
             session=Context(model,e.Pointer.Type==PointerType.Pen && tool is BrushTool,secondary); var p=Position(e);
+            session.Secondary=secondary;
+            session.SelectionAdd=e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            session.SelectionSubtract=e.KeyModifiers.HasFlag(KeyModifiers.Control);
             cursorPoint=touch?null:p;
             session.Pressure=PointerPolicy.Pressure(properties.Pressure,e.Pointer.Type==PointerType.Pen,session.Options.UsePenPressure);
             deferredTouchAction=touch && tool is BucketTool or PickerTool or TextTool;

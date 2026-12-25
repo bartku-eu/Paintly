@@ -16,12 +16,6 @@ public partial class ToolSettingsSlimView : UserControl
         AddHandler(PointerWheelChangedEvent, OnSlimWheel, RoutingStrategies.Tunnel);
     }
 
-    private void ShowShapes(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainViewModel vm && sender is Control control)
-            ToolPickers.Show(control, vm, true, PlacementMode.LeftEdgeAlignedTop);
-    }
-
     private static void OnSlimWheel(object? sender, PointerWheelEventArgs e)
     {
         if (e.Delta.Y == 0 || e.Source is not Visual source) return;

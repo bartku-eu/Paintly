@@ -41,13 +41,18 @@ public partial class MainWindow : Window
         }
         var compact = (DataContext as MainViewModel)?.LayoutMode == "Compact";
         Classes.Set("compact", compact);
-        FileCommands.IsVisible = !compact && Bounds.Width >= 1120;
+        FileCommands.IsVisible = Bounds.Width >= 720;
         ImageDimensions.IsVisible = Bounds.Width >= 700;
         ToolList.Width = compact ? 44 : 156;
+        ToolPanelCard.Width = compact ? 58 : 184;
         RailTitle.IsVisible = !compact;
-        SettingsPanel.Width = compact ? 44 : 240;
-        SettingsPanel.Padding = compact ? new Thickness(0, 8, 0, 8) : new Thickness(10, 10, 0, 10);
-        SettingsPanel.IsVisible = (DataContext as MainViewModel)?.ShowRightSidebar != false;
+        // The right card mirrors the left card: same total width, padding and outer gap.
+        SettingsPanel.Width = compact ? 58 : 184;
+        SettingsPanel.Padding = new Thickness(6);
+        var showSidebar = (DataContext as MainViewModel)?.ShowRightSidebar != false;
+        SettingsHost.IsVisible = showSidebar;
+        SettingsPanel.IsVisible = showSidebar;
+        SettingsPanel.MaxHeight = Math.Max(120, Bounds.Height - 100);
         FullToolSettings.IsVisible = !compact;
         SlimPanelCard.IsVisible = compact;
         SlimPanelCard.MaxHeight = Math.Max(120, Bounds.Height - 100);
@@ -112,7 +117,7 @@ public partial class MainWindow : Window
     private static readonly Dictionary<Key, string> ToolKeys = new()
     {
         [Key.B] = "Pisak", [Key.P] = "Ołówek", [Key.E] = "Gumka", [Key.G] = "Wiadro", [Key.I] = "Pipeta",
-        [Key.T] = "Tekst", [Key.V] = "Kursor", [Key.R] = "Figury", [Key.M] = "Zaznaczanie", [Key.H] = "Przesuwanie",
+        [Key.T] = "Tekst", [Key.V] = "Kursor", [Key.R] = "Figury", [Key.M] = "Zaznaczanie", [Key.H] = "Przesuwanie", [Key.W] = "Różdżka",
     };
 
     public static bool HandleShortcut(MainViewModel vm, KeyEventArgs e)

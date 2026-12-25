@@ -17,6 +17,7 @@ public sealed class AppSettings
     public string LayoutMode { get; set; } = "Full";
     public bool ShowRightSidebar { get; set; } = true;
     public bool AlphaMove { get; set; } = true;
+    public bool WandContiguous { get; set; } = true;
     /// <summary>Special paint style: "" (solid), "gold" or "rainbow".</summary>
     public string SpecialColor { get; set; } = "";
     /// <summary>Secondary colour, used with the right mouse button.</summary>

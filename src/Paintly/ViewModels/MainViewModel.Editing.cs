@@ -28,17 +28,29 @@ public sealed partial class MainViewModel
     public bool IsShapeTool => SelectedTool.Name=="Figury";
     public bool IsTextTool => SelectedTool.Name=="Tekst";
     public bool IsCursorTool => SelectedTool.Name=="Kursor";
-    public bool ShowsTextStyle => IsTextTool || IsCursorTool;
+    private bool activeTextBox;
+    public bool HasActiveTextBox => activeTextBox;
+    /// <summary>Set by the text overlay; the Cursor tool exposes text styling only while a box is selected.</summary>
+    public void SetActiveTextBox(bool active)
+    {
+        if (activeTextBox == active) return;
+        activeTextBox = active;
+        Changed(nameof(HasActiveTextBox)); Changed(nameof(ShowsTextStyle)); Changed(nameof(ShowsOpacity)); Changed(nameof(ShowsPaintOpacity));
+    }
+    public bool ShowsTextStyle => IsTextTool || (IsCursorTool && activeTextBox);
     public bool ShowsPaintOpacity => ShowsOpacity && !ShowsTextStyle;
     public bool IsLassoOption => SelectedTool.Name == "Zaznaczanie";
     public bool ShowsCropAction => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie";
-    public bool HasSlimSettings => ShowsSize || ShowsOpacity || IsLassoOption || ShowsCropAction || IsMoveTool;
+    public bool IsWandTool => SelectedTool.Name == "Różdżka";
+    public bool HasSlimSettings => ShowsSize || ShowsOpacity || IsLassoOption || ShowsCropAction || IsMoveTool || IsWandTool;
     public bool IsBucketTool => SelectedTool.Name=="Wiadro";
     public bool IsBrushTool => SelectedTool.Group=="Rysowanie";
     public bool ShowsSize => IsBrushTool || IsShapeTool;
     public bool ShowsOpacity => IsBrushTool || IsBucketTool || ShowsTextStyle || IsShapeTool;
     public bool IsSelectionTool => SelectedTool.Name is "Zaznaczanie" or "Kadrowanie" or "Przesuwanie";
     public bool IsMoveTool => SelectedTool.Name == "Przesuwanie";
+    public bool ShowsTransparentMove => SelectedTool.Name is "Zaznaczanie" or "Przesuwanie";
+    public bool WandContiguous { get=>Settings.WandContiguous; set { if(Settings.WandContiguous==value) return; Settings.WandContiguous=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
     public string ToolHelp => SelectedTool.Name switch
     {
         "Figury" => Localizer.T("Krzywa: końce, potem punkt wygięcia. Wielokąt: klikaj wierzchołki, Enter kończy. Escape anuluje."),
@@ -47,6 +59,7 @@ public sealed partial class MainViewModel
         "Zaznaczanie" => Localizer.T("Przeciągnij zaznaczenie. Zmiana narzędzia zachowuje obszar; Escape usuwa zaznaczenie."),
         "Przesuwanie" => Localizer.T("Przeciągnij piksele zaznaczenia. Puszczenie zatwierdza, Escape anuluje."),
         "Kadrowanie" => Localizer.T("Przeciągnij kadr. Ciemny obszar zostanie usunięty. Enter lub Zastosuj zatwierdza, Escape anuluje."),
+        "Różdżka" => Localizer.T("Kliknij obszar, aby zaznaczyć podobne piksele. Shift dodaje, Ctrl odejmuje, Escape czyści."),
         "Gumka" => engine.EraseColor.Alpha==0 ? Localizer.T("Gumka czyści do przezroczystości.") : Localizer.T("Gumka czyści do koloru tła dokumentu (białego)."),
         _ => Brushes.BrushCatalog.Find(SelectedTool.Name)?.LocalDescription ?? Localizer.T("Rysowanie i wypełnianie respektują aktywne zaznaczenie.")
     };
@@ -62,7 +75,7 @@ public sealed partial class MainViewModel
     public SKColor ActiveColor => SelectedColor is ISolidColorBrush b ? new(b.Color.R,b.Color.G,b.Color.B) : SKColors.Black;
     // Stabilization is allowed to smooth tremor but not to trail the pen tip by more than one screen pixel.
     public ToolOptions Options => new(ActiveColor,(float)BrushSize,(byte)Math.Round(Opacity*255/100),Shape,FillShape,(int)Tolerance,Text,FontFamily,(float)FontSize,Bold,Italic,(float)Stabilization,UsePenPressure,
-        (float)(1.0/Math.Max(.1,Zoom/100)), Settings.SpecialColor is "gold" or "rainbow" ? Settings.SpecialColor : null, AlphaMove);
+        (float)(1.0/Math.Max(.1,Zoom/100)), Settings.SpecialColor is "gold" or "rainbow" ? Settings.SpecialColor : null, AlphaMove, WandContiguous, SecondarySkColor);
     public AsyncCommand UndoCommand { get; private set; } = null!;
     public AsyncCommand RedoCommand { get; private set; } = null!;
     public AsyncCommand CopyCommand { get; private set; } = null!;
@@ -94,7 +107,15 @@ public sealed partial class MainViewModel
         RotateRightCommand=TransformCommand(ImageTransform.RotateRight); RotateLeftCommand=TransformCommand(ImageTransform.RotateLeft); Rotate180Command=TransformCommand(ImageTransform.Rotate180);
         FlipHorizontalCommand=TransformCommand(ImageTransform.FlipHorizontal); FlipVerticalCommand=TransformCommand(ImageTransform.FlipVertical);
     }
-    private AsyncCommand TransformCommand(ImageTransform transform) => Command(()=>Modify(()=>engine.Transform(transform),true));
+    private AsyncCommand TransformCommand(ImageTransform transform) => Command(async ()=>
+    {
+        var region = Selection;
+        if (region is null) { await Modify(()=>engine.Transform(transform),true); return; }
+        SelectionRegion? updated = null;
+        await Task.Run(()=> { updated = engine.TransformSelection(region, transform); });
+        Selection = updated!;
+        RefreshDocument();
+    });
     private void RefreshCommands() { foreach(var c in editingCommands) c.Refresh(); Changed(nameof(HasSelection)); }
     private void RefreshDocument(bool clearSelection=false)
     {
@@ -158,10 +179,11 @@ public sealed partial class MainViewModel
         VisualChanged?.Invoke();
     }
     public void Pick(SKColor c) => SelectedColor=new SolidColorBrush(Color.FromRgb(c.Red,c.Green,c.Blue));
+    public void PickSecondary(SKColor c) => SetSecondaryHex($"#{c.Red:X2}{c.Green:X2}{c.Blue:X2}");
     private void ToolChanged()
     {
         CancelInteraction?.Invoke();
-        foreach(var property in new[]{nameof(CropButtonText),nameof(CropShortText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsCursorTool),nameof(ShowsTextStyle),nameof(ShowsPaintOpacity),nameof(IsLassoOption),nameof(ShowsCropAction),nameof(HasSlimSettings),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
+        foreach(var property in new[]{nameof(CropButtonText),nameof(CropShortText),nameof(IsCropTool),nameof(IsShapeTool),nameof(IsTextTool),nameof(IsCursorTool),nameof(ShowsTextStyle),nameof(ShowsPaintOpacity),nameof(IsLassoOption),nameof(ShowsCropAction),nameof(IsWandTool),nameof(HasSlimSettings),nameof(IsBucketTool),nameof(IsSelectionTool),nameof(IsMoveTool),nameof(ShowsTransparentMove),nameof(IsBrushTool),nameof(ShowsSize),nameof(ShowsOpacity),nameof(ToolHelp)}) Changed(property);
         SetStatus(ToolTitle+" · "+ToolHelp);
     }
 }

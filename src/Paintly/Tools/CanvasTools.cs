@@ -3,18 +3,25 @@ using Paintly.Brushes;
 using SkiaSharp;
 namespace Paintly.Tools;
 public enum ShapeKind { Line, Curve, Rectangle, RoundedRectangle, Ellipse, Triangle, Arrow, Polygon, Heart, Star, Diamond, Pentagon, Hexagon, Trapezoid, Lightning, SpeechBubble, Plus }
-public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic, float Stabilization = 0, bool UsePenPressure = true, float MaxVisualLag = float.PositiveInfinity, string? Special = null, bool AlphaMove = false);
+public sealed record ToolOptions(SKColor Color, float Size, byte Opacity, ShapeKind Shape, bool Fill, int Tolerance, string Text, string FontFamily, float FontSize, bool Bold, bool Italic, float Stabilization = 0, bool UsePenPressure = true, float MaxVisualLag = float.PositiveInfinity, string? Special = null, bool AlphaMove = false, bool Contiguous = true, SKColor? TransparentKey = null);
 public sealed class ToolContext(RasterDocument document, ToolOptions options, SelectionRegion? selection,
-    Action<SelectionRegion?> select, Action<SKColor> pick, Action<Action> execute, Action changed)
+    Action<SelectionRegion?> select, Action<SKColor> pick, Action<Action> execute, Action changed, Action<SKColor>? pickSecondary = null)
 {
     public RasterDocument Document { get; } = document;
     public ToolOptions Options { get; } = options;
     public SelectionRegion? Selection { get; } = selection;
     public Action<SelectionRegion?> Select { get; } = select;
     public Action<SKColor> Pick { get; } = pick;
+    public Action<SKColor> PickSecondary { get; } = pickSecondary ?? pick;
     public Action<Action> Execute { get; } = execute;
     public Action Changed { get; } = changed;
     public float Pressure { get; set; } = 1;
+    /// <summary>Right mouse button / secondary colour is active for this gesture.</summary>
+    public bool Secondary { get; set; }
+    /// <summary>Shift: add to the current selection instead of replacing it.</summary>
+    public bool SelectionAdd { get; set; }
+    /// <summary>Ctrl: subtract from the current selection.</summary>
+    public bool SelectionSubtract { get; set; }
 }
 public interface ITool
 {
@@ -48,7 +55,27 @@ public sealed class BucketTool : CanvasTool
 }
 public sealed class PickerTool : CanvasTool
 {
-    public override void Begin(ToolContext c, SKPoint p) => c.Pick(c.Document.Sample((int)p.X,(int)p.Y));
+    public override void Begin(ToolContext c, SKPoint p)
+    {
+        var sampled = c.Document.Sample((int)p.X,(int)p.Y);
+        if (c.Secondary) c.PickSecondary(sampled); else c.Pick(sampled);
+    }
+}
+public sealed class MagicWandTool : CanvasTool
+{
+    public override void Begin(ToolContext c, SKPoint p)
+    {
+        int width = c.Document.Width, height = c.Document.Height;
+        var mask = c.Document.MagicWandMask((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y), c.Options.Tolerance, c.Options.Contiguous);
+        if (c.SelectionSubtract && !c.SelectionAdd)
+        {
+            if (c.Selection is not null) c.Select(SelectionRegion.CombineMask(c.Selection, mask, width, height, subtract: true));
+        }
+        else if (c.SelectionAdd)
+            c.Select(SelectionRegion.CombineMask(c.Selection, mask, width, height, subtract: false));
+        else
+            c.Select(SelectionRegion.CombineMask(null, mask, width, height, subtract: false));
+    }
 }
 public static class TextPainter
 {
@@ -154,13 +181,13 @@ public sealed class CropTool : RectangleSelectTool { } // The explicit Crop comm
 public sealed class MoveSelectionTool : CanvasTool
 {
     private SKPoint start; private bool valid;
-    public override void Begin(ToolContext c, SKPoint p) { start=p; valid=c.Selection?.Contains(p)==true; if(valid) c.Document.BeginMovePreview(c.Selection!,c.Options.AlphaMove); }
+    public override void Begin(ToolContext c, SKPoint p) { start=p; valid=c.Selection?.Contains(p)==true; if(valid) c.Document.BeginMovePreview(c.Selection!,c.Options.AlphaMove,c.Options.TransparentKey); }
     public override void Move(ToolContext c, SKPoint p) { if(valid) { c.Document.UpdateMovePreview((int)(p.X-start.X),(int)(p.Y-start.Y)); c.Select(c.Selection!.Offset((int)(p.X-start.X),(int)(p.Y-start.Y))); } }
     public override void End(ToolContext c, SKPoint p)
     {
         if(!valid) return;
         int dx=(int)(p.X-start.X),dy=(int)(p.Y-start.Y);
-        c.Execute(() => { c.Document.MoveSelection(c.Selection!,dx,dy,c.Options.AlphaMove); });
+        c.Execute(() => { c.Document.MoveSelection(c.Selection!,dx,dy,c.Options.AlphaMove,c.Options.TransparentKey); });
         c.Select(c.Selection!.Offset(dx,dy));
     }
     public override void Cancel(ToolContext c) { c.Document.Cancel(); c.Select(c.Selection); }
@@ -206,7 +233,7 @@ public static class ToolFactory
         "Kursor" => new CursorTool(), "Wiadro" => new BucketTool(), "Pipeta" => new PickerTool(), "Tekst" => new TextTool(),
         "Figury" when shape==ShapeKind.Polygon => new PolygonTool(), "Figury" when shape==ShapeKind.Curve => new CurveTool(), "Figury" => new ShapeTool(),
         "Zaznaczanie" when lasso => new LassoSelectTool(), "Zaznaczanie" => new RectangleSelectTool(),
-        "Kadrowanie" => new CropTool(), "Przesuwanie" => new MoveSelectionTool(),
+        "Kadrowanie" => new CropTool(), "Przesuwanie" => new MoveSelectionTool(), "Różdżka" => new MagicWandTool(),
         _ when BrushCatalog.Find(name) is { } preset => new ArtisticBrushTool(preset.Kind),
         _ => throw new NotSupportedException(name)
     };

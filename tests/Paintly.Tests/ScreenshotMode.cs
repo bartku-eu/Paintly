@@ -65,7 +65,7 @@ static class ScreenshotMode
         vm.LayoutMode = "Compact"; vm.ShowRightSidebar = true;
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-slim.png"));
-        foreach (var (tool, file) in new[] { ("Wiadro", "slim-bucket.png"), ("Figury", "slim-shapes.png"), ("Tekst", "slim-text.png"), ("Zaznaczanie", "slim-selection.png"), ("Kadrowanie", "slim-crop.png"), ("Przesuwanie", "slim-move.png") })
+        foreach (var (tool, file) in new[] { ("Wiadro", "slim-bucket.png"), ("Figury", "slim-shapes.png"), ("Tekst", "slim-text.png"), ("Zaznaczanie", "slim-selection.png"), ("Kadrowanie", "slim-crop.png"), ("Przesuwanie", "slim-move.png"), ("Różdżka", "slim-wand.png") })
         {
             vm.SelectedTool = vm.Tools.First(t => t.Name == tool);
             vm.FillShape = tool == "Figury";
@@ -76,7 +76,7 @@ static class ScreenshotMode
         vm.FillShape = false; vm.Bold = false; vm.Italic = false;
         vm.SelectedTool = vm.Tools.First(t => t.Name == "Figury");
         window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-        var slimShapeButton = window.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Figura");
+        var slimShapeButton = window.GetVisualDescendants().OfType<Button>().First(b => b.Tag as string == "Figury" && b.IsEffectivelyVisible);
         var slimShapesFlyout = ToolPickers.Show(slimShapeButton, vm, true, Avalonia.Controls.PlacementMode.LeftEdgeAlignedTop);
         Dispatcher.UIThread.RunJobs(); Thread.Sleep(300); Dispatcher.UIThread.RunJobs();
         if (slimShapesFlyout.Content is Control slimShapeContent && TopLevel.GetTopLevel(slimShapeContent) is { } slimShapeRoot)

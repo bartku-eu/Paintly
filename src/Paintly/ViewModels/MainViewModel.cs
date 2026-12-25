@@ -30,6 +30,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         new("Figury", "M3,3 L14,3 14,14 3,14 Z M17,12 L23,23 11,23 Z", "Edycja"),
         new("Zaznaczanie", "M4,9 L4,6 C4,4.9 4.9,4 6,4 L9,4 M15,4 L18,4 C19.1,4 20,4.9 20,6 L20,9 M20,15 L20,18 C20,19.1 19.1,20 18,20 L15,20 M9,20 L6,20 C4.9,20 4,19.1 4,18 L4,15", "Edycja"),
         new("Kadrowanie", "M7,3 L7,17 C7,18.1 7.9,19 9,19 L21,19 M3,7 L15,7 C16.1,7 17,7.9 17,9 L17,21", "Edycja"),
+        new("Różdżka", "M4,20 L15,9 M13,7 L17,3 L21,7 L17,11 Z M5,5 L5,5.1 M9,2 L9,2.1 M3,12 L3,12.1 M18,16 L18,16.1 M20,20 L20,20.1", "Edycja"),
         new("Przesuwanie", "M12,3 L12,21 M3,12 L21,12 M8.5,6.5 L12,3 L15.5,6.5 M8.5,17.5 L12,21 L15.5,17.5 M6.5,8.5 L3,12 L6.5,15.5 M17.5,8.5 L21,12 L17.5,15.5", "Edycja") };
     private ToolDescriptor? activeBrush;
     public ToolDescriptor ActiveBrush => activeBrush ?? Tools[0];
