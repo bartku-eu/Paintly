@@ -210,7 +210,7 @@ static class ScreenshotMode
             Crop(bitmap, 0, Math.Max(0, bitmap.Height - 100), bitmap.Width, 100, path.Replace(".png", "-footer.png"));
             Crop(bitmap, Math.Max(0, bitmap.Width - 290), 50, 290, Math.Min(560, bitmap.Height - 50), path.Replace(".png", "-panel.png"));
             Crop(bitmap, 0, 70, Math.Min(220, bitmap.Width), Math.Min(420, bitmap.Height - 70), path.Replace(".png", "-sidebar.png"));
-            CropScaled(bitmap, Math.Max(0, bitmap.Width - 380), 0, 380, Math.Min(52, bitmap.Height), path.Replace(".png", "-titlebar.png"), 3);
+            CropScaled(bitmap, Math.Max(0, bitmap.Width - 380), 0, 380, Math.Min(36, bitmap.Height), path.Replace(".png", "-titlebar.png"), 3);
         }
         Console.WriteLine("saved " + path);
     }

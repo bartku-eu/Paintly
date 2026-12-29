@@ -182,6 +182,9 @@ static class Stage5UiChecks
         {
             bool HasVisualPicker() => main.GetVisualDescendants().OfType<Control>()
                 .Any(control => Avalonia.Automation.AutomationProperties.GetName(control) == "Pełna paleta kolorów");
+            var titleBar=main.FindControl<Border>("TitleBar")!;
+            Check(Math.Abs(titleBar.Bounds.Height-36)<.1, "main title bar uses 36 DIP height");
+            bool InsideTitleBar(Button button) { var p=button.TranslatePoint(default,titleBar)!.Value; return p.Y>=0 && p.Y+button.Bounds.Height<=titleBar.Bounds.Height-1+.01; }
             var slimSettings=main.GetVisualDescendants().OfType<ToolSettingsSlimView>().Single();
             var settingsPanel=main.FindControl<Border>("SettingsPanel")!;
             var toolOptionsButton=main.FindControl<Button>("ToolOptionsButton")!;
@@ -190,9 +193,14 @@ static class Stage5UiChecks
             Check(!toolOptionsButton.IsEffectivelyVisible, "tool-options popup button is hidden while the slim right rail is visible");
             var slimCard=main.FindControl<Border>("SlimPanelCard")!;
             var compactFileNames = new[] { "Nowy", "Otwórz", "Zapisz", "Cofnij", "Ponów" };
-            Check(compactFileNames.All(name => main.GetVisualDescendants().OfType<Button>().Any(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && AutomationProperties.GetName(b) == name)),
-                "compact layout keeps the file toolbar buttons visible in the title bar");
+            var compactFileButtons = compactFileNames.Select(name => main.GetVisualDescendants().OfType<Button>()
+                .FirstOrDefault(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && AutomationProperties.GetName(b) == name)).ToArray();
+            Check(compactFileButtons.All(b => b is not null && Math.Abs(b.Bounds.Height-32)<.1 && InsideTitleBar(b)),
+                "compact layout keeps 32 DIP file toolbar buttons visible and unclipped in the 36 DIP title bar");
             var leftCompactCard=main.FindControl<Border>("ToolPanelCard")!;
+            Check(leftCompactCard.CornerRadius==new CornerRadius(10) && settingsPanel.CornerRadius==new CornerRadius(10) &&
+                leftCompactCard.Padding==new Thickness(6) && settingsPanel.Padding==new Thickness(6),
+                "sidebar cards use 10 DIP corners with compact 6 DIP padding and fixed widths");
             Check(Math.Abs(settingsPanel.Bounds.Width-leftCompactCard.Bounds.Width)<.1 && Math.Abs(settingsPanel.TranslatePoint(new Point(settingsPanel.Bounds.Width,0),main)!.Value.X-(main.ClientSize.Width-8))<.6,
                 "compact right card matches the left card width and keeps a light gap from the window edge");
             Check(!slimSettings.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Classes.Contains("slimCaption")),
@@ -309,7 +317,7 @@ static class Stage5UiChecks
 
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
             main.Height=560; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(slimCard.Bounds.Height<=main.ClientSize.Height-42-42-16 && slimCard.Bounds.Height+slimCard.TranslatePoint(default,main)!.Value.Y<=main.ClientSize.Height-42-8,
+            Check(slimCard.Bounds.Height<=main.ClientSize.Height-36-42-16 && slimCard.Bounds.Height+slimCard.TranslatePoint(default,main)!.Value.Y<=main.ClientSize.Height-42-8,
                 "tall slim settings fit the workspace by scrolling inside the card instead of overflowing");
             main.Height=1050; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible && main.FindControl<Button>("RailToggle") is null,
@@ -383,11 +391,13 @@ static class Stage5UiChecks
                 var fileIconCenter = fileViewbox.TranslatePoint(new Point(fileViewbox.Bounds.Width / 2, fileViewbox.Bounds.Height / 2), main)!.Value.Y;
                 var fileButtonCenter = fileButton.TranslatePoint(new Point(fileButton.Bounds.Width / 2, fileButton.Bounds.Height / 2), main)!.Value.Y;
                 Check(Math.Abs(fileViewbox.Bounds.Width - 22) < .1 && Math.Abs(fileViewbox.Bounds.Height - 22) < .1 &&
-                    Math.Abs(fileIconCenter - fileButtonCenter) < .6, $"file toolbar icon {iconName} uses the shared scale and sits centred in its button");
+                    Math.Abs(fileIconCenter - fileButtonCenter) < .6 && Math.Abs(fileButton.Bounds.Height-32)<.1 && InsideTitleBar(fileButton),
+                    $"file toolbar icon {iconName} uses the shared scale, sits centred in its 32 DIP button and is not clipped");
                 fileIconCenters.Add(fileIconCenter);
             }
-            Check(fileIconCenters.Max() - fileIconCenters.Min() < .6 && Math.Abs(fileIconCenters.Average() - 21) < .75,
-                "all five file toolbar icons share one vertical centre line in the title bar");
+            var titleBarCentreY=titleBar.TranslatePoint(new Point(titleBar.Bounds.Width/2,titleBar.Bounds.Height/2),main)!.Value.Y;
+            Check(fileIconCenters.Max() - fileIconCenters.Min() < .6 && Math.Abs(fileIconCenters.Average() - titleBarCentreY) < .75,
+                "all five file toolbar icons share one vertical centre line in the 36 DIP title bar");
             var zoomBar = main.GetVisualDescendants().OfType<ZoomBar>().First();
             var zoomOrigin = zoomBar.TranslatePoint(default, main)!.Value;
             Check(zoomBar.Bounds.Width >= 110 && zoomOrigin.X + zoomBar.Bounds.Width <= main.ClientSize.Width,
@@ -422,8 +432,8 @@ static class Stage5UiChecks
                 .Select(name => main.GetVisualDescendants().OfType<Button>()
                     .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == name)).ToArray();
             var titleCenters = titleButtons.Select(CenterY).ToArray();
-            Check(titleCenters.Max() - titleCenters.Min() < 1,
-                "title bar settings and window buttons share one centre line");
+            Check(titleCenters.Max() - titleCenters.Min() < 1 && titleButtons.All(b => Math.Abs(b.Bounds.Height-32)<.1 && InsideTitleBar(b)),
+                "title bar settings and window buttons are 32 DIP high, unclipped and share one centre line");
             var zoomPoint = zoomBar.TranslatePoint(new Point(zoomBar.Bounds.Width * .8, zoomBar.Bounds.Height / 2), main)!.Value;
             main.MouseDown(zoomPoint, MouseButton.Left); main.MouseUp(zoomPoint, MouseButton.Left); Dispatcher.UIThread.RunJobs();
             Check(layoutModel.Zoom > 100, "footer zoom bar responds to pointer input");
@@ -526,6 +536,16 @@ static class Stage5UiChecks
             finally { pickerWindow.Close(); }
         }
         finally { main.Close(); Pump(layoutModel); }
+
+        var standardPanel=new Border(); standardPanel.Classes.Add("panel");
+        var styleWindow=new Window { Width=200, Height=120, Content=standardPanel };
+        styleWindow.Show(); styleWindow.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        try
+        {
+            Check(standardPanel.CornerRadius==new CornerRadius(10) && standardPanel.Padding==new Thickness(16),
+                "standard panel cards use 10 DIP corners and 16 DIP padding");
+        }
+        finally { styleWindow.Close(); }
     }
     sealed class Dialogs : IDocumentDialogs
     {

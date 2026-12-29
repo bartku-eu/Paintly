@@ -4,7 +4,7 @@ Aktualizacja z 25.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261225025** (`Beta · Build 261225025`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261229002** (`Beta · Build 261229002`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261225025/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261229002/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -91,3 +91,10 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 - Narzędzie Kursor: ustawienia tekstu (czcionka, rozmiar, B/I, krycie) pokazują się tylko wtedy, gdy jakieś pole tekstowe jest zaznaczone; wcześniej były widoczne zawsze i sugerowały zmianę ustawień pędzla.
 - Nowa Magiczna różdżka (skrót `W`, ikona na lewym pasku): zaznacza przyległy obszar podobnego koloru w zakresie tolerancji (próbkowanie na złożonym obrazie z tekstem), z opcją „Tylko przyległe piksele” (domyślnie włączona). `Shift` dodaje do zaznaczenia, `Ctrl` odejmuje, zwykły klik zastępuje, `Escape` czyści. Zaznaczenie działa z rysowaniem, wypełnianiem, kopiowaniem, usuwaniem, kadrowaniem, przenoszeniem i transformacjami.
 - Testy: dodano `FeatureChecks` (maski z dziurami, różdżka, Pipeta/Wiadro prawym przyciskiem, przenoszenie z kluczem tła, transformacje zaznaczenia, tekst w/poza zaznaczeniem) oraz testy UI (widoczność belki plików w kompakcie, równe szerokości i odstępy pasków, brak podpisów i powielonego wyboru figury, skala ikon, prawy klik Pipety/Wiadra). Build 261225025: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED` i `UI CHECKS PASSED`; zaktualizowane zrzuty headless.
+
+## Dostrojenie UI (29.12.2026, Beta · Build 261229002)
+
+- Główna belka (pasek tytułu okna) ma 36 DIP zamiast 42 DIP. Przyciski plików i ustawień mają 32 DIP, przyciski okna 32 DIP wysokości, padding ikon 0 i wspólną oś pionową — nic nie jest ucinane. Pasek stopki i okna dialogowe pozostały bez zmian wymiarów.
+- Karty z klasy `panel` mają promień 10 DIP i standardowy padding 16 DIP. Panele boczne zachowują stałe szerokości (58/184 DIP) i nadpisanie paddingu 6 DIP, więc zawartość się nie przesuwa.
+- `Project.md` zaktualizowany: usunięto nieaktualne 52 DIP i opisano aktualną belkę 36 DIP. Testy UI sprawdzają wysokość belki, 32 DIP przycisków bez przycięcia, wspólną oś ikon, nowy promień/padding kart oraz nadpisania paneli bocznych.
+- Build 261229002: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless.

@@ -213,7 +213,7 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 | Exception | Reason | Status |
 |---|---|---|
 | Initial window 1240 × 820 and minimum 720 × 560 instead of 1000 × 680 / 640 × 420 | The canvas, tool rail, settings panel and palette need more room | Approved project layout; documented here |
-| Title bar 52 DIP instead of 40 DIP | Hosts the logo, file commands, undo/redo and window controls without crowding | Approved project layout; documented here |
+| Title bar 36 DIP instead of 40 DIP | Compact single-row title bar with 32 DIP controls fits the logo, file commands, undo/redo and window controls without crowding | Approved project layout; documented here |
 | Dark theme is the default | Preferred working appearance for painting | Temporary; Light toggle exists, System and persistence are planned |
 | Polish-only UI | All current product copy is Polish | Temporary; English localisation is planned |
 | No About dialog yet | Not implemented | Open gap; planned for the compliance stage |
@@ -347,7 +347,7 @@ Do not invent URLs or clickable destinations.
 | Polish-only UI | Known issue | Standard requires PL/EN | Implement English localisation in stage 8 | Pending |
 | Dark-only default | Known issue | Standard requires Light/Dark/System | Add System mode and persistence in stage 8 | Pending |
 | No About dialog | Known issue | Standard requires version/build display | Add in stage 8 | Pending |
-| Window/title bar sizes differ from baseline | Approved deviation | Larger canvas workspace | Keep and document | Approved |
+| Window and title bar proportions differ from baseline | Approved deviation | Larger canvas workspace; compact 36 DIP title bar | Keep and document | Approved |
 | Flat package root | Approved deviation | .NET host probing requires it | Keep DLLs beside EXE | Approved |
 | Shortcut inside package | Project convention | Convenience on Windows | Keep `Paintly.lnk` beside `Paintly.exe` | Approved |
 | RTM targets/installers undecided | Open decision | Blocks RTM packaging only | Ask at RC | Pending |
@@ -358,7 +358,7 @@ Do not invent URLs or clickable destinations.
 - **Approved deviations:**
   - The package folder uses a flat .NET publish layout: `Paintly.exe`, managed DLLs, native libraries and `Paintly.runtimeconfig.json` stay at the package root because the .NET host requires them there.
   - The package includes `assets/` for runtime-loaded branding, `START.txt`, `THIRD-PARTY-NOTICES.txt`, `licenses/` and `Paintly.lnk`.
-  - The initial window and title bar are larger than the shared baseline.
+  - The initial window is larger than the shared baseline and the title bar is a compact 36 DIP (baseline 40 DIP).
   - The automated suite is one console project (`tests/Paintly.Tests`) that runs headless UI checks in an isolated process instead of two separate test projects.
   - The default theme is Dark while the compliance stage is pending.
 - **Explicitly prohibited behaviour:** Cloud upload, telemetry, accounts, moving runtime DLLs into `lib/` without a tested probing configuration, publishing packages to GitHub Releases without approval.

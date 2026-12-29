@@ -52,10 +52,10 @@ public partial class MainWindow : Window
         var showSidebar = (DataContext as MainViewModel)?.ShowRightSidebar != false;
         SettingsHost.IsVisible = showSidebar;
         SettingsPanel.IsVisible = showSidebar;
-        SettingsPanel.MaxHeight = Math.Max(120, Bounds.Height - 100);
+        SettingsPanel.MaxHeight = Math.Max(120, Bounds.Height - 94);
         FullToolSettings.IsVisible = !compact;
         SlimPanelCard.IsVisible = compact;
-        SlimPanelCard.MaxHeight = Math.Max(120, Bounds.Height - 100);
+        SlimPanelCard.MaxHeight = Math.Max(120, Bounds.Height - 94);
         ToolOptionsButton.IsVisible = compact && !SettingsPanel.IsVisible;
         if (DataContext is MainViewModel viewModel) viewModel.CompactLayout = compact;
     }
