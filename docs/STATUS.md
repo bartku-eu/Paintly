@@ -4,7 +4,7 @@ Aktualizacja z 25.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261229002** (`Beta · Build 261229002`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261229006** (`Beta · Build 261229006`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261229002/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261229006/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -98,3 +98,9 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 - Karty z klasy `panel` mają promień 10 DIP i standardowy padding 16 DIP. Panele boczne zachowują stałe szerokości (58/184 DIP) i nadpisanie paddingu 6 DIP, więc zawartość się nie przesuwa.
 - `Project.md` zaktualizowany: usunięto nieaktualne 52 DIP i opisano aktualną belkę 36 DIP. Testy UI sprawdzają wysokość belki, 32 DIP przycisków bez przycięcia, wspólną oś ikon, nowy promień/padding kart oraz nadpisania paneli bocznych.
 - Build 261229002: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless.
+
+## Ujednolicenie ikon belki głównej (29.12.2026, Beta · Build 261229006)
+
+- Wdrożono wariant A z mockupu `docs/mockups/titlebar-icons-mockup.png`: wszystkie ikony akcji na belce głównej mają jednakowy optyczny rozmiar 16 DIP (Nowy, Otwórz, Zapisz, Cofnij, Ponów, Ustawienia, Minimalizuj, Maksymalizuj, Zamknij), a logo zmniejszono z 28 do 24 DIP. Przyciski pozostały 32 × 32 DIP w belce 36 DIP.
+- Testy UI sprawdzają nowe rozmiary kontenerów ikon (18 DIP dla większości plików, 16 DIP dla Otwartego, 14 DIP dla Ustawień i kontrolek okna, 13 DIP linii minimalizacji, 24 DIP logo) oraz wspólną oś i brak przycięcia.
+- Build 261229006: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless i dokumentacja.

@@ -390,9 +390,10 @@ static class Stage5UiChecks
                 var fileViewbox = fileButton.GetVisualDescendants().OfType<Viewbox>().Single();
                 var fileIconCenter = fileViewbox.TranslatePoint(new Point(fileViewbox.Bounds.Width / 2, fileViewbox.Bounds.Height / 2), main)!.Value.Y;
                 var fileButtonCenter = fileButton.TranslatePoint(new Point(fileButton.Bounds.Width / 2, fileButton.Bounds.Height / 2), main)!.Value.Y;
-                Check(Math.Abs(fileViewbox.Bounds.Width - 22) < .1 && Math.Abs(fileViewbox.Bounds.Height - 22) < .1 &&
+                var iconBox=iconName=="Otwórz" ? 16 : 18;
+                Check(Math.Abs(fileViewbox.Bounds.Width - iconBox) < .1 && Math.Abs(fileViewbox.Bounds.Height - iconBox) < .1 &&
                     Math.Abs(fileIconCenter - fileButtonCenter) < .6 && Math.Abs(fileButton.Bounds.Height-32)<.1 && InsideTitleBar(fileButton),
-                    $"file toolbar icon {iconName} uses the shared scale, sits centred in its 32 DIP button and is not clipped");
+                    $"file toolbar icon {iconName} uses the unified smaller scale, sits centred in its 32 DIP button and is not clipped");
                 fileIconCenters.Add(fileIconCenter);
             }
             var titleBarCentreY=titleBar.TranslatePoint(new Point(titleBar.Bounds.Width/2,titleBar.Bounds.Height/2),main)!.Value.Y;
@@ -434,6 +435,16 @@ static class Stage5UiChecks
             var titleCenters = titleButtons.Select(CenterY).ToArray();
             Check(titleCenters.Max() - titleCenters.Min() < 1 && titleButtons.All(b => Math.Abs(b.Bounds.Height-32)<.1 && InsideTitleBar(b)),
                 "title bar settings and window buttons are 32 DIP high, unclipped and share one centre line");
+            var settingsGlyph=titleButtons[0].GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+            var maximizeGlyph=main.FindControl<Avalonia.Controls.Shapes.Path>("MaximizeIcon")!;
+            var captionGlyphs=main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Classes.Contains("caption"))
+                .Select(b => (Button:b, Glyphs:b.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().ToArray(), Chunks:b.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Rectangle>().ToArray())).ToArray();
+            var closeGlyph=captionGlyphs.Single(c => AutomationProperties.GetName(c.Button)=="Zamknij").Glyphs.Single();
+            var minimizeGlyph=captionGlyphs.Single(c => AutomationProperties.GetName(c.Button)=="Minimalizuj").Chunks.Single();
+            var brandLogo=main.FindControl<Image>("BrandLogo")!;
+            Check(Math.Abs(settingsGlyph.Bounds.Width-14)<.1 && Math.Abs(maximizeGlyph.Bounds.Width-14)<.1 && Math.Abs(closeGlyph.Bounds.Width-14)<.1 &&
+                Math.Abs(minimizeGlyph.Bounds.Width-13)<.1 && Math.Abs(brandLogo.Bounds.Width-24)<.1,
+                "title bar settings, window controls and brand mark use the smaller unified icon scale");
             var zoomPoint = zoomBar.TranslatePoint(new Point(zoomBar.Bounds.Width * .8, zoomBar.Bounds.Height / 2), main)!.Value;
             main.MouseDown(zoomPoint, MouseButton.Left); main.MouseUp(zoomPoint, MouseButton.Left); Dispatcher.UIThread.RunJobs();
             Check(layoutModel.Zoom > 100, "footer zoom bar responds to pointer input");

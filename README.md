@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>Beta</strong> · Build <strong>261229002</strong> · Windows x64 · framework-dependent
+  Status: <strong>Beta</strong> · Build <strong>261229006</strong> · Windows x64 · framework-dependent
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@ Headless renders of the real Avalonia controls (without the native window frame)
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Graphics | SkiaSharp 3.119.4 |
 | Platform | Windows x64 (Surface Go 2 at 150% scaling) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `Beta · Build 261229002` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `Beta · Build 261229006` |
 
 ## Build and tests
 

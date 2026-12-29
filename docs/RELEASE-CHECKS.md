@@ -1,6 +1,6 @@
 # Paintly — Beta, kontrole wydania
 
-> **Aktualizacja 29.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Bieżąca lokalna kopia testowa: `artifacts/Paintly-Beta-261229002/`; poniższy opis 0.2.0-beta.1 jest historyczny, pakiety milowe trafiają do `Releases/Paintly-Beta-<BuildID>/` po zgodzie właściciela.
+> **Aktualizacja 29.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Bieżąca lokalna kopia testowa: `artifacts/Paintly-Beta-261229006/`; poniższy opis 0.2.0-beta.1 jest historyczny, pakiety milowe trafiają do `Releases/Paintly-Beta-<BuildID>/` po zgodzie właściciela.
 
 
 ## Aktualna paczka — 0.2.0-beta.1 (05.12.2026)

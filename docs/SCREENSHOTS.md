@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261229002)
+# Zrzuty ekranu Paintly — Beta (Build 261229006)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -12,7 +12,7 @@ Obrazy przedstawiają zawartość aplikacji bez systemowej ramki okna. Skala to 
 
 ![Główne okno Paintly w ciemnym motywie](screenshots/main-dark.png)
 
-Widoczne: zwinięte belki, ikonowe przyciski plików, panel narzędzi jako karta (tylko aktywne narzędzie ma tło), lista akcji obrazu pod narzędziami, panel ustawień narzędzia oraz stopka z paletą podstawowych kolorów, przyciskiem pełnej palety, przełącznikiem panelu i zoomem.
+Widoczne: zwinięte belki, jednolite mniejsze ikony belki głównej (akcje 16 DIP, logo 24 DIP) w przyciskach 32 DIP, panel narzędzi jako karta (tylko aktywne narzędzie ma tło), lista akcji obrazu pod narzędziami, panel ustawień narzędzia oraz stopka z paletą podstawowych kolorów, przyciskiem pełnej palety, przełącznikiem panelu i zoomem.
 
 ## Główne okno — motyw jasny
 
