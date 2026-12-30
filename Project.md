@@ -306,7 +306,7 @@ Do not invent URLs or clickable destinations.
 | 6 | Beta | Stabilisation, UI refresh, colour palette and release preparation | Refined UI, colour picker, package | Complete (0.1.x) |
 | 7 | Beta | Adopt the universal project standard and restructure the repository/package | Standard documents, `assets/`, `tools/`, flat release folder, version `0.2.0-beta.1` | Complete; awaiting owner acceptance |
 | 8 | Beta | Standard compliance: persistent settings, Light/Dark/System, PL/EN, About | Settings store, localisation, theme selection, About dialog | Complete |
-| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC test Build 261230033 prepared in artifacts; awaiting owner Windows verification |
+| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230034 published as GitHub Release rc-261230034 (ZIPs, repository public); awaiting owner Windows verification |
 | 10 | RTM | Final release | Installers, portable packages, release notes | Awaiting owner decision |
 
 ## 13. Acceptance criteria
@@ -340,7 +340,7 @@ Do not invent URLs or clickable destinations.
 
 - [x] Windows x64 framework-dependent publish is produced and inspected.
 - [x] Windows x64 self-contained publish is produced and inspected.
-- [x] Current RC test package prepared: `artifacts/Paintly-RC-261230033/` (framework-dependent). Final `Releases/` packages are built only on explicit request.
+- [x] RC Build 261230034 prepared in `Releases/Paintly-RC-261230034/` as framework-dependent and self-contained ZIPs; published on GitHub Releases as `rc-261230034`; repository made public on explicit owner request.
 - [ ] Both RC packages launch on a real Windows 11 machine.
 - [ ] RTM targets and installer formats selected by the owner.
 

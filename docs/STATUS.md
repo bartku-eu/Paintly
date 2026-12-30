@@ -4,35 +4,40 @@ Aktualizacja 30.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **RC**. Aktualny lokalny **Build ID: 261230033** (`RC · Build 261230033`); wersje `0.x` nie są używane przed RTM. Domyślna faza w `Paintly.csproj`, `tools/Build.ps1` i `tools/Publish-Windows.ps1` to `RC`; Build ID jest przydzielany przez `build-state.json`.
+Projekt jest w fazie **RC**. Aktualny **Build ID: 261230034** (`RC · Build 261230034`); wersje `0.x` nie są używane przed RTM. Domyślna faza w `Paintly.csproj`, `tools/Build.ps1` i `tools/Publish-Windows.ps1` to `RC`; Build ID jest przydzielany przez `build-state.json`.
 
 - dokumenty standardu w katalogu głównym: `AGENTS.md`, `Project.md`, `Release.md`, `Structure.md`, `Github.md`, `Design.md`, `Environment.md`, `profiles/avalonia.md`;
 - assety w `assets/` (`icons/paintly.ico`, `images/logo.png`, `icon.png` dla OpenCode);
 - skrypty i materiały pakowania w `tools/` (`Build.ps1`, `Publish-Windows.ps1`, `Publish-RC.ps1`, `packaging/START.txt` z obsługą wariantów i `packaging/Write-StartInfo.ps1`);
 - testy w `tests/Paintly.Tests`;
-- aktualna paczka testowa w `artifacts/Paintly-RC-261230033/` (framework-dependent); w `artifacts/` pozostają `261230033`, `261230032` i `261230031` (aktualna plus dwie poprzednie). Nie jest to wydanie;
-- `Releases/` jest zarezerwowane dla finalnych paczek gotowych do publikacji i **nie jest aktualizowane ani używane w rutynowej pracy** bez wyraźnego zlecenia; ostatnie pozostawione tam foldery (`261230026`, `261230025`, `261230020`) nie są bieżącym buildem;
+- testowe paczki rozwojowe w `artifacts/`: `Paintly-RC-261230034`, `Paintly-RC-261230033` i `Paintly-RC-261230032` (aktualna plus dwie poprzednie); nie są wydaniami;
+- finalna paczka RC w `Releases/Paintly-RC-261230034/`: foldery `windows-x64-fd` i `windows-x64-sc` oraz dwa ZIP-y:
+  - `Paintly-RC-261230034-windows-x64-framework-dependent-requires-dotnet-10.zip` (11,1 MiB, 45 plików, wymaga .NET Runtime 10.0 x64),
+  - `Paintly-RC-261230034-windows-x64-self-contained-includes-dotnet-10.zip` (45,0 MiB, 232 pliki, zawiera runtime .NET 10);
+- w `Releases/` pozostają też dwie poprzednie finalne paczki: `Paintly-RC-261230026` i `Paintly-RC-261230025`;
+- repozytorium GitHub `bartku-eu/Paintly` jest **publiczne**, a paczki ZIP są opublikowane jako **GitHub Release `rc-261230034`** (pre-release, faza RC);
 - EXE, biblioteki i pliki runtime w katalogu głównym paczki, branding w `assets/`, instrukcja, notices i licencje obok; skrót `Paintly.lnk` powstaje na Windows, na Linux jest pomijany i opisany w `START.txt`.
 
 Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 i §15.
 
-## Weryfikacja RC — Build 261230033
+## Weryfikacja RC — Build 261230034
 
-- `tools/Build.ps1 -Publish`: kompilacja Release **0 błędów, 0 ostrzeżeń**; pełny zestaw testów, w tym izolowany proces UI: `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
-- `artifacts/Paintly-RC-261230033`: framework-dependent, 45 plików, 27,9 MB; `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, `SkiaSharp.dll`, `libSkiaSharp.dll`, `assets/`, `START.txt`, `THIRD-PARTY-NOTICES.txt` i `licenses/`; wymaga .NET Runtime 10.0 x64.
-- Panel „O programie” według `Design.md` §5.7: karta dwupanelowa z separatorem, osobne pola Wersja/Build z `AppInfo`, układ szeroki/wąski (<560 DIP), aktywne linki **Strona internetowa** i **GitHub**, nieaktywne sloty **Facebook**/**X** z `wkrótce`/`Coming soon`, copyright `© rok BARTKU.EU` i informacja o licencjach pod kartą. Jedynym przyciskiem zamykania jest X w belce tytułu — usunięto zbędny przycisk „Zamknij” w stopce. Wysokość dialogu dopasowano do treści (`760 × 440`), bez pustego pasa na dole i bez paska przewijania w układzie szerokim.
-- Dialog „Niezapisane zmiany” dopasowany do treści (`440 × 206`, dolny margines 16 DIP) — usunięto pusty pas pod przyciskami.
-- Podczas dialogu zamykania `RequestCloseAsync` nie przełącza już komend w stan `busy` (transient), a pięć dolnych akcji paska narzędzi (`railUtility`) nie dostaje ramki ani wyszarzenia, gdy jest chwilowo wyłączone; pasek wygląda stabilnie także pod modalem.
-- W różdżce w prawym pasku slim przełącznik „tylko przyległe” ma samą czytelną ikonę połączonych pól (bez ściśniętego podpisu), a na niebieskim tle zaznaczenia ikona zmienia kolor na biały — tak jak ikony wybranych narzędzi w lewym pasku. Dotyczy to wszystkich zaznaczonych przełączników `slimToggle`.
-- Odświeżone zrzuty headless w `docs/screenshots/` (`about.png`, `about-dark.png`, `about-narrow.png` i `slim-wand.png` pokazują `Build 261230033`); zaktualizowane README, `Project.md`, `docs/SCREENSHOTS.md` i `docs/RELEASE-CHECKS.md`.
+- `tools/Publish-RC.ps1`: kompilacja Release **0 błędów, 0 ostrzeżeń**; pełny zestaw testów, w tym izolowany proces UI: `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
+- `windows-x64-fd`: 45 plików, 27,9 MB; `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` 10.0.0; brak plików coreclr/hostfxr/hostpolicy/System.Private.CoreLib; wymaga .NET Runtime 10.0 x64.
+- `windows-x64-sc`: 232 pliki, 104,6 MB; zawiera runtime .NET 10 (`includedFrameworks` 10.0.15); nie wymaga zewnętrznego .NET Runtime.
+- Oba warianty: `Paintly.exe` (PE x64), zasoby `assets/icons/paintly.ico` i `assets/images/logo.png`, `START.txt` z `RC Build 261230034` i trybem publikacji, `THIRD-PARTY-NOTICES.txt`, `licenses/`; brak `App/`, brak `.pdb`.
+- ZIP-y zawierają folder najwyższego poziomu z nazwą wariantu, 45 / 232 pliki, bez `.pdb` i `App/`; SHA-256: fd `492a6abe592f3fb9f1a6a0eac7d7ea2bfe23fad9ef73958cbb4517f7cbbdd333`, sc `5aab40c2037ef10f0e22cf192a3b56d50a317910d81dec6b8e6bb6253d53442e`.
+- Panel „O programie” według `Design.md` §5.7: karta dwupanelowa z separatorem, osobne pola Wersja/Build z `AppInfo`, układ szeroki/wąski (<560 DIP), aktywne linki **Strona internetowa** i **GitHub**, nieaktywne sloty **Facebook**/**X** z `wkrótce`/`Coming soon`, copyright `© rok BARTKU.EU`, licencje pod kartą, zamykanie tylko X w belce, dialog `760 × 440`.
+- Dialog „Niezapisane zmiany” dopasowany do treści (`440 × 206`, dolny margines 16 DIP). Pięć dolnych akcji paska narzędzi (`railUtility`) nie dostaje ramki ani wyszarzenia pod modalem; różdżka ma czytelną ikonę połączonych pól, która na niebieskim tle zaznaczenia staje się biała (wszystkie `slimToggle`).
+- Odświeżone zrzuty headless w `docs/screenshots/` (`about.png`, `about-dark.png`, `about-narrow.png`, `slim-wand.png` pokazują `Build 261230034`); zaktualizowane README, `Project.md`, `docs/SCREENSHOTS.md` i `docs/RELEASE-CHECKS.md`.
 - **Nie zweryfikowano na fizycznym Windows:** uruchomienia EXE, natywnej ramki, skali DPI, rysika, dotyku ani odrzucania dłoni. Brak instalatora, podpisu cyfrowego i auto-update.
 
 ## Otwarte punkty przed RTM
 
-1. Właściciel uruchamia aktualną paczkę testową na Windows 11 i potwierdza start, ikonę/logo, dialogi, ustawienia oraz zapis/otwarcie obrazu.
+1. Właściciel uruchamia opublikowaną paczkę RC `rc-261230034` na Windows 11 i potwierdza start, ikonę/logo, dialogi, ustawienia oraz zapis/otwarcie obrazu.
 2. Próby sprzętowe Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md).
 3. Decyzja o zakresie RTM i instalatorach (`.exe`/`.msi`) oraz ewentualnym pakiecie Linux.
-4. Finalne paczki w `Releases/` oraz ewentualna publikacja GitHub Release dopiero po wyraźnym zleceniu właściciela.
+4. Kolejne wydania GitHub i finalny RTM dopiero po wyraźnym zleceniu właściciela.
 
 Świadome odstępstwa projektowe: większe okno, belki 36 DIP, kompaktowe paski slim 48 DIP i wspólna skala ikon 16 DIP; szczegóły w `Project.md`.
 

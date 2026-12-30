@@ -1,16 +1,33 @@
 # Paintly — RC, kontrole wydania
 
-> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Aktualny testowy build RC to **Build 261230033**; paczka testowa: `artifacts/Paintly-RC-261230033/`. Foldery w `Releases/` są pozostawione historycznie i nie są aktualizowane ani używane bez wyraźnego zlecenia. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
+> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Aktualny kandydat RC to **Build 261230034**; finalna paczka: `Releases/Paintly-RC-261230034/` (foldery + ZIP), opublikowana jako GitHub Release **`rc-261230034`** w publicznym repozytorium `bartku-eu/Paintly`. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
 
-## Aktualny testowy build RC — Build 261230033 (30.12.2026)
+## Aktualna paczka RC — Build 261230034 (30.12.2026)
 
-`pwsh -NoProfile -File tools/Build.ps1 -Publish` buduje i testuje bieżący kod oraz tworzy wyłącznie paczkę testową w `artifacts/Paintly-RC-261230033/`; nie tworzy ani nie modyfikuje niczego w `Releases/`.
+Na wyraźne zlecenie właściciela przygotowano oba warianty Windows x64 w `Releases/Paintly-RC-261230034/` oraz spakowano je do ZIP-ów o nazwach jednoznacznie opisujących tryb publikacji:
 
-- Kompilacja Release: **0 błędów, 0 ostrzeżeń**; `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
-- Paczka testowa: framework-dependent, 45 plików, ok. 28 MB; `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, biblioteki zarządzane i natywne, `assets/`, `START.txt`, `THIRD-PARTY-NOTICES.txt` i `licenses/`; brak `App/` i `.pdb`; wymaga .NET Runtime 10.0 x64; brak `Paintly.lnk` na Linux.
-- W `artifacts/` pozostają `261230033` (aktualny), `261230032` i `261230031` (maksymalnie dwie poprzednie).
-- Panel „O programie”: dwupanelowa karta z osobnymi polami Wersja/Build, aktywnymi linkami i slotami „wkrótce”, zamykanie tylko X w belce tytułu; dialog `760 × 440` dopasowany do treści bez pustego pasa na dole i bez przewijania w układzie szerokim.
-- Zrzuty headless Build 261230033: `docs/screenshots/about.png`, `about-dark.png`, `about-narrow.png`, `slim-wand.png`.
+```text
+Releases/Paintly-RC-261230034/
+├── windows-x64-fd/   framework-dependent, 45 plików, 27,9 MB
+├── windows-x64-sc/   self-contained, 232 pliki, 104,6 MB
+├── Paintly-RC-261230034-windows-x64-framework-dependent-requires-dotnet-10.zip   11,1 MiB
+└── Paintly-RC-261230034-windows-x64-self-contained-includes-dotnet-10.zip        45,0 MiB
+```
+
+- **framework-dependent (fd):** `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, biblioteki zarządzane i natywne, `assets/icons/paintly.ico`, `assets/images/logo.png`, `START.txt`, `THIRD-PARTY-NOTICES.txt`, `licenses/`; `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` **10.0.0**; brak `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`; wymaga .NET Runtime 10.0 x64.
+- **self-contained (sc):** te same zasoby i pliki aplikacji oraz komplet runtime .NET 10 w folderze (`coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`, `clrjit.dll`, `includedFrameworks` **10.0.15**); nie wymaga instalowania .NET.
+- Oba warianty: brak `App/`, brak `.pdb`, brak `Paintly.lnk` (paczki zbudowane na Linux; skrót opisany w `START.txt`); `START.txt` ma `RC Build 261230034` i właściwy tryb publikacji.
+- ZIP-y mają folder najwyższego poziomu z nazwą wariantu; 45 / 232 plików, bez `.pdb` i `App/`. SHA-256:
+  - fd: `492a6abe592f3fb9f1a6a0eac7d7ea2bfe23fad9ef73958cbb4517f7cbbdd333`
+  - sc: `5aab40c2037ef10f0e22cf192a3b56d50a317910d81dec6b8e6bb6253d53442e`
+
+### Weryfikacja i publikacja
+
+- `pwsh -NoProfile -File tools/Publish-RC.ps1`: kompilacja Release **0 błędów, 0 ostrzeżeń**; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; skrypt sprawdził strukturę, PE x64, runtime obu wariantów oraz brak `App/` i `.pdb`.
+- Zrzuty headless Build 261230034: `docs/screenshots/about.png`, `about-dark.png`, `about-narrow.png`, `slim-wand.png`.
+- **GitHub Release `rc-261230034`** (pre-release, RC): załączone oba ZIP-y; repozytorium `bartku-eu/Paintly` ustawione jako **publiczne** na wyraźne polecenie właściciela.
+- W `artifacts/` pozostają testowe paczki `261230034`, `261230033` i `261230032` (aktualna plus dwie poprzednie). W `Releases/` pozostają `261230034`, `261230026` i `261230025`.
+- **Nie zweryfikowano na fizycznym Windows:** uruchomienia `Paintly.exe`, natywnej ramki, skalowania DPI, rysika, dotyku i odrywania dłoni. Wymaga próby właściciela na Windows 11 / Surface Go 2.
 
 ## Historyczna paczka w Releases — Build 261230026 (30.12.2026, nietknięta bez zgody)
 
@@ -111,6 +128,6 @@ Odtworzenie pomiaru: `dotnet run --project tests/Paintly.Tests -c Release --no-b
 
 ## Porządkowanie paczek (30.12.2026)
 
-- `artifacts/` (paczki testowe) zawiera aktualny build `261230033` oraz maksymalnie dwie poprzednie: `261230032` i `261230031`.
-- `Releases/` nie jest używane w rutynowej pracy; bez wyraźnego zlecenia nie tworzymy tam nowych paczek. Pozostawione historyczne foldery: `261230026`, `261230025`, `261230020`.
+- `artifacts/` (paczki testowe) zawiera aktualny build `261230034` oraz maksymalnie dwie poprzednie: `261230033` i `261230032`.
+- `Releases/` zawiera aktualną finalną paczkę `261230034` (foldery + ZIP-y) oraz dwie poprzednie: `261230026` i `261230025`; najstarszy `261230020` usunięto.
 - Wcześniej usunięto stare buildy Beta `261230010`, `261230012`, `261230015`, niepełny `261230016` oraz najstarszy `261230017`.

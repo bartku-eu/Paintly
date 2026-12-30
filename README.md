@@ -7,20 +7,25 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230033</strong> · Windows x64 · framework-dependent test package
+  Status: <strong>RC</strong> · Build <strong>261230034</strong> · Windows x64 · ZIP packages in GitHub Releases
 </p>
 
 <p align="center">
   <a href="README.pl.md">Polski</a>
 </p>
 
-## Release candidate test build
+## Releases
 
-Build `261230033` is the current Windows x64 release-candidate test build. Its framework-dependent test package is in `artifacts/Paintly-RC-261230033/` (not committed to Git). It requires .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 or a compatible 10.0.x update).
+The current Windows x64 release candidate is **Build `261230034`** (`RC`). Both ZIP packages are published on the [GitHub Releases page](https://github.com/bartku-eu/Paintly/releases/tag/rc-261230034):
 
-Keep the entire package folder together with `assets/` and `licenses/`, then run `Paintly.exe`. Packages prepared on Linux do not include the `Paintly.lnk` shortcut; create a shortcut on Windows if desired. Builds and automated checks ran on Linux. Native Windows launch, display scaling, real pen/touch behaviour and the Surface Go 2 checks remain owner verification.
+| Package | Deployment mode | Runtime requirement |
+| --- | --- | --- |
+| [`Paintly-RC-261230034-windows-x64-framework-dependent-requires-dotnet-10.zip`](https://github.com/bartku-eu/Paintly/releases/download/rc-261230034/Paintly-RC-261230034-windows-x64-framework-dependent-requires-dotnet-10.zip) | Framework-dependent (45 files) | Requires .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 or a compatible 10.0.x update). |
+| [`Paintly-RC-261230034-windows-x64-self-contained-includes-dotnet-10.zip`](https://github.com/bartku-eu/Paintly/releases/download/rc-261230034/Paintly-RC-261230034-windows-x64-self-contained-includes-dotnet-10.zip) | Self-contained (232 files) | Bundles .NET 10 runtime; no separate .NET installation required. |
 
-`Releases/` is reserved for final publish-ready packages and is not updated during routine work until explicitly requested; older folders there are not the current build.
+Extract the ZIP, keep the whole folder together with `assets/` and `licenses/`, then run `Paintly.exe`. Packages prepared on Linux do not include the `Paintly.lnk` shortcut; create a shortcut on Windows if desired. Builds and automated checks ran on Linux. Native Windows launch, display scaling, real pen/touch behaviour and the Surface Go 2 checks remain owner verification.
+
+Development test packages stay in `artifacts/` (current plus at most two previous). `Releases/` holds the final publish-ready package folders and ZIPs.
 
 ## Screenshots
 
@@ -59,7 +64,7 @@ Headless renders of the real Avalonia controls (without the native window frame)
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Graphics | SkiaSharp 3.119.4 |
 | Platform | Windows x64 (Surface Go 2 at 150% scaling) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230033` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230034` |
 
 ## Build and tests
 
