@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261230008)
+# Zrzuty ekranu Paintly — Beta (Build 261230010)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -22,7 +22,7 @@ Widoczne: belka tytułu i stopka po 36 DIP, jednolite ikony 16 DIP (akcje belki 
 
 ![Kompaktowy układ Paintly z slim prawym paskiem](screenshots/main-compact-slim.png)
 
-W trybie kompaktowym oba paski mają 36 DIP szerokości (1 DIP obramowania + 2 DIP paddingu + 30 DIP na treść): lewy pokazuje same ikony narzędzi w kwadratowych przyciskach 30 × 30 DIP, a prawy — pionowe suwaki 28 DIP i przełączniki 30 × 30 DIP ustawień aktywnego narzędzia. Ikony w obu paskach (slim i standard) mają wspólną skalę 16 DIP, tak jak ikony belki głównej. Pasek plików w belce tytułu pozostaje widoczny. Prawy pasek można ukryć przyciskiem w stopce; wtedy ustawienia otwiera awaryjny przycisk popupu w stopce.
+W trybie kompaktowym oba paski mają 48 DIP szerokości (1 DIP obramowania + 5 DIP paddingu + 36 DIP na treść): lewy pokazuje same ikony narzędzi w kwadratowych przyciskach 36 × 36 DIP, a prawy — pionowe suwaki 32 DIP i przełączniki 36 × 36 DIP ustawień aktywnego narzędzia. Ikony w obu paskach (slim i standard) mają wspólną skalę 16 DIP, tak jak ikony belki głównej. Pasek plików w belce tytułu pozostaje widoczny. Prawy pasek można ukryć przyciskiem w stopce; wtedy ustawienia otwiera awaryjny przycisk popupu w stopce.
 
 ![Slim prawy pasek — jasny motyw](screenshots/main-slim.png)
 

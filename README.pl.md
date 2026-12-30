@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>Beta</strong> · Build <strong>261230008</strong> · Windows x64 · framework-dependent
+  Status: <strong>Beta</strong> · Build <strong>261230010</strong> · Windows x64 · framework-dependent
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 - **Zaznaczenia:** lasso, prostokąt, przenoszenie i przekształcanie zaznaczenia, kadrowanie, przezroczyste tło.
 - **Tekst:** edytowalne pola tekstowe z ramką i uchwytami, zawijanie, czcionka, rozmiar, pogrubienie i kursywa.
 - **Obrazy i kolory:** otwieranie i zapisywanie obrazów (m.in. PNG, BMP), przezroczystość, pełna paleta kolorów z HEX, siatka kolorów, zoom.
-- **Interfejs:** ciemny motyw, belki tytułu i stopki po 36 DIP, kompaktowe 36 DIP paski slim ze wspólną skalą ikon 16 DIP, ukrywany prawy panel ustawień, skróty klawiszowe.
+- **Interfejs:** ciemny motyw, belki tytułu i stopki po 36 DIP, kompaktowe 48 DIP paski slim ze wspólną skalą ikon 16 DIP, ukrywany prawy panel ustawień, skróty klawiszowe.
 - **Wejście:** mysz, rysik (w tym nacisk na Surface Go 2) i dotyk; pełna weryfikacja sprzętowa należy do użytkownika.
 
 ## Technologia
@@ -47,7 +47,7 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Grafika | SkiaSharp 3.119.4 |
 | Platforma | Windows x64 (Surface Go 2 przy skalowaniu 150%) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `Beta · Build 261230008` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `Beta · Build 261230010` |
 
 ## Budowanie i testy
 

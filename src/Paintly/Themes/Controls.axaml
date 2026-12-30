@@ -108,7 +108,7 @@
     <Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="MaxWidth" Value="38"/>
   </Style>
   <Style Selector="ToggleButton.slimToggle">
-    <Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/><Setter Property="MinHeight" Value="30"/>
+    <Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/><Setter Property="MinHeight" Value="36"/>
     <Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="8"/>
     <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
     <Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/>

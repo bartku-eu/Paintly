@@ -190,8 +190,8 @@ static class Stage5UiChecks
             var settingsPanel=main.FindControl<Border>("SettingsPanel")!;
             var leftCompactCard=main.FindControl<Border>("ToolPanelCard")!;
             var toolOptionsButton=main.FindControl<Button>("ToolOptionsButton")!;
-            Check(main.FindControl<ToolRail>("ToolList")!.Width==30 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-36)<.1 && Math.Abs(leftCompactCard.Width-36)<.1 && slimSettings.IsEffectivelyVisible,
-                "compact layout uses 36 DIP slim rails with a 30 DIP inner tool column");
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==36 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-48)<.1 && Math.Abs(leftCompactCard.Width-48)<.1 && slimSettings.IsEffectivelyVisible,
+                "compact layout uses 48 DIP slim rails with a 36 DIP inner tool column");
             Check(!toolOptionsButton.IsEffectivelyVisible, "tool-options popup button is hidden while the slim right rail is visible");
             var slimCard=main.FindControl<Border>("SlimPanelCard")!;
             var compactFileNames = new[] { "Nowy", "Otwórz", "Zapisz", "Cofnij", "Ponów" };
@@ -200,8 +200,8 @@ static class Stage5UiChecks
             Check(compactFileButtons.All(b => b is not null && Math.Abs(b.Bounds.Height-32)<.1 && InsideTitleBar(b)),
                 "compact layout keeps 32 DIP file toolbar buttons visible and unclipped in the 36 DIP title bar");
             Check(leftCompactCard.CornerRadius==new CornerRadius(10) && settingsPanel.CornerRadius==new CornerRadius(10) &&
-                leftCompactCard.Padding==new Thickness(2) && settingsPanel.Padding==new Thickness(2),
-                "sidebar cards use 10 DIP corners with compact 2 DIP padding around a 30 DIP content column");
+                leftCompactCard.Padding==new Thickness(5) && settingsPanel.Padding==new Thickness(5),
+                "sidebar cards use 10 DIP corners with compact 5 DIP padding around a 36 DIP content column");
             Check(Math.Abs(settingsPanel.Bounds.Width-leftCompactCard.Bounds.Width)<.1 && Math.Abs(settingsPanel.TranslatePoint(new Point(settingsPanel.Bounds.Width,0),main)!.Value.X-(main.ClientSize.Width-8))<.6,
                 "compact right card matches the left card width and keeps a light gap from the window edge");
             Check(!slimSettings.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Classes.Contains("slimCaption")),
@@ -210,8 +210,8 @@ static class Stage5UiChecks
             Check(slimIcons.Length >= 5,
                 "slim right rail uses the same 16 DIP icon scale as the top bar and left rail");
             var slimControls = slimSettings.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && (c is Button or ToggleButton) && c.Bounds.Width > 0 && c.FindAncestorOfType<ScrollBar>() is null).ToArray();
-            Check(slimControls.Length >= 2 && slimControls.All(c => (c is Button or ToggleButton) && Math.Abs(c.Bounds.Width-30)<.1 && Math.Abs(c.Bounds.Height-30)<.1),
-                "slim right rail buttons are 30 x 30 DIP and fit inside the 36 DIP card");
+            Check(slimControls.Length >= 2 && slimControls.All(c => (c is Button or ToggleButton) && Math.Abs(c.Bounds.Width-36)<.1 && Math.Abs(c.Bounds.Height-36)<.1),
+                "slim right rail buttons are 36 x 36 DIP and fit inside the 48 DIP card");
             Check(slimCard.IsEffectivelyVisible && slimCard.Bounds.Height>280 && slimCard.Bounds.Height<main.ClientSize.Height-260,
                 "slim right rail sizes to its content instead of filling the full workspace height");
             var brushCardHeight=slimCard.Bounds.Height;
@@ -221,8 +221,8 @@ static class Stage5UiChecks
             Button? VisibleButton(string name) => main.GetVisualDescendants().OfType<Button>()
                 .FirstOrDefault(b=>b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b)==name);
             var brushSliders=VisibleSliders();
-            Check(brushSliders.Length==3 && brushSliders.All(s=>Math.Abs(s.Bounds.Width-28)<.6 && s.Bounds.Height>=90),
-                "brush slim rail stacks three tall 28 DIP vertical sliders inside the 30 DIP content column");
+            Check(brushSliders.Length==3 && brushSliders.All(s=>Math.Abs(s.Bounds.Width-32)<.6 && s.Bounds.Height>=90),
+                "brush slim rail stacks three tall 32 DIP vertical sliders inside the 36 DIP content column");
             Check(brushSliders.Select(s=>Avalonia.Automation.AutomationProperties.GetName(s)).SequenceEqual(new[]{"Rozmiar","Krycie","Stabilizacja pociągnięcia"}),
                 "brush slim sliders are size, opacity and stabilization");
             var slimSize=brushSliders[0];
@@ -344,13 +344,13 @@ static class Stage5UiChecks
                 "compact image-action icons align with the tool icon column");
             var compactActive = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
             var compactVisual = compactActive.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Visual");
-            Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 28) < .6 && Math.Abs(compactActive.Bounds.Height - 30) < .6,
-                "slim sidebar active tool has a square 28 px tile inside its 30 DIP button");
+            Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 34) < .6 && Math.Abs(compactActive.Bounds.Height - 36) < .6,
+                "slim sidebar active tool has a square 34 px tile inside its 36 DIP button");
             Check(compactActionIcons.All(icon => Math.Abs(icon.Bounds.Width-16)<.1 && Math.Abs(icon.Bounds.Height-16)<.1),
                 "compact image actions use the shared 16 DIP icon size");
             var compactActionButtons = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && actionNames.Contains(AutomationProperties.GetName(b))).ToArray();
-            Check(compactActionButtons.Length == 5 && compactActionButtons.All(b => Math.Abs(b.Bounds.Width-30)<.1 && Math.Abs(b.Bounds.Height-30)<.1 && b.TranslatePoint(new Point(0,0),leftCompactCard)!.Value.X>=0 && b.TranslatePoint(new Point(b.Bounds.Width,0),leftCompactCard)!.Value.X<=leftCompactCard.Bounds.Width+0.1),
-                "compact image action buttons are 30 x 30 DIP and stay inside the 36 DIP card");
+            Check(compactActionButtons.Length == 5 && compactActionButtons.All(b => Math.Abs(b.Bounds.Width-36)<.1 && Math.Abs(b.Bounds.Height-36)<.1 && b.TranslatePoint(new Point(0,0),leftCompactCard)!.Value.X>=0 && b.TranslatePoint(new Point(b.Bounds.Width,0),leftCompactCard)!.Value.X<=leftCompactCard.Bounds.Width+0.1),
+                "compact image action buttons are 36 x 36 DIP and stay inside the 48 DIP card");
             CheckToolIcons(main, 16, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
             var sidebarToggle = main.GetVisualDescendants().OfType<Button>()

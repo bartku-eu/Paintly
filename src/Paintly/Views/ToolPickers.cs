@@ -190,7 +190,7 @@ public sealed class ToolRail : ScrollViewer
         {
             bool shapes=item.Name=="Figury",group=shapes||item==vm.ActiveBrush;
             var row=new Grid();
-            var main=new HoldToolButton { Padding=compact?new Thickness(0):new Thickness(10,8),HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=compact?30:44,Height=compact?30:44,Tag=item.Name };
+            var main=new HoldToolButton { Padding=compact?new Thickness(0):new Thickness(10,8),HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Stretch,MinHeight=compact?36:44,Height=compact?36:44,Tag=item.Name };
             var label=Localizer.T(shapes?vm.Shapes[vm.ShapeIndex]:item.Name);
             AutomationProperties.SetName(main,label); ToolTip.SetTip(main,group?label+Localizer.T(" · przytrzymaj, aby wybrać wariant (klawiatura: Alt+↓)"):label);
             main.Classes.Add("railItem"); if(compact) main.Classes.Add("railCompact"); main.Classes.Set("chosen",vm.SelectedTool==item);

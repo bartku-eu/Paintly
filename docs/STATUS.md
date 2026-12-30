@@ -4,7 +4,7 @@ Aktualizacja z 30.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261230008** (`Beta · Build 261230008`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261230010** (`Beta · Build 261230010`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261230008/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261230010/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -113,4 +113,11 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 - Dolna belka ma **36 DIP wysokości** analogicznie do górnej: przyciski zamiany kolorów, parametry narzędzia i ukrywania panelu mają 32 × 32 DIP z ikonami 16 DIP, próbki palety 22 DIP, ostatnie kolory 16 DIP, kółka kolorów 22/16 DIP, a pole zoomu 24 DIP. Wszystkie kontrolki mieszczą się i są wyśrodkowane w 36 DIP pasku.
 - `Project.md` opisuje nowe szerokości pasków, skalę ikon 16 DIP, belkę stopki 36 DIP oraz mniejsze cele dotykowe (30 DIP) w kompaktowych paskach slim jako świadome odstępstwo do weryfikacji dotyku na Surface Go 2.
 - Build 261230008: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless (w tym kompakt, slim, różdżka i pełna paleta w stopce) oraz dokumentacja.
+
+## Paski slim 48 DIP — korekta po próbie 36 DIP (30.12.2026, Beta · Build 261230010)
+
+- Paski slim w trybie kompaktowym mają teraz **48 DIP szerokości** (1 DIP obramowania + 5 DIP paddingu + 36 DIP treści) — kompromis między poprzednimi 58 DIP a zbyt wąskimi 36 DIP. Obie karty (lewa i prawa) mają tę samą szerokość i ten sam padding.
+- Lewy pasek: wewnętrzna kolumna 36 DIP, przyciski narzędzi i akcji obrazu **36 × 36 DIP** (aktywny kafel 34 × 34 DIP z wcięciem). Prawy pasek: przyciski i przełączniki **36 × 36 DIP**, pionowe suwaki **32 DIP** szerokości. Ikony pozostały w skali **16 DIP**, a stopka i belka tytułu nadal mają **36 DIP**.
+- Zaktualizowano testy UI (szerokości 48/36, padding 5, przyciski 36 × 36, suwak 32, kafel 34) oraz `Project.md`, `README*`, `docs/SCREENSHOTS.md` i zrzuty headless.
+- Build 261230010: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty (m.in. `main-slim`, `main-compact-slim`, `slim-wand`).
 

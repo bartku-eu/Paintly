@@ -179,17 +179,17 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 
 ### 5.2 Navigation model
 
-- **Main navigation:** Left tool rail with full icon + label mode (184 DIP card / 156 DIP rail) and compact icon-only mode (36 DIP card / 30 DIP content rail). Icons use a shared 16 DIP scale in both modes and in the top bar; compact image actions rely on tooltips instead of labels.
+- **Main navigation:** Left tool rail with full icon + label mode (184 DIP card / 156 DIP rail) and compact icon-only mode (48 DIP card / 36 DIP content rail). Icons use a shared 16 DIP scale in both modes and in the top bar; compact image actions rely on tooltips instead of labels.
 - **Tabs:** None.
-- **Sidebar:** The tool rail is a navigation sidebar; full mode is always available. Compact cards are 36 DIP wide so they match the 36 DIP title bar.
-- **Settings access:** Right settings panel in full layout (184 DIP) and a 36 DIP slim icon/value rail in compact layout; if the slim rail is hidden, a footer button opens the full tool options dialog.
+- **Sidebar:** The tool rail is a navigation sidebar; full mode is always available. Compact cards are 48 DIP wide, narrower than the earlier 58 DIP version while keeping comfortable 36 DIP controls.
+- **Settings access:** Right settings panel in full layout (184 DIP) and a 48 DIP slim icon/value rail in compact layout; if the slim rail is hidden, a footer button opens the full tool options dialog.
 - **Secondary navigation:** Top file/undo toolbar (36 DIP bar) and bottom palette/zoom bar (36 DIP).
 
 ### 5.3 Views and screens
 
 - **Main canvas:** Central drawing surface with checkerboard transparency preview.
 - **Tool rail:** Brush group, shape group, selection, move, text, eraser and navigation tools, followed by the image actions; the magic wand uses a four-point star head with a diagonal handle and sparks.
-- **Settings panel:** Active tool settings, brush variants, colour and DPI-relevant controls; the compact slim rail uses 30 × 30 DIP buttons, 28 DIP wide vertical sliders, numeric values and tooltips.
+- **Settings panel:** Active tool settings, brush variants, colour and DPI-relevant controls; the compact slim rail uses 36 × 36 DIP buttons, 32 DIP wide vertical sliders, numeric values and tooltips.
 - **Bottom palette:** 36 DIP bar with 22 DIP colour swatches, custom-colour gradient button, add-colour button, recent colours and current/secondary colour circles.
 - **Zoom bar:** Fit-to-window, zoom controls and status, aligned with the 32 DIP footer icon buttons.
 - **Dialogs:** New document, settings (compact), colour picker, resize, confirm changes and errors.
@@ -214,7 +214,7 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 |---|---|---|
 | Initial window 1240 × 820 and minimum 720 × 560 instead of 1000 × 680 / 640 × 420 | The canvas, tool rail, settings panel and palette need more room | Approved project layout; documented here |
 | Title and footer bars 36 DIP instead of 40 DIP | Compact single-row chrome with 32 DIP controls fits the logo, file commands, undo/redo and window controls without crowding; the footer uses the same geometry | Approved project layout; documented here |
-| Compact slim rails 36 DIP wide with 16 DIP icons and 30 DIP controls | Matches the 36 DIP title bar: 1 DIP border + 2 DIP padding + 30 DIP content. Slim rails show icons, numeric values and tooltips; labels stay in full mode. Touch targets are smaller than the 44 DIP guideline, so the owner verifies touch on Surface Go 2 | Approved project layout; documented here |
+| Compact slim rails 48 DIP wide with 16 DIP icons and 36 DIP controls | 1 DIP border + 5 DIP padding + 36 DIP content. A middle ground between the earlier 58 DIP panels and the too-narrow 36 DIP attempt. Slim rails show icons, numeric values and tooltips; labels stay in full mode. Touch targets remain slightly below the 44 DIP guideline, so the owner verifies touch on Surface Go 2 | Approved project layout; documented here |
 | Dark theme is the default | Preferred working appearance for painting | Temporary; Light toggle exists, System and persistence are planned |
 | Polish-only UI | All current product copy is Polish | Temporary; English localisation is planned |
 | No About dialog yet | Not implemented | Open gap; planned for the compliance stage |
@@ -348,7 +348,7 @@ Do not invent URLs or clickable destinations.
 | Polish-only UI | Known issue | Standard requires PL/EN | Implement English localisation in stage 8 | Pending |
 | Dark-only default | Known issue | Standard requires Light/Dark/System | Add System mode and persistence in stage 8 | Pending |
 | No About dialog | Known issue | Standard requires version/build display | Add in stage 8 | Pending |
-| Window and chrome proportions differ from baseline | Approved deviation | Larger canvas workspace; compact 36 DIP title/footer bars, 36 DIP compact rails and shared 16 DIP icon scale | Keep and document | Approved |
+| Window and chrome proportions differ from baseline | Approved deviation | Larger canvas workspace; compact 36 DIP title/footer bars, 48 DIP compact rails and shared 16 DIP icon scale | Keep and document | Approved |
 | Flat package root | Approved deviation | .NET host probing requires it | Keep DLLs beside EXE | Approved |
 | Shortcut inside package | Project convention | Convenience on Windows | Keep `Paintly.lnk` beside `Paintly.exe` | Approved |
 | RTM targets/installers undecided | Open decision | Blocks RTM packaging only | Ask at RC | Pending |
@@ -359,7 +359,7 @@ Do not invent URLs or clickable destinations.
 - **Approved deviations:**
   - The package folder uses a flat .NET publish layout: `Paintly.exe`, managed DLLs, native libraries and `Paintly.runtimeconfig.json` stay at the package root because the .NET host requires them there.
   - The package includes `assets/` for runtime-loaded branding, `START.txt`, `THIRD-PARTY-NOTICES.txt`, `licenses/` and `Paintly.lnk`.
-  - The initial window is larger than the shared baseline; the title bar and footer are compact 36 DIP bars (baseline 40 DIP), and compact slim tool rails are 36 DIP wide with 16 DIP icons and 30 DIP controls.
+  - The initial window is larger than the shared baseline; the title bar and footer are compact 36 DIP bars (baseline 40 DIP), and compact slim tool rails are 48 DIP wide with 16 DIP icons and 36 DIP controls.
   - The automated suite is one console project (`tests/Paintly.Tests`) that runs headless UI checks in an isolated process instead of two separate test projects.
   - The default theme is Dark while the compliance stage is pending.
 - **Explicitly prohibited behaviour:** Cloud upload, telemetry, accounts, moving runtime DLLs into `lib/` without a tested probing configuration, publishing packages to GitHub Releases without approval.

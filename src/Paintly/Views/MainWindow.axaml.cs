@@ -43,14 +43,14 @@ public partial class MainWindow : Window
         Classes.Set("compact", compact);
         FileCommands.IsVisible = Bounds.Width >= 720;
         ImageDimensions.IsVisible = Bounds.Width >= 700;
-        ToolList.Width = compact ? 30 : 156;
-        ToolPanelCard.Width = compact ? 36 : 184;
-        ToolPanelCard.Padding = new Thickness(compact ? 2 : 6);
+        ToolList.Width = compact ? 36 : 156;
+        ToolPanelCard.Width = compact ? 48 : 184;
+        ToolPanelCard.Padding = new Thickness(compact ? 5 : 6);
         RailTitle.IsVisible = !compact;
         // The right card mirrors the left card: same total width, padding and outer gap.
-        // Compact cards are 36 DIP wide (1 DIP border + 2 DIP padding + 30 DIP content).
-        SettingsPanel.Width = compact ? 36 : 184;
-        SettingsPanel.Padding = new Thickness(compact ? 2 : 6);
+        // Compact cards are 48 DIP wide (1 DIP border + 5 DIP padding + 36 DIP content).
+        SettingsPanel.Width = compact ? 48 : 184;
+        SettingsPanel.Padding = new Thickness(compact ? 5 : 6);
         var showSidebar = (DataContext as MainViewModel)?.ShowRightSidebar != false;
         SettingsHost.IsVisible = showSidebar;
         SettingsPanel.IsVisible = showSidebar;
