@@ -1,16 +1,16 @@
 # Paintly — RC, kontrole wydania
 
-> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Aktualny testowy build RC to **Build 261230028**; paczka testowa: `artifacts/Paintly-RC-261230028/`. Foldery w `Releases/` są pozostawione historycznie i nie są aktualizowane ani używane bez wyraźnego zlecenia. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
+> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Aktualny testowy build RC to **Build 261230031**; paczka testowa: `artifacts/Paintly-RC-261230031/`. Foldery w `Releases/` są pozostawione historycznie i nie są aktualizowane ani używane bez wyraźnego zlecenia. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
 
-## Aktualny testowy build RC — Build 261230028 (30.12.2026)
+## Aktualny testowy build RC — Build 261230031 (30.12.2026)
 
-`pwsh -NoProfile -File tools/Build.ps1 -Publish` buduje i testuje bieżący kod oraz tworzy wyłącznie paczkę testową w `artifacts/Paintly-RC-261230028/`; nie tworzy ani nie modyfikuje niczego w `Releases/`.
+`pwsh -NoProfile -File tools/Build.ps1 -Publish` buduje i testuje bieżący kod oraz tworzy wyłącznie paczkę testową w `artifacts/Paintly-RC-261230031/`; nie tworzy ani nie modyfikuje niczego w `Releases/`.
 
 - Kompilacja Release: **0 błędów, 0 ostrzeżeń**; `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
 - Paczka testowa: framework-dependent, 45 plików, ok. 28 MB; `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, biblioteki zarządzane i natywne, `assets/`, `START.txt`, `THIRD-PARTY-NOTICES.txt` i `licenses/`; brak `App/` i `.pdb`; wymaga .NET Runtime 10.0 x64; brak `Paintly.lnk` na Linux.
-- W `artifacts/` pozostają `261230028` (aktualny), `261230026` i `261230025` (maksymalnie dwie poprzednie).
+- W `artifacts/` pozostają `261230031` (aktualny), `261230028` i `261230026` (maksymalnie dwie poprzednie).
 - Panel „O programie”: dwupanelowa karta z osobnymi polami Wersja/Build, aktywnymi linkami i slotami „wkrótce”, zamykanie tylko X w belce tytułu; dialog `760 × 440` dopasowany do treści bez pustego pasa na dole i bez przewijania w układzie szerokim.
-- Zrzuty headless Build 261230028: `docs/screenshots/about.png`, `about-dark.png`, `about-narrow.png`.
+- Zrzuty headless Build 261230031: `docs/screenshots/about.png`, `about-dark.png`, `about-narrow.png`, `slim-wand.png`.
 
 ## Historyczna paczka w Releases — Build 261230026 (30.12.2026, nietknięta bez zgody)
 
@@ -111,6 +111,6 @@ Odtworzenie pomiaru: `dotnet run --project tests/Paintly.Tests -c Release --no-b
 
 ## Porządkowanie paczek (30.12.2026)
 
-- `artifacts/` (paczki testowe) zawiera aktualny build `261230028` oraz maksymalnie dwie poprzednie: `261230026` i `261230025`.
+- `artifacts/` (paczki testowe) zawiera aktualny build `261230031` oraz maksymalnie dwie poprzednie: `261230028` i `261230026`.
 - `Releases/` nie jest używane w rutynowej pracy; bez wyraźnego zlecenia nie tworzymy tam nowych paczek. Pozostawione historyczne foldery: `261230026`, `261230025`, `261230020`.
 - Wcześniej usunięto stare buildy Beta `261230010`, `261230012`, `261230015`, niepełny `261230016` oraz najstarszy `261230017`.

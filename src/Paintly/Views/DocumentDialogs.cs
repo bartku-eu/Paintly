@@ -100,10 +100,11 @@ public sealed class DocumentDialogs(Window owner) : IDocumentDialogs, IDisposabl
     public async Task<SaveDecision> ConfirmChangesAsync()
     {
         var panel = Panel();
+        panel.Margin = new Thickness(24, 24, 24, 16);
         panel.Children.Add(new TextBlock { Text = Localizer.T("Zapisać zmiany w obrazie?"), FontSize = 20 });
         panel.Children.Add(new TextBlock { Text = Localizer.T("Niezapisane zmiany zostaną utracone."), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
         var actions = Actions(); panel.Children.Add(actions);
-        var dialog = Create(Localizer.T("Niezapisane zmiany"), panel, 230);
+        var dialog = Create(Localizer.T("Niezapisane zmiany"), panel, 206);
         foreach (var (label, decision) in new[] { ("Anuluj", SaveDecision.Cancel), (Localizer.T("Nie zapisuj"), SaveDecision.Discard), ("Zapisz", SaveDecision.Save) })
         {
             Button button=decision==SaveDecision.Save ? new IconButton { Label=label,Glyph="M4,3 L18,3 21,6 21,21 3,21 3,3 Z M7,3 L7,10 17,10 17,3 M7,21 L7,14 17,14 17,21",Classes={"primary"} } : new Button { Content=label };

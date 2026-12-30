@@ -317,8 +317,10 @@ static class Stage5UiChecks
             Check(VisibleToggle("Tło przezroczyste (przenoś tylko elementy)") is not null && VisibleToggle("Zaznaczenie swobodne (lasso)") is null && VisibleButton("Kadruj zaznaczenie") is null,
                 "move slim rail shows only the transparent-background toggle");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Różdżka"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(VisibleSliders().Length==1 && VisibleSliders()[0].Maximum==255 && VisibleToggle("Tylko przyległe piksele") is not null,
-                "magic wand slim rail shows tolerance and contiguity");
+            var contiguousToggle = VisibleToggle("Tylko przyległe piksele");
+            Check(VisibleSliders().Length==1 && VisibleSliders()[0].Maximum==255 && contiguousToggle is not null &&
+                contiguousToggle.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == "Przyległe"),
+                "magic wand slim rail shows tolerance and a labelled contiguity toggle");
             var wandPath=layoutModel.Tools.Single(t=>t.Name=="Różdżka").Path;
             var wandButton=main.GetVisualDescendants().OfType<Button>().First(b=>b.GetType().Name=="HoldToolButton" && Equals(b.Tag,"Różdżka"));
             var wandIcon=wandButton.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First();
@@ -741,6 +743,20 @@ static class Stage5UiChecks
                 "standard panel cards use 10 DIP corners and 16 DIP padding");
         }
         finally { styleWindow.Close(); }
+
+        var railUtility = new Button { Classes = { "icon", "railUtility" }, Width = 36, Height = 36 };
+        var railUtilityHost = new Window { Width = 100, Height = 100, Content = railUtility };
+        railUtilityHost.Show(); railUtilityHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        try
+        {
+            railUtility.IsEnabled = false; railUtilityHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            var visual = railUtility.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Visual");
+            var presenter = railUtility.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().First();
+            var borderBrush = visual.BorderBrush as Avalonia.Media.ISolidColorBrush;
+            Check(visual.BorderBrush is null || (borderBrush is not null && borderBrush.Color.A == 0) && presenter.Opacity == 1,
+                "disabled rail utility buttons keep no visible border and no greyed content during modal dialogs");
+        }
+        finally { railUtilityHost.Close(); }
     }
     sealed class Dialogs : IDocumentDialogs
     {

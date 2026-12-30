@@ -108,7 +108,16 @@ public sealed partial class MainViewModel : IDisposable
         if (busy) return false;
         FlushToolPreset();
         bool approved = false;
-        await PerformAsync(async () => { approved = await CanDiscardAsync(); });
+        CancelInteraction?.Invoke();
+        engine.Cancel();
+        SetBusy(true, transient: true);
+        try { approved = await CanDiscardAsync(); }
+        catch (Exception e)
+        {
+            SetStatus(Localizer.T("Operacja nie powiodła się. Dokument pozostał otwarty."));
+            await dialogs.ShowErrorAsync(e is OutOfMemoryException ? Localizer.T("Brakuje pamięci. Wybierz mniejszy obraz.") : e.Message);
+        }
+        finally { SetBusy(false); }
         return approved;
     }
     public void Dispose() { engine.Dispose(); (dialogs as IDisposable)?.Dispose(); }

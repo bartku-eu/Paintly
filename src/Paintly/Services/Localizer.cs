@@ -205,6 +205,7 @@ public static class Localizer
         ["Różdżka"] = "Magic wand",
         ["Tolerancja różdżki"] = "Magic-wand tolerance",
         ["Tylko przyległe piksele"] = "Contiguous pixels only",
+        ["Przyległe"] = "Contig.",
         ["Tylko przyległe obszary (różdżka)"] = "Contiguous areas only (magic wand)",
         ["Kliknij obszar, aby zaznaczyć podobne piksele. Shift dodaje, Ctrl odejmuje, Escape czyści."] = "Click an area to select similar pixels. Shift adds, Ctrl subtracts, Escape clears.",
         ["Tło przezroczyste (przenoś tylko elementy)"] = "Transparent background (move elements only)",
