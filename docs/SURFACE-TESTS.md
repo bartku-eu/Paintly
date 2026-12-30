@@ -16,7 +16,7 @@ Podczas weryfikacji porównać na tym samym urządzeniu szybkie i wolne kreski w
 
 ## Lista prób
 
-Uruchom paczkę RC `Releases/Paintly-RC-261230026/windows-x64-sc/Paintly.exe` (self-contained, bez dodatkowego runtime) albo `Releases/Paintly-RC-261230026/windows-x64-fd/Paintly.exe` (framework-dependent, wymaga .NET Runtime 10.0 x64). Zachowaj wszystkie pliki w folderze paczki, w tym `assets/`. Paczki zbudowane na Linux nie mają skrótu `.lnk`. Utwórz obraz z białym tłem. Ustaw pędzel 24–40 px i krycie 100%. Sekcja Dotyk i rysik jest w ustawieniach narzędzia, również pod przyciskiem w stopce małego okna.
+Uruchom aktualną paczkę testową RC `artifacts/Paintly-RC-261230028/Paintly.exe` (framework-dependent, wymaga .NET Runtime 10.0 x64). Finalne paczki w `Releases/` nie są aktualizowane bez wyraźnego zlecenia. Zachowaj wszystkie pliki w folderze paczki, w tym `assets/`. Paczki zbudowane na Linux nie mają skrótu `.lnk`. Utwórz obraz z białym tłem. Ustaw pędzel 24–40 px i krycie 100%. Sekcja Dotyk i rysik jest w ustawieniach narzędzia, również pod przyciskiem w stopce małego okna.
 
 | Próba | Oczekiwany wynik | Wynik sprzętowy |
 |---|---|---|

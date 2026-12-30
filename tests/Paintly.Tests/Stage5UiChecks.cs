@@ -670,16 +670,19 @@ static class Stage5UiChecks
                     t.Contains("Autor i kontakt", StringComparison.OrdinalIgnoreCase) ||
                     t.Contains("Pozostałe social media", StringComparison.OrdinalIgnoreCase)),
                 "About shows creator, current-year copyright, licences and no retired placeholders");
-            var aboutDialog = new ChromeDialog(aboutHost, "O programie", new AboutView(), 760, 520);
+            var aboutDialog = new ChromeDialog(aboutHost, "O programie", new AboutView(), 760, 440);
             aboutDialog.Show(); aboutDialog.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             try
             {
                 var closeButtons = aboutDialog.GetVisualDescendants().OfType<Button>()
                     .Where(b => AutomationProperties.GetName(b) == "Zamknij").ToArray();
+                var aboutScroll = aboutDialog.GetVisualDescendants().OfType<ScrollViewer>().First();
                 Check(closeButtons.Length == 1 &&
                     closeButtons[0].Bounds.Width <= 44 && closeButtons[0].Bounds.Height <= 36 &&
                     closeButtons[0].TranslatePoint(default, aboutDialog)!.Value.Y < 44,
                     "About dialog has one close control in the title bar and no duplicate bottom Close button");
+                Check(aboutScroll.Extent.Height <= aboutScroll.Viewport.Height + 1,
+                    "wide About dialog height fits its content without a scrollbar or empty bottom band");
             }
             finally { aboutDialog.Close(); }
 

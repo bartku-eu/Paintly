@@ -7,23 +7,20 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230026</strong> · Windows x64 · framework-dependent + self-contained
+  Status: <strong>RC</strong> · Build <strong>261230028</strong> · Windows x64 · framework-dependent test package
 </p>
 
 <p align="center">
   <a href="README.md">English</a>
 </p>
 
-## Kandydat RC
+## Testowy build RC
 
-Build `261230026` to kandydat wydania (RC) dla Windows x64. Dwa warianty paczki są przygotowane lokalnie w `Releases/Paintly-RC-261230026/` (folder nie jest commitowany do Git i nie jest wydaniem GitHub Releases):
-
-| Folder | Wymagania środowiska |
-| --- | --- |
-| `windows-x64-fd` | Framework-dependent: wymaga zainstalowanego .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x). |
-| `windows-x64-sc` | Self-contained: zawiera wymagany .NET 10 runtime; nie wymaga instalowania .NET. |
+Build `261230028` to aktualny testowy build kandydata wydania (RC) dla Windows x64. Jego framework-dependent paczka testowa znajduje się w `artifacts/Paintly-RC-261230028/` (folder nie jest commitowany do Git). Wymaga zainstalowanego .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x).
 
 Zachowaj cały folder paczki razem z `assets/` i `licenses/`, a następnie uruchom `Paintly.exe`. Paczki przygotowane na Linux nie zawierają skrótu `Paintly.lnk`; na Windows można utworzyć skrót ręcznie. Kompilacja i testy automatyczne przebiegły na Linux. Uruchomienie natywnego EXE na Windows, skalowanie ekranu, rzeczywiste zachowanie rysika i dotyku oraz próby na Surface Go 2 nadal wymagają weryfikacji właściciela.
+
+`Releases/` jest zarezerwowane dla finalnych paczek gotowych do publikacji i nie jest aktualizowane w rutynowej pracy, dopóki nie zostanie to wyraźnie zlecone; starsze foldery w `Releases/` nie są bieżącym buildem.
 
 ## Zrzuty ekranu
 
@@ -62,17 +59,17 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Grafika | SkiaSharp 3.119.4 |
 | Platforma | Windows x64 (Surface Go 2 przy skalowaniu 150%) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230026` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230028` |
 
 ## Budowanie i testy
 
 ```powershell
 pwsh -NoProfile -File tools/Build.ps1 -Publish   # kompilacja + testy + artifacts/Paintly-RC-<BuildID>/
-pwsh -NoProfile -File tools/Publish-RC.ps1       # kompilacja + testy + Releases/Paintly-RC-<BuildID>/ (fd + sc)
+pwsh -NoProfile -File tools/Publish-RC.ps1       # finalna paczka do publikacji w Releases, tylko na wyraźne zlecenie
 dotnet run --project tests/Paintly.Tests -c Release --no-build -- --screenshot
 ```
 
-`Build.ps1` przydziela nowy Build ID `YYMMDDNNN`, zapisuje go w `build-state.json` i zachowuje w `artifacts/` aktualną paczkę testową oraz maksymalnie dwie poprzednie. `Publish-RC.ps1` tworzy folder milowy RC dla Windows x64 z wariantami framework-dependent i self-contained. `artifacts/` służy do paczek testowych, a `Releases/` jest zarezerwowane dla finalnych paczek gotowych do publikacji i również zachowuje tylko aktualną plus maksymalnie dwie poprzednie.
+`Build.ps1` przydziela nowy Build ID `YYMMDDNNN`, zapisuje go w `build-state.json` i zachowuje w `artifacts/` aktualną paczkę testową oraz maksymalnie dwie poprzednie. `artifacts/` służy do rutynowych paczek testowych. `Releases/` jest zarezerwowane dla finalnych paczek gotowych do publikacji i nie jest ruszane, dopóki nie zostanie to wyraźnie zlecone.
 
 ## Ograniczenia
 

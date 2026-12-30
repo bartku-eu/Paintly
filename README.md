@@ -7,23 +7,20 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230026</strong> · Windows x64 · framework-dependent + self-contained
+  Status: <strong>RC</strong> · Build <strong>261230028</strong> · Windows x64 · framework-dependent test package
 </p>
 
 <p align="center">
   <a href="README.pl.md">Polski</a>
 </p>
 
-## Release candidate
+## Release candidate test build
 
-Build `261230026` is the Windows x64 release candidate. Two local package variants are prepared in `Releases/Paintly-RC-261230026/` (not committed to Git and not a GitHub Release):
-
-| Folder | Runtime requirement |
-| --- | --- |
-| `windows-x64-fd` | Framework-dependent: install .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 or a compatible 10.0.x update). |
-| `windows-x64-sc` | Self-contained: bundles the required .NET 10 runtime; no separate .NET installation is needed. |
+Build `261230028` is the current Windows x64 release-candidate test build. Its framework-dependent test package is in `artifacts/Paintly-RC-261230028/` (not committed to Git). It requires .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 or a compatible 10.0.x update).
 
 Keep the entire package folder together with `assets/` and `licenses/`, then run `Paintly.exe`. Packages prepared on Linux do not include the `Paintly.lnk` shortcut; create a shortcut on Windows if desired. Builds and automated checks ran on Linux. Native Windows launch, display scaling, real pen/touch behaviour and the Surface Go 2 checks remain owner verification.
+
+`Releases/` is reserved for final publish-ready packages and is not updated during routine work until explicitly requested; older folders there are not the current build.
 
 ## Screenshots
 
@@ -62,17 +59,17 @@ Headless renders of the real Avalonia controls (without the native window frame)
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Graphics | SkiaSharp 3.119.4 |
 | Platform | Windows x64 (Surface Go 2 at 150% scaling) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230026` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230028` |
 
 ## Build and tests
 
 ```powershell
 pwsh -NoProfile -File tools/Build.ps1 -Publish   # build + tests + artifacts/Paintly-RC-<BuildID>/
-pwsh -NoProfile -File tools/Publish-RC.ps1       # build + tests + Releases/Paintly-RC-<BuildID>/ (fd + sc)
+pwsh -NoProfile -File tools/Publish-RC.ps1       # final publish-ready Releases package, only on explicit request
 dotnet run --project tests/Paintly.Tests -c Release --no-build -- --screenshot
 ```
 
-`Build.ps1` allocates a new `YYMMDDNNN` Build ID, records it in `build-state.json` and keeps the current test package plus at most two previous builds in `artifacts/`. `Publish-RC.ps1` produces the Windows x64 RC milestone folder with both framework-dependent and self-contained variants. `artifacts/` is for development test packages; `Releases/` is reserved for final publish-ready packages and also keeps only the current package plus at most two previous ones.
+`Build.ps1` allocates a new `YYMMDDNNN` Build ID, records it in `build-state.json` and keeps the current test package plus at most two previous builds in `artifacts/`. `artifacts/` is used for routine development test packages. `Releases/` is reserved for final publish-ready packages and is not touched until explicitly requested.
 
 ## Limitations
 
