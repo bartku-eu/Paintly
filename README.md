@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230025</strong> · Windows x64 · framework-dependent + self-contained
+  Status: <strong>RC</strong> · Build <strong>261230026</strong> · Windows x64 · framework-dependent + self-contained
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 
 ## Release candidate
 
-Build `261230025` is the Windows x64 release candidate. Two local package variants are prepared in `Releases/Paintly-RC-261230025/` (not committed to Git and not a GitHub Release):
+Build `261230026` is the Windows x64 release candidate. Two local package variants are prepared in `Releases/Paintly-RC-261230026/` (not committed to Git and not a GitHub Release):
 
 | Folder | Runtime requirement |
 | --- | --- |
@@ -62,7 +62,7 @@ Headless renders of the real Avalonia controls (without the native window frame)
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Graphics | SkiaSharp 3.119.4 |
 | Platform | Windows x64 (Surface Go 2 at 150% scaling) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230025` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230026` |
 
 ## Build and tests
 

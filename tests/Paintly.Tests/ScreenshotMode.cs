@@ -102,17 +102,17 @@ static class ScreenshotMode
         vm.ShowRightSidebar = false; window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(window, Path.Combine(directory, "main-compact.png"));
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
-        var about = new ChromeDialog(window, "O programie", WithDialogFooter(new AboutView(), "Zamknij", "M5,5 L19,19 M19,5 L5,19", false), 760, 520);
+        var about = new ChromeDialog(window, "O programie", new AboutView(), 760, 520);
         about.Show(); about.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(about, Path.Combine(directory, "about.png"));
         about.Close();
         Avalonia.Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
-        var aboutDark = new ChromeDialog(window, "O programie", WithDialogFooter(new AboutView(), "Zamknij", "M5,5 L19,19 M19,5 L5,19", false), 760, 520);
+        var aboutDark = new ChromeDialog(window, "O programie", new AboutView(), 760, 520);
         aboutDark.Show(); aboutDark.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(aboutDark, Path.Combine(directory, "about-dark.png"));
         aboutDark.Close();
         Avalonia.Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
-        var aboutNarrow = new ChromeDialog(window, "O programie", WithDialogFooter(new AboutView(), "Zamknij", "M5,5 L19,19 M19,5 L5,19", false), 420, 680);
+        var aboutNarrow = new ChromeDialog(window, "O programie", new AboutView(), 420, 680);
         aboutNarrow.Show(); aboutNarrow.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Capture(aboutNarrow, Path.Combine(directory, "about-narrow.png"));
         aboutNarrow.Close();
@@ -168,16 +168,6 @@ static class ScreenshotMode
         window.Close();
         // The Skia headless backend can crash in native shutdown after a successful capture on Linux.
         Environment.Exit(0);
-    }
-    private static DockPanel WithDialogFooter(Control view, string label, string glyph, bool primary)
-    {
-        var button = new IconButton { Label = label, Glyph = glyph, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Margin = new Thickness(16, 0, 16, 16) };
-        if (primary) button.Classes.Add("primary");
-        var body = new DockPanel();
-        DockPanel.SetDock(button, Dock.Bottom);
-        body.Children.Add(button);
-        body.Children.Add(view);
-        return body;
     }
 
     private static MenuItem MenuItem(string header, string? gesture = null, string? icon = null)

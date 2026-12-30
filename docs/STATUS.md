@@ -4,27 +4,27 @@ Aktualizacja z 30.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **RC**. Aktualny lokalny **Build ID: 261230025** (`RC · Build 261230025`); wersje `0.x` nie są używane przed RTM. Domyślna faza w `Paintly.csproj`, `tools/Build.ps1` i `tools/Publish-Windows.ps1` to `RC`; Build ID jest przydzielany przez `build-state.json`.
+Projekt jest w fazie **RC**. Aktualny lokalny **Build ID: 261230026** (`RC · Build 261230026`); wersje `0.x` nie są używane przed RTM. Domyślna faza w `Paintly.csproj`, `tools/Build.ps1` i `tools/Publish-Windows.ps1` to `RC`; Build ID jest przydzielany przez `build-state.json`.
 
 - dokumenty standardu w katalogu głównym: `AGENTS.md`, `Project.md`, `Release.md`, `Structure.md`, `Github.md`, `Design.md`, `Environment.md`, `profiles/avalonia.md`;
 - assety w `assets/` (`icons/paintly.ico`, `images/logo.png`, `icon.png` dla OpenCode);
 - skrypty i materiały pakowania w `tools/` (`Build.ps1`, `Publish-Windows.ps1`, `Publish-RC.ps1`, `packaging/START.txt` z obsługą wariantów i `packaging/Write-StartInfo.ps1`);
 - testy w `tests/Paintly.Tests`;
 - lokalne kopie testowe w `artifacts/Paintly-RC-<BuildID>/` (zachowywane 3 najnowsze); nie są wydaniami;
-- paczka milowa RC w `Releases/Paintly-RC-261230025/` z wariantami `windows-x64-fd` i `windows-x64-sc`;
-- polityka porządkowa: w `artifacts/` (paczki testowe) i `Releases/` (finalne paczki gotowe do publikacji) pozostają aktualna paczka oraz maksymalnie dwie poprzednie; obecnie są to buildy `261230025`, `261230020` i `261230017`;
+- paczka milowa RC w `Releases/Paintly-RC-261230026/` z wariantami `windows-x64-fd` i `windows-x64-sc`;
+- polityka porządkowa: w `artifacts/` (paczki testowe) i `Releases/` (finalne paczki gotowe do publikacji) pozostają aktualna paczka oraz maksymalnie dwie poprzednie; obecnie są to buildy `261230026`, `261230025` i `261230020`;
 - EXE, biblioteki i pliki runtime w katalogu głównym paczki, branding w `assets/`, instrukcja, notices i licencje obok; skrót `Paintly.lnk` powstaje na Windows, na Linux jest pomijany i opisany w `START.txt`.
 
 Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 i §15.
 
-## Weryfikacja RC — Build 261230025
+## Weryfikacja RC — Build 261230026
 
 - `tools/Build.ps1 -Publish` / `tools/Publish-RC.ps1`: kompilacja Release **0 błędów, 0 ostrzeżeń**; pełny zestaw testów, w tym izolowany proces UI: `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
-- `Releases/Paintly-RC-261230025/windows-x64-fd`: framework-dependent, 45 plików, 27,9 MB; `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` **10.0.0**; brak `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll` i `System.Private.CoreLib.dll`; wymaga .NET Runtime 10.0 x64.
-- `Releases/Paintly-RC-261230025/windows-x64-sc`: self-contained, 232 pliki, 104,6 MB; zawiera runtime .NET 10 (m.in. `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`, `includedFrameworks` 10.0.15); nie wymaga zewnętrznego .NET Runtime.
+- `Releases/Paintly-RC-261230026/windows-x64-fd`: framework-dependent, 45 plików, 27,9 MB; `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` **10.0.0**; brak `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll` i `System.Private.CoreLib.dll`; wymaga .NET Runtime 10.0 x64.
+- `Releases/Paintly-RC-261230026/windows-x64-sc`: self-contained, 232 pliki, 104,6 MB; zawiera runtime .NET 10 (m.in. `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`, `includedFrameworks` 10.0.15); nie wymaga zewnętrznego .NET Runtime.
 - Obie paczki: `Paintly.exe` sprawdzony jako PE x64, `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, `SkiaSharp.dll`, `libSkiaSharp.dll`, `assets/icons/paintly.ico`, `assets/images/logo.png`, `START.txt`, `THIRD-PARTY-NOTICES.txt`, `licenses/`; brak `App/`, brak `.pdb`; brak skrótu `.lnk` w paczkach zbudowanych na Linux.
-- Panel „O programie” przebudowany według `Design.md` §5.7: jedna karta dwupanelowa z separatorem, osobne pola Wersja/Build z `AppInfo`, aktywny wybór układu szeroki/wąski (<560 DIP), linki **Strona internetowa** i **GitHub** z ikonami, tooltipami i nazwami dostępności, nieaktywne sloty **Facebook**/**X** z `wkrótce`/`Coming soon`, copyright `© rok BARTKU.EU` i informacja o licencjach pod kartą. Usunięto stare placeholdery Instagram/Wesprzyj projekt. Testy UI sprawdzają układ, treści PL/EN, linki i symulowane 150% tekstu. Zmiana weszła do finalnej paczki RC `Releases/Paintly-RC-261230025/` (oba warianty) i do testowej kopii `artifacts/Paintly-RC-261230025/`; starsze buildy Beta i niepełny `261230016` usunięto.
-- Odświeżone zrzuty headless w `docs/screenshots/` (m.in. `about.png` z `RC` i `Build 261230025` oraz `about-dark.png` i `about-narrow.png`); zaktualizowane README, `Project.md`, `docs/SCREENSHOTS.md` i `docs/RELEASE-CHECKS.md`.
+- Panel „O programie” przebudowany według `Design.md` §5.7: jedna karta dwupanelowa z separatorem, osobne pola Wersja/Build z `AppInfo`, aktywny wybór układu szeroki/wąski (<560 DIP), linki **Strona internetowa** i **GitHub** z ikonami, tooltipami i nazwami dostępności, nieaktywne sloty **Facebook**/**X** z `wkrótce`/`Coming soon`, copyright `© rok BARTKU.EU` i informacja o licencjach pod kartą. Jedynym przyciskiem zamykania jest X w belce tytułu — usunięto zbędny przycisk „Zamknij” w stopce. Usunięto stare placeholdery Instagram/Wesprzyj projekt. Testy UI sprawdzają układ, treści PL/EN, linki i symulowane 150% tekstu. Zmiana weszła do finalnej paczki RC `Releases/Paintly-RC-261230026/` (oba warianty) i do testowej kopii `artifacts/Paintly-RC-261230026/`; starsze buildy Beta i niepełny `261230016` usunięto.
+- Odświeżone zrzuty headless w `docs/screenshots/` (m.in. `about.png` z `RC` i `Build 261230026` oraz `about-dark.png` i `about-narrow.png`); zaktualizowane README, `Project.md`, `docs/SCREENSHOTS.md` i `docs/RELEASE-CHECKS.md`.
 - **Nie zweryfikowano na fizycznym Windows:** uruchomienia EXE, natywnej ramki, skali DPI, rysika, dotyku ani odrzucania dłoni. Brak instalatora, podpisu cyfrowego i auto-update.
 
 ## Otwarte punkty przed RTM

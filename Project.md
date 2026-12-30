@@ -246,7 +246,7 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 ## 8. About and creator information
 
 - **Application version/build display:** About is one two-pane card (Design.md §5.7) with separate **Wersja**/**Version** and **Build** fields read from `AppInfo` (phase `RC` before RTM, nine-digit Build ID); no hardcoded values and no combined badge. Developer is **BARTKU.EU**; the former working name BARTKU DEV STUDIO is retired and not displayed.
-- **Layout:** wide dialog 760×520 DIP with a flexible 1.5:1 two-pane split and a 1 DIP vertical separator; below 560 DIP of available width the panes stack vertically with a horizontal separator, 16 DIP padding and a 48 DIP logo. Logo is 56 DIP wide and pane padding 24/20 DIP on wide layouts. Technical licence information stays below the card as muted content and the dialog scrolls instead of clipping.
+- **Layout:** wide dialog 760×520 DIP with a flexible 1.5:1 two-pane split and a 1 DIP vertical separator; below 560 DIP of available width the panes stack vertically with a horizontal separator, 16 DIP padding and a 48 DIP logo. Logo is 56 DIP wide and pane padding 24/20 DIP on wide layouts. Technical licence information stays below the card as muted content and the dialog scrolls instead of clipping. Closing uses only the shared title-bar X; there is no duplicate bottom Close button.
 - **Creator website:** `https://bartku.eu` — active icon link, tooltip and accessible name, opened in the system browser from About.
 - **GitHub:** `https://github.bartku.eu` — active icon link, tooltip and accessible name, opened in the system browser from About.
 - **Facebook:** Inactive slot labelled `wkrótce`/`Coming soon`; no address supplied and no invented URL.
@@ -306,7 +306,7 @@ Do not invent URLs or clickable destinations.
 | 6 | Beta | Stabilisation, UI refresh, colour palette and release preparation | Refined UI, colour picker, package | Complete (0.1.x) |
 | 7 | Beta | Adopt the universal project standard and restructure the repository/package | Standard documents, `assets/`, `tools/`, flat release folder, version `0.2.0-beta.1` | Complete; awaiting owner acceptance |
 | 8 | Beta | Standard compliance: persistent settings, Light/Dark/System, PL/EN, About | Settings store, localisation, theme selection, About dialog | Complete |
-| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230025 prepared; awaiting owner Windows verification |
+| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230026 prepared; awaiting owner Windows verification |
 | 10 | RTM | Final release | Installers, portable packages, release notes | Awaiting owner decision |
 
 ## 13. Acceptance criteria
@@ -340,7 +340,7 @@ Do not invent URLs or clickable destinations.
 
 - [x] Windows x64 framework-dependent publish is produced and inspected.
 - [x] Windows x64 self-contained publish is produced and inspected.
-- [x] RC package set prepared: `Releases/Paintly-RC-261230025/` with `windows-x64-fd` and `windows-x64-sc`.
+- [x] RC package set prepared: `Releases/Paintly-RC-261230026/` with `windows-x64-fd` and `windows-x64-sc`.
 - [ ] Both RC packages launch on a real Windows 11 machine.
 - [ ] RTM targets and installer formats selected by the owner.
 
