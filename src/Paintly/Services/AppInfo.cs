@@ -9,10 +9,10 @@ public static class AppInfo
     private static string Metadata(string key) =>
         Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == key)?.Value ?? "";
 
-    public static string Phase => string.IsNullOrWhiteSpace(Metadata("Phase")) ? "Beta" : Metadata("Phase");
+    public static string Phase => string.IsNullOrWhiteSpace(Metadata("Phase")) ? "RC" : Metadata("Phase");
     public static string BuildId => string.IsNullOrWhiteSpace(Metadata("BuildId")) ? "dev" : Metadata("BuildId");
     public static string Version =>
-        (Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "Beta Build dev").Split('+')[0];
+        (Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "RC Build dev").Split('+')[0];
     public static string Build =>
         File.GetLastWriteTime(Assembly.Location).ToString("yyyy-MM-dd");
 }

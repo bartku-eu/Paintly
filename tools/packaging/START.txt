@@ -1,18 +1,14 @@
-{{APP_NAME}} {{VERSION}} — Beta, Windows x64
+{{APP_NAME}} {{VERSION}} — Windows x64 ({{DEPLOYMENT_MODE}})
 
 1. Zachowaj cały folder paczki wraz z podfolderami assets i licenses.
-2. Uruchom {{APP_NAME}}.lnk albo {{EXE}} bezpośrednio w tym folderze.
+2. Uruchom {{LAUNCH_HINT}}.
 3. Nie przenoś pojedynczych plików: EXE potrzebuje plików .dll,
    .deps.json i .runtimeconfig.json obok siebie.
 4. Ikona i logo znajdują się w assets/. Podfolder lib nie jest używany,
    ponieważ .NET ładuje biblioteki zarządzane z katalogu aplikacji.
-   Podfolder lang pojawi się po wdrożeniu lokalizacji PL/EN.
-5. Skrót jest przygotowany dla lokalnego położenia paczki. Po przeniesieniu
-   paczki na inny komputer uruchom EXE lub utwórz skrót ponownie.
+5. {{SHORTCUT_NOTE}}
+6. {{RUNTIME_REQUIREMENT}}
 
-Paczka jest framework dependent i wymaga zainstalowanego .NET Runtime
-10.0 x64 (Microsoft.NETCore.App, minimum {{RUNTIME_VERSION}} lub zgodna
-aktualizacja 10.0.x). Do uruchamiania nie jest potrzebny SDK.
 Program działa offline. Nie wysyła obrazów do chmury.
 Paczka jest przeznaczona dla 64-bitowego Windows na procesorach Intel/AMD.
 
@@ -22,17 +18,19 @@ Ctrl+0 dopasowanie obrazu do okna. Menu zawiera pozostałe operacje.
 
 Przytrzymaj przycisk grupy pędzli lub figur, aby wybrać wariant.
 Klawiatura: ustaw fokus na grupie, następnie Alt+strzałka w dół lub F4.
-Ustawienia narzędzia są w panelu po prawej albo pod ikoną w dolnej belce.
+Ustawienia narzędzia są w panelu po prawej; w trybie kompaktowym jako
+pionowy pasek slim albo pod przyciskiem w stopce.
 Tekst pojawia się pod kursorem; kliknięcie umieszcza go na obrazie.
-Dolna paleta ma 24 kolory. Własny kolor można wpisać w ustawieniach jako
-#RRGGBB albo wybrać wizualnie przyciskiem z gradientem w stopce lub
-przyciskiem „Wybierz kolor…” w ustawieniach.
+Paleta zawiera 48 kolorów, własne kolory (maks. 8) oraz ostatnio używane
+kolory. Kolor można wpisać jako #RRGGBB albo wybrać wizualnie przyciskiem
+z gradientem w stopce lub w ustawieniach.
+Ustawienia aplikacji, motyw, język i ustawienia narzędzi są zapisywane
+w %LOCALAPPDATA%\Paintly\settings.json.
 
 Nacisk rysika i ograniczanie przypadkowego dotyku są domyślnie włączone.
 Opcjonalne rysowanie palcem można włączyć w ustawieniach. Dwa palce służą
 do przesuwania i powiększania płótna. Zachowanie sprzętowe nacisku,
-gestów i dłoni wymaga jeszcze potwierdzenia na Surface Go użytkownika.
+gestów i dłoni wymaga potwierdzenia na Surface Go użytkownika.
 
-To paczka beta do testów przez właściciela. Nie jest podpisana cyfrowo
-i nie ma instalatora ani automatycznych aktualizacji. Ustawienia nie są
-utrwalane między uruchomieniami. Zapisuj rysunki przed zamknięciem programu.
+To jest kandydat {{PHASE}} do testów przez właściciela. Nie jest podpisany
+cyfrowo i nie ma instalatora ani automatycznych aktualizacji.

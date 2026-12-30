@@ -1,9 +1,9 @@
-# Zrzuty ekranu Paintly — Beta (Build 261230015)
+# Zrzuty ekranu Paintly — RC (Build 261230017)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
 ```powershell
-dotnet run --project tests/Paintly.Tests -c Release -- --screenshot
+dotnet run --project tests/Paintly.Tests -c Release --no-build -- --screenshot
 ```
 
 Obrazy przedstawiają zawartość aplikacji bez systemowej ramki okna. Skala to 1×; rzeczywisty wygląd na Surface zależy od skalowania Windows (DPI). Nie są to makiety graficzne.
@@ -63,6 +63,12 @@ Kliknięcie płótna od razu tworzy pole tekstowe i włącza pisanie na płótni
 ![Pole tekstowe zaznaczone narzędziem Kursor](screenshots/text-kursor.png)
 
 Kursor (skrót V) nic nie rysuje: kliknięcie pola wznawia edycję, przeciągnięcie za ramkę przesuwa pole, uchwyty zmieniają rozmiar, Delete usuwa zaznaczone pole, a Escape kończy edycję. Prawy panel pokazuje ustawienia tekstu dopiero, gdy jakieś pole jest zaznaczone; wtedy działają na żywo na aktywnym polu, a po odznaczeniu znikają.
+
+## O programie (RC)
+
+![Okno O programie z fazą RC i Build ID](screenshots/about.png)
+
+Okno pokazuje fazę `RC` i `Build 261230017`; logo i ikona są ładowane z folderu `assets/` paczki.
 
 ## Ustawienia narzędzia
 

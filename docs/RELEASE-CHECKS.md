@@ -1,11 +1,46 @@
-# Paintly — Beta, kontrole wydania
+# Paintly — RC, kontrole wydania
 
-> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Bieżąca lokalna kopia testowa: `artifacts/Paintly-Beta-261230015/`; poniższy opis 0.2.0-beta.1 jest historyczny, pakiety milowe trafiają do `Releases/Paintly-Beta-<BuildID>/` po zgodzie właściciela.
+> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Bieżący kandydat RC to **Build 261230017**; paczka milowa: `Releases/Paintly-RC-261230017/`. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
 
+## Aktualna paczka RC — Build 261230017 (30.12.2026)
 
-## Aktualna paczka — 0.2.0-beta.1 (05.12.2026)
+Zgodnie z `Release.md` §8.2 i `profiles/avalonia.md` przygotowano oba warianty Windows x64 w jednym folderze milowym:
 
-Paczka rozwojowa znajduje się w `Releases/Paintly-0.2.0-beta.1/` (46 plików, ok. 28 MB). Zgodnie z `Structure.md` i `Release.md`:
+```text
+Releases/Paintly-RC-261230017/
+├── windows-x64-fd/   framework-dependent, 45 plików, 27,9 MB
+└── windows-x64-sc/   self-contained, 232 pliki, 104,6 MB
+```
+
+### windows-x64-fd — framework-dependent
+
+- `Paintly.exe` (PE x64), `Paintly.dll`, `Paintly.deps.json`, `Paintly.runtimeconfig.json`, biblioteki zarządzane i natywne (w tym `SkiaSharp.dll`, `libSkiaSharp.dll`, `av_libglesv2.dll`) w katalogu głównym paczki.
+- `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` **10.0.0**; brak `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll` i `System.Private.CoreLib.dll`.
+- Wymaga zainstalowanego **.NET Runtime 10.0 x64** (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x). SDK nie jest potrzebny.
+- Zawiera `assets/icons/paintly.ico`, `assets/images/logo.png`, `START.txt`, `THIRD-PARTY-NOTICES.txt` i `licenses/`.
+
+### windows-x64-sc — self-contained
+
+- `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json` oraz komplet wymaganego środowiska .NET 10 w katalogu paczki (`coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`, `clrjit.dll` i pozostałe pliki runtime).
+- `Paintly.runtimeconfig.json` ma `includedFrameworks` z `Microsoft.NETCore.App` **10.0.15**; nie wymaga instalowania .NET Runtime ani SDK na komputerze docelowym.
+- Zawiera te same zasoby, instrukcję, notices i licencje co wariant framework-dependent.
+
+### Wspólne sprawdzenia paczek
+
+- Brak `App/`, brak plików `.pdb`; brak `Paintly.lnk`, ponieważ paczki zostały zbudowane na Linux (skrót jest tworzony tylko na hoście Windows i jest opisany w `START.txt`).
+- `START.txt` w każdej paczce ma właściwą wersję `RC Build 261230017`, tryb publikacji (`framework-dependent` / `self-contained`) i wymagania środowiska; brak nierozwiniętych placeholderów.
+- Paczki są folderami, nie ZIP-ami; nie są podpisane cyfrowo i nie mają instalatora ani auto-update.
+
+### Weryfikacja
+
+- `pwsh -NoProfile -File tools/Publish-RC.ps1`: kompilacja Release **0 błędów, 0 ostrzeżeń**; pełny zestaw testów i izolowany UI: `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
+- Skrypt sprawdził strukturę, architekturę PE x64, wymagania runtime dla obu wariantów oraz brak `App/` i `.pdb`.
+- Odświeżono i obejrzano zrzuty headless w `docs/screenshots/`; `about.png` pokazuje `RC` i `Build 261230017`.
+- **Nie zweryfikowano na fizycznym Windows:** uruchomienia `Paintly.exe`, natywnej ramki okna, skalowania DPI, rysika, dotyku i odrywania dłoni. Wymaga próby właściciela na Windows 11 / Surface Go 2.
+
+## Historyczna paczka — 0.2.0-beta.1 (05.12.2026)
+
+Paczka rozwojowa znajdowała się w `Releases/Paintly-0.2.0-beta.1/` (46 plików, ok. 28 MB). Zgodnie z `Structure.md` i `Release.md`:
 
 - brak `App/`, brak ZIP-a;
 - `Paintly.exe`, `Paintly.dll`, `Paintly.deps.json`, `Paintly.runtimeconfig.json`, biblioteki zarządzane i natywne w katalogu głównym paczki;
@@ -14,11 +49,9 @@ Paczka rozwojowa znajduje się w `Releases/Paintly-0.2.0-beta.1/` (46 plików, o
 - `Paintly.lnk` w katalogu paczki, wskazujący `Paintly.exe`, z katalogiem roboczym paczki i ikoną EXE;
 - brak `lib/`, `lang/` i `config/`: .NET ładuje biblioteki z katalogu aplikacji, a zasoby językowe i konfiguracja nie są jeszcze zewnętrzne.
 
-Publikacja: Release, `win-x64`, framework dependent. `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` 10.0.0; w paczce nie ma `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll` ani `System.Private.CoreLib.dll`. Wymagany jest .NET Runtime 10.0 x64 (minimum 10.0.0 lub zgodna aktualizacja 10.0.x). EXE sprawdzono jako PE x64.
+Publikacja: Release, `win-x64`, framework dependent. `Paintly.runtimeconfig.json` wskazywał `Microsoft.NETCore.App` 10.0.0; w paczce nie było `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll` ani `System.Private.CoreLib.dll`. Wymagany był .NET Runtime 10.0 x64. EXE sprawdzono jako PE x64.
 
-Kompilacja Release: 0 błędów i 0 ostrzeżeń. Pełny `tests/Paintly.Tests`, w tym izolowany proces UI, przeszedł. Zrzuty headless są identyczne z poprzednimi, co potwierdza poprawne ładowanie logo i ikony z `assets/`.
-
-Zakres 0.2.0-beta.1: przebudowa repozytorium i paczki do standardu, przeniesienie assetów do `assets/`, skryptów do `tools/`, testów do `tests/Paintly.Tests`, nowy płaski układ paczki i normalizacja wersji/fazy. Funkcjonalność aplikacji nie została zmieniona.
+Zakres 0.2.0-beta.1: przebudowa repozytorium i paczki do standardu, przeniesienie assetów do `assets/`, skryptów do `tools/`, testów do `tests/Paintly.Tests`, nowy płaski układ paczki i normalizacja wersji/fazy. Funkcjonalność aplikacji nie została wtedy zmieniona.
 
 ## Historyczne paczki
 
@@ -44,22 +77,23 @@ Jednorazowa próba diagnostyczna na komputerze roboczym, .NET 10, Release. Test 
 | Skalowanie do 75% | 8 ms | 7 ms | 26 ms | 29 ms |
 | Obrót 180° | 3 ms | 4 ms | 12 ms | 13 ms |
 
-Historia zachowuje limit 128 MiB i 100 wpisów, sprawdzany w regresjach i pomiarze. W scenariuszu 4K zajmowała około 81 MiB. Prywatna pamięć procesu po operacjach wynosiła około 293 MiB; obejmuje środowisko .NET, migawki, kod i pamięć podręczną, nie jest pomiarem wyłącznie dokumentu.
+Historia zachowuje limit 128 MiB i 100 wpisów, sprawdzany w regresjach i pomiarze. W scenariuszu 4K zajmowała około 81 MiB. Prywatna pamięć procesu po operacjach wynosiła około 293 MiB; obejmuje środowisko .NET, migawki, kod i pamięć podręczną, nie jest to pomiar wyłącznie dokumentu.
 
-Odtworzenie pomiaru: `dotnet run --project tests/Paintly.Tests -c Release -- --performance`. Raport JSON trafia do ignorowanego `tests/artifacts`.
+Odtworzenie pomiaru: `dotnet run --project tests/Paintly.Tests -c Release --no-build -- --performance`. Raport JSON trafia do ignorowanego `tests/artifacts`.
 
 ## Kontrola funkcji i układu
 
-- Kompilacja Release i pełny zestaw testów: przechodzą. Zakres obejmuje etapy 2–5 oraz regresje kompozycji, nietypowych formatów, paddingu, HEX, dopasowania, szybkich kresek i wyboru koloru.
+- Kompilacja Release i pełny zestaw testów Build 261230017: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
 - Testy kontrolek działają w osobnym procesie Avalonia.Headless, aby zapewnić stały wątek UI.
 - Symulowane skalowania 100/125/150/200%, układ pionowy i poziomy oraz oba motywy: przechodzą. Nie jest to fizyczna macierz monitorów Windows ani test digitizera.
-- Wcześniejsza kontrola zwykłego okna Windows objęła uruchomienie, rysowanie, cofnięcie, Cały obraz, zmianę motywu, wpisanie `#C14B52` i ikony transformacji. Po przebudowie paczki wymagane jest ponowne uruchomienie na Windows.
-- Brak instalatora, podpisu cyfrowego i automatycznej aktualizacji. Ustawienia nie są utrwalane.
+- Trwałe ustawienia (`%LOCALAPPDATA%\Paintly\settings.json`), lokalizacja PL/EN, motywy Dark/Light/System, paleta i About są pokryte testami automatycznymi; zrzuty `main-en.png`, `main-light.png` i `about.png` odświeżono dla RC.
+- Wcześniejsza kontrola zwykłego okna Windows dotyczyła wcześniejszej paczki beta. Po przebudowie RC wymagane jest ponowne uruchomienie obu wariantów na Windows 11.
+- Brak instalatora, podpisu cyfrowego i automatycznej aktualizacji. Ustawienia są utrwalane lokalnie.
 - Nacisk, dotyk, położenie dłoni i odwracanie rysika wymagają próby sprzętowej: [SURFACE-TESTS.md](SURFACE-TESTS.md).
 
-## Otwarte punkty przed RC
+## Otwarte punkty przed RTM
 
-1. Uruchomienie nowej paczki na Windows 11 i kontrola ikony EXE, logo w nagłówku, dialogów oraz skrótu.
-2. Trwałe ustawienia, lokalizacja PL/EN, motyw System i About.
-3. Próby sprzętowe Surface Go 2.
-4. Wybór zakresu RC/RTM i formatów instalatorów przez właściciela.
+1. Uruchomienie obu wariantów RC na Windows 11 i kontrola ikony EXE, logo, dialogów, zapisu/otwarcia i ustawień.
+2. Próby sprzętowe Surface Go 2.
+3. Wybór zakresu RTM i formatów instalatorów (`.exe`/`.msi`) przez właściciela.
+4. Ostateczna dokumentacja RTM i ewentualne wydanie GitHub Release dopiero po wyraźnej zgodzie właściciela.

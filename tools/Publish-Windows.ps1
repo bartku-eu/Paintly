@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [switch]$SkipChecks,
-    [string]$Phase = 'Beta',
+    [string]$Phase = 'RC',
     [int]$Keep = 3
 )
 $ErrorActionPreference = 'Stop'

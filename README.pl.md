@@ -7,12 +7,23 @@
 </p>
 
 <p align="center">
-  Status: <strong>Beta</strong> · Build <strong>261230015</strong> · Windows x64 · framework-dependent
+  Status: <strong>RC</strong> · Build <strong>261230017</strong> · Windows x64 · framework-dependent + self-contained
 </p>
 
 <p align="center">
   <a href="README.md">English</a>
 </p>
+
+## Kandydat RC
+
+Build `261230017` to kandydat wydania (RC) dla Windows x64. Dwa warianty paczki są przygotowane lokalnie w `Releases/Paintly-RC-261230017/` (folder nie jest commitowany do Git i nie jest wydaniem GitHub Releases):
+
+| Folder | Wymagania środowiska |
+| --- | --- |
+| `windows-x64-fd` | Framework-dependent: wymaga zainstalowanego .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x). |
+| `windows-x64-sc` | Self-contained: zawiera wymagany .NET 10 runtime; nie wymaga instalowania .NET. |
+
+Zachowaj cały folder paczki razem z `assets/` i `licenses/`, a następnie uruchom `Paintly.exe`. Paczki przygotowane na Linux nie zawierają skrótu `Paintly.lnk`; na Windows można utworzyć skrót ręcznie. Kompilacja i testy automatyczne przebiegły na Linux. Uruchomienie natywnego EXE na Windows, skalowanie ekranu, rzeczywiste zachowanie rysika i dotyku oraz próby na Surface Go 2 nadal wymagają weryfikacji właściciela.
 
 ## Zrzuty ekranu
 
@@ -32,12 +43,12 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 
 ## Funkcje
 
-- **Malowanie:** pędzle z rozmiarem, kryciem i stabilizacją, wiadro z tolerancją, magiczna różdżka, pipeta, kształty, tekst oraz gumka.
-- **Zaznaczenia:** lasso, prostokąt, przenoszenie i przekształcanie zaznaczenia, kadrowanie, przezroczyste tło.
-- **Tekst:** edytowalne pola tekstowe z ramką i uchwytami, zawijanie, czcionka, rozmiar, pogrubienie i kursywa.
-- **Obrazy i kolory:** otwieranie i zapisywanie obrazów (m.in. PNG, BMP), przezroczystość, pełna paleta kolorów z HEX, siatka kolorów, zoom.
-- **Interfejs:** ciemny motyw, belki tytułu i stopki po 36 DIP, nazwa dokumentu z kropką niezapisanych zmian w belce tytułu, ikona dopasowania obrazu w stopce, kompaktowe 48 DIP paski slim ze wspólną skalą ikon 16 DIP, ukrywany prawy panel ustawień, skróty klawiszowe.
-- **Wejście:** mysz, rysik (w tym nacisk na Surface Go 2) i dotyk; pełna weryfikacja sprzętowa należy do użytkownika.
+- **Malowanie:** rodzina pędzli z rozmiarem, kryciem i stabilizacją; wiadro z tolerancją; magiczna różdżka; pipeta z kolorem pomocniczym pod prawym przyciskiem; kształty; edytowalny tekst; gumka; złoty i tęczowy styl malowania.
+- **Zaznaczenia i schowek:** zaznaczenie prostokątne i lasso, przesuwanie z trybem przezroczystego tła, kadrowanie, obrót, odbicie, skalowanie, kopiowanie, wycinanie, wklejanie, cofanie i ponawianie z ograniczoną historią.
+- **Tekst:** edytowalne pola tekstowe z przerywaną ramką i uchwytami, zawijanie, czcionka, rozmiar, pogrubienie, kursywa, krycie i kolor.
+- **Obrazy:** otwieranie i zapis PNG z przezroczystością, JPEG i BMP na białym tle oraz WebP; zapis atomowy zachowuje stan niezapisanych zmian przy błędzie.
+- **Interfejs:** lokalizacja PL/EN, motyw Dark/Light/System, trwałe ustawienia i presety narzędzi w `%LOCALAPPDATA%\Paintly\settings.json`, własne i ostatnie kolory, paleta z HEX, okno „O programie” z fazą i Build ID, belki tytułu i stopki po 36 DIP, nazwa dokumentu z kropką niezapisanych zmian w belce tytułu, kompaktowe paski slim 48 DIP, ukrywany prawy panel ustawień i skróty klawiszowe.
+- **Wejście:** mysz, nacisk rysika, odrzucanie dłoni, opcjonalne rysowanie palcem oraz dwupalcowe przesuwanie i powiększanie.
 
 ## Technologia
 
@@ -47,21 +58,23 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Grafika | SkiaSharp 3.119.4 |
 | Platforma | Windows x64 (Surface Go 2 przy skalowaniu 150%) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `Beta · Build 261230015` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230017` |
 
 ## Budowanie i testy
 
 ```powershell
-dotnet build Paintly.sln -c Release
-dotnet run --project tests/Paintly.Tests -c Release
-dotnet run --project tests/Paintly.Tests -c Release -- --screenshot
+pwsh -NoProfile -File tools/Build.ps1 -Publish   # kompilacja + testy + artifacts/Paintly-RC-<BuildID>/
+pwsh -NoProfile -File tools/Publish-RC.ps1       # kompilacja + testy + Releases/Paintly-RC-<BuildID>/ (fd + sc)
+dotnet run --project tests/Paintly.Tests -c Release --no-build -- --screenshot
 ```
 
-Standardowy pakiet testowy: `pwsh -NoProfile -File tools/Build.ps1 -Publish` — buduje, uruchamia testy i tworzy folder `artifacts/Paintly-Beta-<BuildID>/` (framework-dependent, wymaga .NET Runtime 10.0 x64; bez ZIP-a i instalatora). Skrót `.lnk` jest tworzony tylko na Windows. `Releases/` jest zarezerwowane dla zatwierdzonych paczek milestonowych.
+`Build.ps1` przydziela nowy Build ID `YYMMDDNNN`, zapisuje go w `build-state.json` i zachowuje trzy najnowsze kopie testowe w `artifacts/`. `Publish-RC.ps1` tworzy folder milowy RC dla Windows x64 z wariantami framework-dependent i self-contained. `Releases/` jest zarezerwowane dla zatwierdzonych paczek milowych.
 
 ## Ograniczenia
 
-- Brakuje m.in. ostatnich plików, autosave/odzyskiwania, opcji eksportu, siatki pikseli, obrotu widoku/linijek i kart wielu dokumentów. Nacisk rysika, gesty dotyku i odrzucanie dłoni wymagają weryfikacji na Surface Go 2. Brak instalatora, podpisu kodu i auto-update.
+- Brakuje m.in. ostatnich plików, autosave/odzyskiwania, opcji eksportu, siatki pikseli, obrotu widoku/linijek i kart wielu dokumentów.
+- Uruchomienie natywnego EXE na Windows, skalowanie ekranu oraz nacisk rysika, gesty dotyku i odrzucanie dłoni na Surface Go 2 nadal wymagają weryfikacji właściciela.
+- Brak instalatora, podpisu kodu i auto-update; dla tego RC nie opublikowano wydania GitHub Releases.
 
 ## Dokumentacja
 

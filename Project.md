@@ -11,7 +11,7 @@
 - **Problem being solved:** A compact local painting tool that handles mouse, pen and touch input, including pen pressure, palm rejection and canvas gestures, without cloud services or accounts.
 - **Target users:** The owner, working locally on Windows (including a Surface Go 2 with pen); no multi-user or server scenario.
 - **Owner's intended use:** Personal drawing, annotation and image editing on Windows tablets and desktops.
-- **Starting version / phase:** project is in **Beta**; pre-RTM builds use the project Build ID `YYMMDDNNN` (`Beta · Build <BuildID>`) and no `0.x` product version. Retired historical labels `0.2.0-beta.1`/`0.4.0-beta.1` are superseded by `Release.md`.
+- **Starting version / phase:** project is in **RC**; pre-RTM builds use the project Build ID `YYMMDDNNN` (`RC · Build <BuildID>`) and no `0.x` product version. Retired historical labels `0.2.0-beta.1`/`0.4.0-beta.1` are superseded by `Release.md`.
 - **Branding/logo supplied:** Yes. New Paintly icon set supplied in `/workspace/Projects/Icons`; canonical files are kept in `assets/`.
 - **Reference applications/products:** OneNote (pen latency comparison), classic raster image editors.
 
@@ -269,7 +269,7 @@ Do not invent URLs or clickable destinations.
 - **Background processing:** None; rendering is synchronous on the UI thread.
 - **Logging/diagnostics:** Console output from the test harness; no application logging.
 - **Required libraries/SDKs:** Avalonia.Desktop, Avalonia.Themes.Fluent, SkiaSharp.
-- **Prohibited dependencies/approaches:** Cloud services, telemetry, bundling the .NET runtime before RTM, moving runtime DLLs away from the app host.
+- **Prohibited dependencies/approaches:** Cloud services, telemetry, moving runtime DLLs away from the app host. The approved self-contained RC variant bundles the .NET runtime beside the apphost as a separate deployment variant.
 - **Performance/resource limits:** Validated maximum document dimension; 128 MB / 100-entry history budget; target is responsive strokes on the owner's Surface Go 2.
 - **Security/privacy constraints:** No network access, no accounts, no secrets; images remain local.
 - **Known technical risks:** Physical pen/touch behaviour is unverified; SkiaSharp native binaries must match the target; packaging is currently produced on Linux, so native Windows launch verification is required on Windows.
@@ -277,11 +277,12 @@ Do not invent URLs or clickable destinations.
 ## 10. Platforms and deployment
 
 - **Development environment:** Windows 11 is the target development and verification environment. Current automation runs on Linux; this is a documented limitation, not a claim of native Windows verification.
-- **Development-stage local build copy:** Windows x64, Release, framework-dependent, folder `artifacts/Paintly-Beta-<BuildID>/` with `Paintly.exe` at the package root; the build script keeps only the three newest test copies in `artifacts/` (not official releases). Approved milestone packages use `Releases/Paintly-Beta-<BuildID>/` per `Release.md`.
+- **Development-stage local build copy:** Windows x64, Release, framework-dependent, folder `artifacts/Paintly-RC-<BuildID>/` with `Paintly.exe` at the package root; the build script keeps only the three newest test copies in `artifacts/` (not official releases).
+- **RC package set:** `Releases/Paintly-RC-<BuildID>/windows-x64-fd` (framework-dependent) and `Releases/Paintly-RC-<BuildID>/windows-x64-sc` (self-contained), produced by `tools/Publish-RC.ps1` using one Build ID and the same packaging metadata. Folders are not ZIP archives by default.
 - **RTM targets:** To be selected by the owner; Windows is the current focus, Linux is not yet approved.
-- **RTM deployment variants:** To be selected at RC/RTM per `Release.md`.
+- **RTM deployment variants:** To be selected at RTM per `Release.md`; RC covers both Windows x64 variants.
 - **Other architectures/platforms:** None approved.
-- **Native/system prerequisites:** .NET Runtime 10 x64 (`Microsoft.NETCore.App`, 10.0.0 or compatible 10.0.x).
+- **Native/system prerequisites:** Framework-dependent variant needs .NET Runtime 10 x64 (`Microsoft.NETCore.App`, 10.0.0 or compatible 10.0.x); self-contained variant bundles the .NET 10 runtime and needs no separate runtime installation.
 - **Installer or portable expectations:** No installer yet. RTM installers and portable ZIPs will follow `Release.md` when the owner selects the scope.
 - **Auto-update expectations:** None.
 
@@ -304,9 +305,9 @@ Do not invent URLs or clickable destinations.
 | 5 | Beta | Pen pressure, touch and gestures | Input policy, palm rejection, gestures | Complete |
 | 6 | Beta | Stabilisation, UI refresh, colour palette and release preparation | Refined UI, colour picker, package | Complete (0.1.x) |
 | 7 | Beta | Adopt the universal project standard and restructure the repository/package | Standard documents, `assets/`, `tools/`, flat release folder, version `0.2.0-beta.1` | Complete; awaiting owner acceptance |
-| 8 | Beta | Standard compliance: persistent settings, Light/Dark/System, PL/EN, About | Settings store, localisation, theme selection, About dialog | Planned |
-| 9 | RC | Production-test candidate | Scope freeze and RC package set | Awaiting owner |
-| 10 | RTM | Final release | Installers, portable packages, release notes | Awaiting owner |
+| 8 | Beta | Standard compliance: persistent settings, Light/Dark/System, PL/EN, About | Settings store, localisation, theme selection, About dialog | Complete |
+| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230017 prepared; awaiting owner Windows verification |
+| 10 | RTM | Final release | Installers, portable packages, release notes | Awaiting owner decision |
 
 ## 13. Acceptance criteria
 
@@ -324,30 +325,32 @@ Do not invent URLs or clickable destinations.
 ### Visual criteria
 
 - [x] The custom title bar and dialogs render correctly in headless screenshots.
-- [ ] Light, Dark and System themes verified with persistent selection.
-- [ ] English localisation verified.
+- [x] Light/Dark headless screenshots render and theme selection persists in settings.
+- [x] English localisation covered by translation-coverage tests and `main-en.png`.
+- [ ] System theme and native Windows chrome verified on a real Windows machine.
 
 ### Reliability, performance and security criteria
 
 - [x] PNG round-trips and corrupt-file handling pass.
 - [x] History budget is enforced.
-- [ ] Startup, shutdown and settings persistence verified at RC.
+- [x] Settings store, tool presets and colour persistence covered by automated tests.
+- [ ] Startup, shutdown and settings persistence verified on real Windows at RC.
 
 ### Platform and release criteria
 
 - [x] Windows x64 framework-dependent publish is produced and inspected.
-- [ ] The package launches on a real Windows 11 machine.
-- [ ] RC and RTM package scopes selected by the owner.
+- [x] Windows x64 self-contained publish is produced and inspected.
+- [x] RC package set prepared: `Releases/Paintly-RC-261230017/` with `windows-x64-fd` and `windows-x64-sc`.
+- [ ] Both RC packages launch on a real Windows 11 machine.
+- [ ] RTM targets and installer formats selected by the owner.
 
 ## 14. Known issues, assumptions and open decisions
 
 | Item | Type | Impact | Proposed default or resolution | Owner decision |
 |---|---|---|---|---|
-| Physical pen/touch not verified | Known issue | Cannot claim hardware behaviour | Test on Surface Go 2 before RC | Pending |
-| No settings persistence | Known issue | Tool choices reset on restart | Implement in stage 8 | Pending |
-| Polish-only UI | Known issue | Standard requires PL/EN | Implement English localisation in stage 8 | Pending |
-| Dark-only default | Known issue | Standard requires Light/Dark/System | Add System mode and persistence in stage 8 | Pending |
-| No About dialog | Known issue | Standard requires version/build display | Add in stage 8 | Pending |
+| Physical pen/touch not verified | Known issue | Cannot claim hardware behaviour | Test on Surface Go 2 before RTM | Pending |
+| Native Windows RC launch not verified in the build container | Known issue | Linux-built packages cannot be executed here | Owner runs both RC variants on Windows 11 and reports the result | Pending |
+| No installer, signing or auto-update | Known issue | Packages are unsigned portable folders | Decide at RTM; installer requires Windows tooling or CI | Pending |
 | Window and chrome proportions differ from baseline | Approved deviation | Larger canvas workspace; compact 36 DIP title/footer bars, 48 DIP compact rails and shared 16 DIP icon scale | Keep and document | Approved |
 | Flat package root | Approved deviation | .NET host probing requires it | Keep DLLs beside EXE | Approved |
 | Shortcut inside package | Project convention | Convenience on Windows | Keep `Paintly.lnk` beside `Paintly.exe` | Approved |
@@ -363,6 +366,6 @@ Do not invent URLs or clickable destinations.
   - The automated suite is one console project (`tests/Paintly.Tests`) that runs headless UI checks in an isolated process instead of two separate test projects.
   - The default theme is Dark while the compliance stage is pending.
 - **Explicitly prohibited behaviour:** Cloud upload, telemetry, accounts, moving runtime DLLs into `lib/` without a tested probing configuration, publishing packages to GitHub Releases without approval.
-- **Owner-approved technical choices:** C#/.NET 10/Avalonia/SkiaSharp; Windows x64; framework-dependent development packages; development-stage package is a folder, not a ZIP.
+- **Owner-approved technical choices:** C#/.NET 10/Avalonia/SkiaSharp; Windows x64; framework-dependent development packages; RC package set includes framework-dependent and self-contained folders in `Releases/Paintly-RC-<BuildID>/`; development-stage package is a folder, not a ZIP.
 - **Approval required before:** RTM packaging, installers, licence selection, public repository changes, destructive repository migrations.
 - **Other project-specific instructions:** Keep `docs/STATUS.md` as the running status log and `docs/RELEASE-CHECKS.md` as the validation record. Regenerate headless screenshots whenever the appearance changes.

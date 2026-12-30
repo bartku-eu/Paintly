@@ -9,7 +9,7 @@
     <Version>1.0.0</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>1.0.0.0</FileVersion>
-    <Phase Condition="'$(Phase)' == ''">Beta</Phase>
+    <Phase Condition="'$(Phase)' == ''">RC</Phase>
     <InformationalVersion Condition="'$(BuildId)' != ''">$(Phase) Build $(BuildId)</InformationalVersion>
     <Product>Paintly</Product>
     <Description>Lokalny edytor obrazów — pędzle, figury, dotyk i rysik.</Description>

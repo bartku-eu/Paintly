@@ -2,7 +2,7 @@
 param(
     [switch]$SkipChecks,
     [switch]$Publish,
-    [string]$Phase = 'Beta',
+    [string]$Phase = 'RC',
     [int]$Keep = 3
 )
 
@@ -69,8 +69,9 @@ try {
         $exe = Join-Path $buildFolder "$paintlyAssembly.exe"
         $reader = [IO.BinaryReader]::new([IO.File]::OpenRead($exe))
         try { $reader.BaseStream.Position = 0x3c; $reader.BaseStream.Position = $reader.ReadInt32(); if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) { throw 'EXE nie jest aplikacją Windows x64.' } } finally { $reader.Dispose() }
-        $instructions = [IO.File]::ReadAllText((Join-Path $paintlyRepo 'tools/packaging/START.txt')).Replace('{{APP_NAME}}', $paintlyName).Replace('{{VERSION}}', "$Phase Build $buildId").Replace('{{EXE}}', "$paintlyAssembly.exe").Replace('{{RUNTIME_VERSION}}', $framework.version)
-        [IO.File]::WriteAllText((Join-Path $buildFolder 'START.txt'), $instructions, [Text.UTF8Encoding]::new($true))
+        . (Join-Path $paintlyRepo 'tools/packaging/Write-StartInfo.ps1')
+        $runtimeNote = "Paczka jest framework-dependent i wymaga zainstalowanego .NET Runtime 10.0 x64 (Microsoft.NETCore.App, minimum $($framework.version) lub zgodna aktualizacja 10.0.x). Do uruchamiania nie jest potrzebny SDK."
+        Write-StartInfo -TemplatePath (Join-Path $paintlyRepo 'tools/packaging/START.txt') -Destination (Join-Path $buildFolder 'START.txt') -AppName $paintlyName -Version "$Phase Build $buildId" -ExeName "$paintlyAssembly.exe" -Phase $Phase -DeploymentMode 'framework-dependent' -RuntimeRequirement $runtimeNote -WindowsHost $IsWindows
         Copy-Item -LiteralPath (Join-Path $paintlyRepo 'tools/packaging/THIRD-PARTY-NOTICES.txt') -Destination (Join-Path $buildFolder 'THIRD-PARTY-NOTICES.txt')
         Copy-Item -LiteralPath (Join-Path $paintlyRepo 'tools/packaging/licenses') -Destination (Join-Path $buildFolder 'licenses') -Recurse
         if ($IsWindows) {
