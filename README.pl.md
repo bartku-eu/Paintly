@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230031</strong> · Windows x64 · framework-dependent test package
+  Status: <strong>RC</strong> · Build <strong>261230033</strong> · Windows x64 · framework-dependent test package
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 
 ## Testowy build RC
 
-Build `261230031` to aktualny testowy build kandydata wydania (RC) dla Windows x64. Jego framework-dependent paczka testowa znajduje się w `artifacts/Paintly-RC-261230031/` (folder nie jest commitowany do Git). Wymaga zainstalowanego .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x).
+Build `261230033` to aktualny testowy build kandydata wydania (RC) dla Windows x64. Jego framework-dependent paczka testowa znajduje się w `artifacts/Paintly-RC-261230033/` (folder nie jest commitowany do Git). Wymaga zainstalowanego .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x).
 
 Zachowaj cały folder paczki razem z `assets/` i `licenses/`, a następnie uruchom `Paintly.exe`. Paczki przygotowane na Linux nie zawierają skrótu `Paintly.lnk`; na Windows można utworzyć skrót ręcznie. Kompilacja i testy automatyczne przebiegły na Linux. Uruchomienie natywnego EXE na Windows, skalowanie ekranu, rzeczywiste zachowanie rysika i dotyku oraz próby na Surface Go 2 nadal wymagają weryfikacji właściciela.
 
@@ -59,7 +59,7 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Grafika | SkiaSharp 3.119.4 |
 | Platforma | Windows x64 (Surface Go 2 przy skalowaniu 150%) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230031` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230033` |
 
 ## Budowanie i testy
 

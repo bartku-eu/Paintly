@@ -70,14 +70,11 @@
     <local:SlimSlider Width="32" Height="92" Minimum="0" Maximum="255" Value="{Binding Tolerance, Mode=TwoWay}" ToolTip.Tip="{loc:L Tolerancja różdżki}" AutomationProperties.Name="{loc:L Tolerancja różdżki}"/>
    </StackPanel>
    <ToggleButton Classes="slimToggle" IsVisible="{Binding IsWandTool}" Width="36" Height="36" IsChecked="{Binding WandContiguous}" ToolTip.Tip="{loc:L Tylko przyległe obszary (różdżka)}" AutomationProperties.Name="{loc:L Tylko przyległe piksele}">
-    <StackPanel Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-     <Viewbox Width="14" Height="14" HorizontalAlignment="Center">
-      <Canvas Width="24" Height="24">
-       <Path Classes="glyph" Width="24" Height="24" Stretch="None" StrokeThickness="2.1" Data="M4,4 L11,4 L11,11 L4,11 Z M11,4 L20,4 L20,11 L11,11 Z M11,11 L20,11 L20,20 L11,20 Z M4,15 L8,15 L8,20 L4,20 Z"/>
-      </Canvas>
-     </Viewbox>
-     <TextBlock Text="{loc:L Przyległe}" FontSize="7" HorizontalAlignment="Center" MaxWidth="36" TextTrimming="CharacterEllipsis"/>
-    </StackPanel>
+    <Viewbox Width="16" Height="16" HorizontalAlignment="Center">
+     <Canvas Width="24" Height="24">
+      <Path Classes="glyph" Width="24" Height="24" Stretch="None" StrokeThickness="2.2" Data="M3,3 L21,3 L21,21 L12,21 L12,12 L3,12 Z M12,3 L12,12 M12,12 L21,12"/>
+     </Canvas>
+    </Viewbox>
    </ToggleButton>
 
    <StackPanel IsVisible="{Binding ShowsTextStyle}" Spacing="3" HorizontalAlignment="Center">

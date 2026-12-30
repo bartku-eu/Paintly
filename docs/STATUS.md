@@ -4,27 +4,27 @@ Aktualizacja 30.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **RC**. Aktualny lokalny **Build ID: 261230031** (`RC · Build 261230031`); wersje `0.x` nie są używane przed RTM. Domyślna faza w `Paintly.csproj`, `tools/Build.ps1` i `tools/Publish-Windows.ps1` to `RC`; Build ID jest przydzielany przez `build-state.json`.
+Projekt jest w fazie **RC**. Aktualny lokalny **Build ID: 261230033** (`RC · Build 261230033`); wersje `0.x` nie są używane przed RTM. Domyślna faza w `Paintly.csproj`, `tools/Build.ps1` i `tools/Publish-Windows.ps1` to `RC`; Build ID jest przydzielany przez `build-state.json`.
 
 - dokumenty standardu w katalogu głównym: `AGENTS.md`, `Project.md`, `Release.md`, `Structure.md`, `Github.md`, `Design.md`, `Environment.md`, `profiles/avalonia.md`;
 - assety w `assets/` (`icons/paintly.ico`, `images/logo.png`, `icon.png` dla OpenCode);
 - skrypty i materiały pakowania w `tools/` (`Build.ps1`, `Publish-Windows.ps1`, `Publish-RC.ps1`, `packaging/START.txt` z obsługą wariantów i `packaging/Write-StartInfo.ps1`);
 - testy w `tests/Paintly.Tests`;
-- aktualna paczka testowa w `artifacts/Paintly-RC-261230031/` (framework-dependent); w `artifacts/` pozostają `261230031`, `261230028` i `261230026` (aktualna plus dwie poprzednie). Nie jest to wydanie;
+- aktualna paczka testowa w `artifacts/Paintly-RC-261230033/` (framework-dependent); w `artifacts/` pozostają `261230033`, `261230032` i `261230031` (aktualna plus dwie poprzednie). Nie jest to wydanie;
 - `Releases/` jest zarezerwowane dla finalnych paczek gotowych do publikacji i **nie jest aktualizowane ani używane w rutynowej pracy** bez wyraźnego zlecenia; ostatnie pozostawione tam foldery (`261230026`, `261230025`, `261230020`) nie są bieżącym buildem;
 - EXE, biblioteki i pliki runtime w katalogu głównym paczki, branding w `assets/`, instrukcja, notices i licencje obok; skrót `Paintly.lnk` powstaje na Windows, na Linux jest pomijany i opisany w `START.txt`.
 
 Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 i §15.
 
-## Weryfikacja RC — Build 261230031
+## Weryfikacja RC — Build 261230033
 
 - `tools/Build.ps1 -Publish`: kompilacja Release **0 błędów, 0 ostrzeżeń**; pełny zestaw testów, w tym izolowany proces UI: `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
-- `artifacts/Paintly-RC-261230031`: framework-dependent, 45 plików, 27,9 MB; `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, `SkiaSharp.dll`, `libSkiaSharp.dll`, `assets/`, `START.txt`, `THIRD-PARTY-NOTICES.txt` i `licenses/`; wymaga .NET Runtime 10.0 x64.
+- `artifacts/Paintly-RC-261230033`: framework-dependent, 45 plików, 27,9 MB; `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, `SkiaSharp.dll`, `libSkiaSharp.dll`, `assets/`, `START.txt`, `THIRD-PARTY-NOTICES.txt` i `licenses/`; wymaga .NET Runtime 10.0 x64.
 - Panel „O programie” według `Design.md` §5.7: karta dwupanelowa z separatorem, osobne pola Wersja/Build z `AppInfo`, układ szeroki/wąski (<560 DIP), aktywne linki **Strona internetowa** i **GitHub**, nieaktywne sloty **Facebook**/**X** z `wkrótce`/`Coming soon`, copyright `© rok BARTKU.EU` i informacja o licencjach pod kartą. Jedynym przyciskiem zamykania jest X w belce tytułu — usunięto zbędny przycisk „Zamknij” w stopce. Wysokość dialogu dopasowano do treści (`760 × 440`), bez pustego pasa na dole i bez paska przewijania w układzie szerokim.
 - Dialog „Niezapisane zmiany” dopasowany do treści (`440 × 206`, dolny margines 16 DIP) — usunięto pusty pas pod przyciskami.
 - Podczas dialogu zamykania `RequestCloseAsync` nie przełącza już komend w stan `busy` (transient), a pięć dolnych akcji paska narzędzi (`railUtility`) nie dostaje ramki ani wyszarzenia, gdy jest chwilowo wyłączone; pasek wygląda stabilnie także pod modalem.
-- W różdżce w prawym pasku slim przełącznik „tylko przyległe” ma czytelny opis **Przyległe** pod ikoną (PL/EN `Contig.`), zamiast samej niejasnej ikony.
-- Odświeżone zrzuty headless w `docs/screenshots/` (`about.png`, `about-dark.png`, `about-narrow.png` i `slim-wand.png` pokazują `Build 261230031`); zaktualizowane README, `Project.md`, `docs/SCREENSHOTS.md` i `docs/RELEASE-CHECKS.md`.
+- W różdżce w prawym pasku slim przełącznik „tylko przyległe” ma samą czytelną ikonę połączonych pól (bez ściśniętego podpisu), a na niebieskim tle zaznaczenia ikona zmienia kolor na biały — tak jak ikony wybranych narzędzi w lewym pasku. Dotyczy to wszystkich zaznaczonych przełączników `slimToggle`.
+- Odświeżone zrzuty headless w `docs/screenshots/` (`about.png`, `about-dark.png`, `about-narrow.png` i `slim-wand.png` pokazują `Build 261230033`); zaktualizowane README, `Project.md`, `docs/SCREENSHOTS.md` i `docs/RELEASE-CHECKS.md`.
 - **Nie zweryfikowano na fizycznym Windows:** uruchomienia EXE, natywnej ramki, skali DPI, rysika, dotyku ani odrzucania dłoni. Brak instalatora, podpisu cyfrowego i auto-update.
 
 ## Otwarte punkty przed RTM

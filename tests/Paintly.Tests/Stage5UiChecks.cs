@@ -318,9 +318,13 @@ static class Stage5UiChecks
                 "move slim rail shows only the transparent-background toggle");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Różdżka"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             var contiguousToggle = VisibleToggle("Tylko przyległe piksele");
-            Check(VisibleSliders().Length==1 && VisibleSliders()[0].Maximum==255 && contiguousToggle is not null &&
-                contiguousToggle.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == "Przyległe"),
-                "magic wand slim rail shows tolerance and a labelled contiguity toggle");
+            contiguousToggle!.IsChecked = true; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            var contiguousIcon = contiguousToggle.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First();
+            var contiguousStroke = contiguousIcon.Stroke as Avalonia.Media.ISolidColorBrush;
+            Check(VisibleSliders().Length==1 && VisibleSliders()[0].Maximum==255 &&
+                !contiguousToggle.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible) &&
+                contiguousStroke is not null && contiguousStroke.Color == Avalonia.Media.Colors.White,
+                "magic wand slim rail shows tolerance and a clean contiguity icon that turns white when checked");
             var wandPath=layoutModel.Tools.Single(t=>t.Name=="Różdżka").Path;
             var wandButton=main.GetVisualDescendants().OfType<Button>().First(b=>b.GetType().Name=="HoldToolButton" && Equals(b.Tag,"Różdżka"));
             var wandIcon=wandButton.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First();

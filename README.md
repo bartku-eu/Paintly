@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230031</strong> · Windows x64 · framework-dependent test package
+  Status: <strong>RC</strong> · Build <strong>261230033</strong> · Windows x64 · framework-dependent test package
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 
 ## Release candidate test build
 
-Build `261230031` is the current Windows x64 release-candidate test build. Its framework-dependent test package is in `artifacts/Paintly-RC-261230031/` (not committed to Git). It requires .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 or a compatible 10.0.x update).
+Build `261230033` is the current Windows x64 release-candidate test build. Its framework-dependent test package is in `artifacts/Paintly-RC-261230033/` (not committed to Git). It requires .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 or a compatible 10.0.x update).
 
 Keep the entire package folder together with `assets/` and `licenses/`, then run `Paintly.exe`. Packages prepared on Linux do not include the `Paintly.lnk` shortcut; create a shortcut on Windows if desired. Builds and automated checks ran on Linux. Native Windows launch, display scaling, real pen/touch behaviour and the Surface Go 2 checks remain owner verification.
 
@@ -59,7 +59,7 @@ Headless renders of the real Avalonia controls (without the native window frame)
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Graphics | SkiaSharp 3.119.4 |
 | Platform | Windows x64 (Surface Go 2 at 150% scaling) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230031` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230033` |
 
 ## Build and tests
 

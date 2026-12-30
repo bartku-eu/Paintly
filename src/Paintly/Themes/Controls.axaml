@@ -120,6 +120,7 @@
   <Style Selector="ToggleButton.slimToggle:checked">
     <Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
   </Style>
+  <Style Selector="ToggleButton.slimToggle:checked Path.glyph"><Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}"/></Style>
   <Style Selector="ToggleButton.slimToggle:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
   </Style>
