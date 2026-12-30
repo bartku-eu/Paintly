@@ -30,14 +30,15 @@ public static class ToolPickers
     public static Control Shapes(MainViewModel vm, Action? close=null, bool flyout=false)
     {
         int columns=flyout?5:4;
-        double tileWidth=flyout?52:42, tileHeight=flyout?60:42, margin=flyout?2:0.5, iconSize=flyout?22:20, fontSize=flyout?10:8.5;
+        double tileWidth=flyout?46:42, tileHeight=flyout?46:42, margin=flyout?2:0.5, iconSize=flyout?22:20;
         var wrap=new WrapPanel { Orientation=Orientation.Horizontal, Width=columns*(tileWidth+margin*2) };
         for(int i=0;i<vm.Shapes.Length;i++)
         {
             int index=i; var button=new Button { Width=tileWidth,Height=tileHeight,Padding=new Thickness(0),Margin=new Thickness(margin) };
+            // Icons only: the shape name stays available as tooltip and accessible name.
             ToolTip.SetTip(button,Localizer.T(vm.Shapes[i])); AutomationProperties.SetName(button,Localizer.T(vm.Shapes[i]));
             button.Classes.Set("chosen",vm.ShapeIndex==i);
-            button.Content=new StackPanel { Spacing=flyout?4:3,HorizontalAlignment=HorizontalAlignment.Center,Children={Icon(ShapePaths[i],button,iconSize),new TextBlock { Text=vm.Shapes[i] switch { "Zaokrąglony prostokąt"=>Localizer.T("Zaokr."),"Prostokąt"=>Localizer.T("Prostok."),"Wielokąt"=>Localizer.T("Wielok."),"Sześciokąt"=>Localizer.T("6-kąt"),"Pięciokąt"=>Localizer.T("5-kąt"),"Błyskawica"=>Localizer.T("Piorun"),var name=>Localizer.T(name) }, FontSize=fontSize,HorizontalAlignment=HorizontalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=tileWidth-4 } } };
+            button.Content=Icon(ShapePaths[i],button,iconSize);
             button.Click+=(_,_)=>{ vm.ShapeIndex=index; vm.SelectedTool=vm.Tools.First(t=>t.Name=="Figury"); close?.Invoke(); };
             wrap.Children.Add(button);
         }

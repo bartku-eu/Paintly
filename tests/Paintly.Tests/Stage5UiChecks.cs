@@ -499,6 +499,22 @@ static class Stage5UiChecks
             }
             finally { flyoutHost.Close(); }
 
+            var shapeHost = new Window { Width = 360, Height = 420, Content = ToolPickers.Shapes(layoutModel, null, true) };
+            shapeHost.Show(); shapeHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            try
+            {
+                var shapeTiles = shapeHost.GetVisualDescendants().OfType<Button>().ToArray();
+                Check(shapeTiles.Length == layoutModel.Shapes.Length, "shape picker shows every shape as a tile");
+                Check(shapeTiles.All(b => !b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && !string.IsNullOrWhiteSpace(t.Text))),
+                    "shape picker tiles show icons only without shape name labels");
+                Check(shapeTiles.All(b => ToolTip.GetTip(b) is string tip && !string.IsNullOrWhiteSpace(tip) && !string.IsNullOrWhiteSpace(AutomationProperties.GetName(b))),
+                    "shape picker keeps shape names in tooltips and accessible names");
+                Check(shapeTiles.All(b => Math.Abs(b.Bounds.Width-46)<.1 && Math.Abs(b.Bounds.Height-46)<.1 &&
+                    b.GetVisualDescendants().OfType<Grid>().Any(g => g.Classes.Contains("iconBox") && Math.Abs(g.Bounds.Width-22)<.1)),
+                    "shape picker tiles are square 46 DIP icon-only buttons with 22 DIP glyphs");
+            }
+            finally { shapeHost.Close(); }
+
             var holdType = typeof(Paintly.Views.ToolPickers).Assembly.GetType("Paintly.Views.HoldToolButton")!;
             var holdField = holdType.GetField("Hold")!;
             var completeHold = holdType.GetMethod("CompleteHold", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;

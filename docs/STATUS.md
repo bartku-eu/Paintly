@@ -4,7 +4,7 @@ Aktualizacja z 30.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261230010** (`Beta · Build 261230010`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261230012** (`Beta · Build 261230012`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261230010/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261230012/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -120,4 +120,10 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 - Lewy pasek: wewnętrzna kolumna 36 DIP, przyciski narzędzi i akcji obrazu **36 × 36 DIP** (aktywny kafel 34 × 34 DIP z wcięciem). Prawy pasek: przyciski i przełączniki **36 × 36 DIP**, pionowe suwaki **32 DIP** szerokości. Ikony pozostały w skali **16 DIP**, a stopka i belka tytułu nadal mają **36 DIP**.
 - Zaktualizowano testy UI (szerokości 48/36, padding 5, przyciski 36 × 36, suwak 32, kafel 34) oraz `Project.md`, `README*`, `docs/SCREENSHOTS.md` i zrzuty headless.
 - Build 261230010: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty (m.in. `main-slim`, `main-compact-slim`, `slim-wand`).
+
+## Siatka kształtów tylko z ikonami (30.12.2026, Beta · Build 261230012)
+
+- Z okna wyboru kształtu (przytrzymanie narzędzia Figury) usunięto podpisy nazw pod ikonami. Kafelki są teraz kwadratowe **46 × 46 DIP** z ikoną **22 DIP**; nagłówek „Figura” i licznik kształtów zostały, a nazwa każdego kształtu jest nadal dostępna w tooltipie i nazwie dostępności (`AutomationProperties.Name`).
+- Zaktualizowano testy UI (17 ikonowych kafelków, brak widocznych podpisów, tooltipy i nazwy dostępności, kwadrat 46 DIP z glifem 22 DIP), `Project.md`, `docs/SCREENSHOTS.md` oraz zrzuty `shapes-flyout.png` i `slim-shapes-flyout.png`.
+- Build 261230012: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless.
 

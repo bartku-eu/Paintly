@@ -197,7 +197,7 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 ### 5.4 Dialogs, menus and overlays
 
 - Custom chrome dialogs share the `ChromeDialog` header and logo.
-- Brush and shape groups open a 3×3 picker on long press or keyboard activation.
+- Brush and shape groups open pickers on long press or keyboard activation. The shape picker uses square icon-only tiles; each shape name stays available as a tooltip and accessible name.
 - The application menu contains file, edit, view, theme and fullscreen entries.
 - Confirmation, validation and dismissal rules are implemented in the owning dialog.
 

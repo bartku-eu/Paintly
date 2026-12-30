@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261230010)
+# Zrzuty ekranu Paintly — Beta (Build 261230012)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -35,6 +35,8 @@ Suwaki pionowe działają myszą, rysikiem, palcem, kółkiem i klawiaturą. Iko
 Figury: Rozmiar, Krycie i przełącznik wypełnienia. Wybór kształtu pozostał wyłącznie w menu przytrzymania narzędzia Figury na lewym pasku — prawy panel go nie powiela.
 
 ![Siatka kształtów otwierana z lewego paska](screenshots/slim-shapes-flyout.png)
+
+Siatka kształtów pokazuje wyłącznie ikony na kwadratowych kafelkach 46 × 46 DIP (ikona 22 DIP); nazwa kształtu jest dostępna w tooltipie i nazwie dostępności, a wybrany kafelek ma akcentowe tło.
 
 ![Slim pasek tekstu z flyoutem czcionki](screenshots/slim-text.png)
 
