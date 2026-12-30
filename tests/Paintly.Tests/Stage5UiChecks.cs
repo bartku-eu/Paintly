@@ -612,25 +612,107 @@ static class Stage5UiChecks
         finally { main.Close(); Pump(layoutModel); }
 
         var aboutView = new AboutView();
-        var aboutHost = new Window { Width = 420, Height = 620, Content = aboutView };
+        var aboutHost = new Window { Width = 760, Height = 520, Content = aboutView };
         aboutHost.Show(); aboutHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         try
         {
-            var aboutTexts = aboutView.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
+            var versionLabel = aboutView.FindControl<TextBlock>("VersionLabel")!;
+            var versionText = aboutView.FindControl<TextBlock>("VersionText")!;
+            var buildLabel = aboutView.FindControl<TextBlock>("BuildLabel")!;
+            var buildText = aboutView.FindControl<TextBlock>("BuildText")!;
             var websiteButton = aboutView.FindControl<Button>("WebsiteButton")!;
             var githubButton = aboutView.FindControl<Button>("GitHubButton")!;
-            Check(aboutTexts.Contains("BARTKU.EU") && !aboutTexts.Any(t => t.Contains("BARTKU DEV STUDIO", StringComparison.OrdinalIgnoreCase)),
-                "About shows developer BARTKU.EU and does not use the retired BARTKU DEV STUDIO name");
-            Check(websiteButton.IsEnabled && githubButton.IsEnabled &&
+            var facebookSlot = aboutView.FindControl<Border>("FacebookSlot")!;
+            var xSlot = aboutView.FindControl<Border>("XSlot")!;
+            var copyright = aboutView.FindControl<TextBlock>("CopyrightText")!;
+            var panes = aboutView.FindControl<Grid>("PanesGrid")!;
+            var separator = aboutView.FindControl<Border>("PaneSeparator")!;
+            var appPane = aboutView.FindControl<StackPanel>("AppPane")!;
+            var creatorPane = aboutView.FindControl<Grid>("CreatorPane")!;
+            var logo = aboutView.FindControl<Image>("Logo")!;
+            var description = aboutView.FindControl<TextBlock>("DescriptionText")!;
+            var texts = aboutView.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
+            var facebookTexts = facebookSlot.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
+            var xTexts = xSlot.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
+
+            Check(versionLabel.Text == "Wersja" && buildLabel.Text == "Build" &&
+                versionText.Text == AppInfo.Phase && buildText.Text == AppInfo.BuildId &&
+                versionText.Text != $"Build {AppInfo.BuildId}" && !string.IsNullOrWhiteSpace(AppInfo.BuildId),
+                "About shows separate Version and Build fields from AppInfo metadata");
+            Check(websiteButton.IsEnabled && githubButton.IsEnabled && websiteButton.Focusable && githubButton.Focusable &&
                 ToolTip.GetTip(websiteButton) as string == "https://bartku.eu" &&
                 ToolTip.GetTip(githubButton) as string == "https://github.bartku.eu" &&
-                websiteButton.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "bartku.eu") &&
-                githubButton.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "github.bartku.eu"),
-                "About exposes clickable website bartku.eu and GitHub github.bartku.eu links");
-            var disabledAboutButtons = aboutView.GetVisualDescendants().OfType<Button>().Where(b => !b.IsEnabled)
-                .Select(b => b.Content as string).ToArray();
-            Check(new[] { "Facebook", "Instagram", "Wesprzyj projekt" }.All(label => disabledAboutButtons.Contains(label)),
-                "other social and support links remain disabled placeholders in About");
+                AutomationProperties.GetName(websiteButton) == "Strona internetowa — bartku.eu" &&
+                AutomationProperties.GetName(githubButton) == "GitHub — github.bartku.eu" &&
+                websiteButton.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Strona internetowa") &&
+                githubButton.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "GitHub") &&
+                websiteButton.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Count() >= 2 &&
+                githubButton.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Any(),
+                "About exposes active website and GitHub links with icons, tooltips and accessible names");
+            Check(aboutView.GetVisualDescendants().OfType<Button>().All(b => b.IsEnabled) &&
+                aboutView.GetVisualDescendants().OfType<Button>().Count() == 2,
+                "About has only two active link buttons and no old disabled placeholder buttons");
+            Check(facebookTexts.SequenceEqual(new[] { "Facebook", "wkrótce" }) &&
+                xTexts.SequenceEqual(new[] { "X", "wkrótce" }) &&
+                (ToolTip.GetTip(facebookSlot) as string ?? "").Contains("Wkrótce", StringComparison.Ordinal) &&
+                (ToolTip.GetTip(xSlot) as string ?? "").Contains("Wkrótce", StringComparison.Ordinal) &&
+                AutomationProperties.GetName(facebookSlot) == "Facebook — wkrótce" &&
+                AutomationProperties.GetName(xSlot) == "X — wkrótce",
+                "Facebook and X render as inactive soon slots without invented URLs");
+            Check(texts.Contains("BARTKU.EU") && texts.Contains("Twórca") &&
+                copyright.Text == $"© {DateTime.Now.Year} BARTKU.EU" &&
+                texts.Any(t => t.Contains("THIRD-PARTY-NOTICES.txt", StringComparison.Ordinal)) &&
+                !texts.Any(t => t.Contains("BARTKU DEV STUDIO", StringComparison.OrdinalIgnoreCase) ||
+                    t.Contains("Instagram", StringComparison.OrdinalIgnoreCase) ||
+                    t.Contains("Wesprzyj", StringComparison.OrdinalIgnoreCase) ||
+                    t.Contains("brak adresu", StringComparison.OrdinalIgnoreCase) ||
+                    t.Contains("No address yet", StringComparison.OrdinalIgnoreCase) ||
+                    t.Contains("Autor i kontakt", StringComparison.OrdinalIgnoreCase) ||
+                    t.Contains("Pozostałe social media", StringComparison.OrdinalIgnoreCase)),
+                "About shows creator, current-year copyright, licences and no retired placeholders");
+            Check(panes.ColumnDefinitions.Count == 3 && panes.RowDefinitions.Count == 1 &&
+                Grid.GetColumn(appPane) == 0 && Grid.GetColumn(separator) == 1 && Grid.GetColumn(creatorPane) == 2 &&
+                Math.Abs(separator.Bounds.Width - 1) < .1 && separator.Bounds.Height > 0 &&
+                Math.Abs(logo.Width - 56) < .1 && appPane.Margin == new Thickness(24, 20) &&
+                appPane.TranslatePoint(default, aboutView)!.Value.X < creatorPane.TranslatePoint(default, aboutView)!.Value.X,
+                "wide About layout uses two panes, a 1 DIP vertical separator, 56 DIP logo and 24/20 padding");
+
+            try
+            {
+                Localizer.SetLanguage("en");
+                aboutHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+                Check(versionLabel.Text == "Version" && buildLabel.Text == "Build", "English About labels are applied");
+                Check(aboutView.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Creator") &&
+                    aboutView.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Website") &&
+                    facebookSlot.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Coming soon") &&
+                    xSlot.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Coming soon") &&
+                    AutomationProperties.GetName(websiteButton) == "Website — bartku.eu" &&
+                    AutomationProperties.GetName(facebookSlot) == "Facebook — coming soon",
+                    "English About text, soon slots and accessible names are localized");
+            }
+            finally
+            {
+                Localizer.SetLanguage("pl");
+                aboutHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            }
+
+            aboutHost.Width = 420; aboutHost.Height = 680;
+            aboutHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(panes.ColumnDefinitions.Count == 1 && panes.RowDefinitions.Count == 3 &&
+                Grid.GetRow(appPane) == 0 && Grid.GetRow(separator) == 1 && Grid.GetRow(creatorPane) == 2 &&
+                Math.Abs(separator.Bounds.Height - 1) < .1 && separator.Bounds.Width > 0 &&
+                Math.Abs(logo.Width - 48) < .1 && appPane.Margin == new Thickness(16) &&
+                appPane.TranslatePoint(default, aboutView)!.Value.Y < creatorPane.TranslatePoint(default, aboutView)!.Value.Y,
+                "narrow About layout stacks panes vertically with a 1 DIP horizontal separator and 48 DIP logo");
+
+            foreach (var textBlock in aboutView.GetVisualDescendants().OfType<TextBlock>()) textBlock.FontSize *= 1.5;
+            aboutHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            var rightEdge = aboutView.GetVisualDescendants().OfType<TextBlock>()
+                .Select(t => t.TranslatePoint(new Point(t.Bounds.Width, 0), aboutView)?.X ?? 0).DefaultIfEmpty(0).Max();
+            var scroll = aboutView.GetVisualDescendants().OfType<ScrollViewer>().First();
+            Check(rightEdge <= aboutView.Bounds.Width + 1 && description.TextWrapping == Avalonia.Media.TextWrapping.Wrap &&
+                scroll.Extent.Height >= scroll.Viewport.Height,
+                "About wraps text without horizontal clipping at a simulated 150% text scale");
         }
         finally { aboutHost.Close(); }
 

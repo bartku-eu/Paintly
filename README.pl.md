@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230020</strong> · Windows x64 · framework-dependent + self-contained
+  Status: <strong>RC</strong> · Build <strong>261230025</strong> · Windows x64 · framework-dependent + self-contained
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 
 ## Kandydat RC
 
-Build `261230020` to kandydat wydania (RC) dla Windows x64. Dwa warianty paczki są przygotowane lokalnie w `Releases/Paintly-RC-261230020/` (folder nie jest commitowany do Git i nie jest wydaniem GitHub Releases):
+Build `261230025` to kandydat wydania (RC) dla Windows x64. Dwa warianty paczki są przygotowane lokalnie w `Releases/Paintly-RC-261230025/` (folder nie jest commitowany do Git i nie jest wydaniem GitHub Releases):
 
 | Folder | Wymagania środowiska |
 | --- | --- |
@@ -41,13 +41,17 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 | :---: | :---: |
 | ![Układ kompaktowy](docs/screenshots/main-compact.png) | ![Okno ustawień](docs/screenshots/settings-popup.png) |
 
+| O programie — jasny | O programie — ciemny |
+| :---: | :---: |
+| ![Panel O programie w jasnym motywie](docs/screenshots/about.png) | ![Panel O programie w ciemnym motywie](docs/screenshots/about-dark.png) |
+
 ## Funkcje
 
 - **Malowanie:** rodzina pędzli z rozmiarem, kryciem i stabilizacją; wiadro z tolerancją; magiczna różdżka; pipeta z kolorem pomocniczym pod prawym przyciskiem; kształty; edytowalny tekst; gumka; złoty i tęczowy styl malowania.
 - **Zaznaczenia i schowek:** zaznaczenie prostokątne i lasso, przesuwanie z trybem przezroczystego tła, kadrowanie, obrót, odbicie, skalowanie, kopiowanie, wycinanie, wklejanie, cofanie i ponawianie z ograniczoną historią.
 - **Tekst:** edytowalne pola tekstowe z przerywaną ramką i uchwytami, zawijanie, czcionka, rozmiar, pogrubienie, kursywa, krycie i kolor.
 - **Obrazy:** otwieranie i zapis PNG z przezroczystością, JPEG i BMP na białym tle oraz WebP; zapis atomowy zachowuje stan niezapisanych zmian przy błędzie.
-- **Interfejs:** lokalizacja PL/EN, motyw Dark/Light/System, trwałe ustawienia i presety narzędzi w `%LOCALAPPDATA%\Paintly\settings.json`, własne i ostatnie kolory, paleta z HEX, okno „O programie” z fazą i Build ID, belki tytułu i stopki po 36 DIP, nazwa dokumentu z kropką niezapisanych zmian w belce tytułu, kompaktowe paski slim 48 DIP, ukrywany prawy panel ustawień i skróty klawiszowe.
+- **Interfejs:** lokalizacja PL/EN, motyw Dark/Light/System, trwałe ustawienia i presety narzędzi w `%LOCALAPPDATA%\Paintly\settings.json`, własne i ostatnie kolory, paleta z HEX, dwupanelowe okno „O programie” z osobnymi polami Wersja i Build, aktywnymi linkami Strona internetowa/GitHub, nieaktywnymi slotami Facebook/X „wkrótce” i responsywnym układem pionowym, belki tytułu i stopki po 36 DIP, nazwa dokumentu z kropką niezapisanych zmian w belce tytułu, kompaktowe paski slim 48 DIP, ukrywany prawy panel ustawień i skróty klawiszowe.
 - **Wejście:** mysz, nacisk rysika, odrzucanie dłoni, opcjonalne rysowanie palcem oraz dwupalcowe przesuwanie i powiększanie.
 
 ## Technologia
@@ -58,7 +62,7 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Grafika | SkiaSharp 3.119.4 |
 | Platforma | Windows x64 (Surface Go 2 przy skalowaniu 150%) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230020` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230025` |
 
 ## Budowanie i testy
 
@@ -68,7 +72,7 @@ pwsh -NoProfile -File tools/Publish-RC.ps1       # kompilacja + testy + Releases
 dotnet run --project tests/Paintly.Tests -c Release --no-build -- --screenshot
 ```
 
-`Build.ps1` przydziela nowy Build ID `YYMMDDNNN`, zapisuje go w `build-state.json` i zachowuje trzy najnowsze kopie testowe w `artifacts/`. `Publish-RC.ps1` tworzy folder milowy RC dla Windows x64 z wariantami framework-dependent i self-contained. `Releases/` jest zarezerwowane dla zatwierdzonych paczek milowych.
+`Build.ps1` przydziela nowy Build ID `YYMMDDNNN`, zapisuje go w `build-state.json` i zachowuje w `artifacts/` aktualną paczkę testową oraz maksymalnie dwie poprzednie. `Publish-RC.ps1` tworzy folder milowy RC dla Windows x64 z wariantami framework-dependent i self-contained. `artifacts/` służy do paczek testowych, a `Releases/` jest zarezerwowane dla finalnych paczek gotowych do publikacji i również zachowuje tylko aktualną plus maksymalnie dwie poprzednie.
 
 ## Ograniczenia
 

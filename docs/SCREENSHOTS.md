@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — RC (Build 261230020)
+# Zrzuty ekranu Paintly — RC (Build 261230025)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -66,9 +66,13 @@ Kursor (skrót V) nic nie rysuje: kliknięcie pola wznawia edycję, przeciągni�
 
 ## O programie (RC)
 
-![Okno O programie z fazą RC i Build ID](screenshots/about.png)
+![Szeroki panel O programie w jasnym motywie](screenshots/about.png)
 
-Okno pokazuje fazę `RC` i `Build 261230020`, developera **BARTKU.EU**, aktywne linki `bartku.eu` i `github.bartku.eu` oraz nieaktywne placeholdery pozostałych social mediów. Logo i ikona są ładowane z folderu `assets/` paczki.
+![Szeroki panel O programie w ciemnym motywie](screenshots/about-dark.png)
+
+![Wąski panel O programie z układem pionowym](screenshots/about-narrow.png)
+
+Panel używa jednej karty z separatorem: po lewej logo, nazwa, opis oraz osobne pola **Wersja** (`RC`) i **Build** (z `AppInfo`), po prawej twórca **BARTKU.EU**, aktywne linki `bartku.eu` i `github.bartku.eu` oraz nieaktywne sloty **Facebook** i **X** z dopiskiem `wkrótce`. Copyright `© 2026 BARTKU.EU` jest przypięty do dołu panelu twórcy, a informacja o licencjach pozostaje pod kartą. Poniżej 560 DIP panel przechodzi w układ pionowy. Logo i ikona są ładowane z folderu `assets/` paczki.
 
 ## Ustawienia narzędzia
 

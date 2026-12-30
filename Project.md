@@ -215,10 +215,6 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 | Initial window 1240 × 820 and minimum 720 × 560 instead of 1000 × 680 / 640 × 420 | The canvas, tool rail, settings panel and palette need more room | Approved project layout; documented here |
 | Title and footer bars 36 DIP instead of 40 DIP | Compact single-row chrome with 32 DIP controls fits the logo, file commands, undo/redo and window controls without crowding; the footer uses the same geometry | Approved project layout; documented here |
 | Compact slim rails 48 DIP wide with 16 DIP icons and 36 DIP controls | 1 DIP border + 5 DIP padding + 36 DIP content. A middle ground between the earlier 58 DIP panels and the too-narrow 36 DIP attempt. Slim rails show icons, numeric values and tooltips; labels stay in full mode. Touch targets remain slightly below the 44 DIP guideline, so the owner verifies touch on Surface Go 2 | Approved project layout; documented here |
-| Dark theme is the default | Preferred working appearance for painting | Temporary; Light toggle exists, System and persistence are planned |
-| Polish-only UI | All current product copy is Polish | Temporary; English localisation is planned |
-| No About dialog yet | Not implemented | Open gap; planned for the compliance stage |
-| No persistent settings yet | Not implemented | Open gap; planned for the compliance stage |
 
 ## 6. Data, storage and integrations
 
@@ -249,12 +245,15 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 
 ## 8. About and creator information
 
-- **Application version/build display:** About dialog shows the current phase (`RC`) and Build ID from assembly metadata; developer is shown as **BARTKU.EU** (the former working name BARTKU DEV STUDIO is retired and not displayed).
-- **Creator website:** `https://bartku.eu` — displayed as `bartku.eu` and opened in the default browser from About.
-- **GitHub:** `https://github.bartku.eu` — displayed as `github.bartku.eu` and opened in the default browser from About.
-- **Facebook:** Placeholder only; no address supplied, button stays inactive.
-- **Instagram:** Placeholder only; no address supplied, button stays inactive.
-- **Donations/support:** Placeholder only (“Wesprzyj projekt”); no address supplied, button stays inactive.
+- **Application version/build display:** About is one two-pane card (Design.md §5.7) with separate **Wersja**/**Version** and **Build** fields read from `AppInfo` (phase `RC` before RTM, nine-digit Build ID); no hardcoded values and no combined badge. Developer is **BARTKU.EU**; the former working name BARTKU DEV STUDIO is retired and not displayed.
+- **Layout:** wide dialog 760×520 DIP with a flexible 1.5:1 two-pane split and a 1 DIP vertical separator; below 560 DIP of available width the panes stack vertically with a horizontal separator, 16 DIP padding and a 48 DIP logo. Logo is 56 DIP wide and pane padding 24/20 DIP on wide layouts. Technical licence information stays below the card as muted content and the dialog scrolls instead of clipping.
+- **Creator website:** `https://bartku.eu` — active icon link, tooltip and accessible name, opened in the system browser from About.
+- **GitHub:** `https://github.bartku.eu` — active icon link, tooltip and accessible name, opened in the system browser from About.
+- **Facebook:** Inactive slot labelled `wkrótce`/`Coming soon`; no address supplied and no invented URL.
+- **X:** Inactive slot labelled `wkrótce`/`Coming soon`; no address supplied and no invented URL.
+- **Retired placeholders:** Instagram, “Wesprzyj projekt”/support and old “no address yet” buttons are removed from About rather than kept as disabled controls.
+- **Copyright:** `© {current year} BARTKU.EU` pinned to the bottom of the creator pane.
+- **Localization:** Polish and English labels, slots and accessible names switch live with the application language.
 - **Credits/third-party acknowledgements:** `tools/packaging/THIRD-PARTY-NOTICES.txt` and `tools/packaging/licenses/`.
 
 Do not invent URLs or clickable destinations.
@@ -307,7 +306,7 @@ Do not invent URLs or clickable destinations.
 | 6 | Beta | Stabilisation, UI refresh, colour palette and release preparation | Refined UI, colour picker, package | Complete (0.1.x) |
 | 7 | Beta | Adopt the universal project standard and restructure the repository/package | Standard documents, `assets/`, `tools/`, flat release folder, version `0.2.0-beta.1` | Complete; awaiting owner acceptance |
 | 8 | Beta | Standard compliance: persistent settings, Light/Dark/System, PL/EN, About | Settings store, localisation, theme selection, About dialog | Complete |
-| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230020 prepared; awaiting owner Windows verification |
+| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230025 prepared; awaiting owner Windows verification |
 | 10 | RTM | Final release | Installers, portable packages, release notes | Awaiting owner decision |
 
 ## 13. Acceptance criteria
@@ -341,7 +340,7 @@ Do not invent URLs or clickable destinations.
 
 - [x] Windows x64 framework-dependent publish is produced and inspected.
 - [x] Windows x64 self-contained publish is produced and inspected.
-- [x] RC package set prepared: `Releases/Paintly-RC-261230020/` with `windows-x64-fd` and `windows-x64-sc`.
+- [x] RC package set prepared: `Releases/Paintly-RC-261230025/` with `windows-x64-fd` and `windows-x64-sc`.
 - [ ] Both RC packages launch on a real Windows 11 machine.
 - [ ] RTM targets and installer formats selected by the owner.
 

@@ -1,39 +1,103 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Paintly.Services" x:Class="Paintly.Views.AboutView">
- <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Spacing="14" Margin="20">
-   <StackPanel Orientation="Horizontal" Spacing="14">
-    <Image x:Name="Logo" Width="64" Height="64" Stretch="Uniform"/>
-    <StackPanel VerticalAlignment="Center" Spacing="2">
-     <TextBlock Text="Paintly" FontSize="22" FontWeight="SemiBold"/>
-     <TextBlock x:Name="VersionText" FontSize="12" Classes="muted"/>
-     <TextBlock x:Name="BuildText" FontSize="12" Classes="muted"/>
-    </StackPanel>
+ <UserControl.Styles>
+  <Style Selector="Button.aboutLink">
+   <Setter Property="HorizontalAlignment" Value="Stretch"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Padding" Value="10,0"/>
+   <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="CornerRadius" Value="6"/>
+   <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+  </Style>
+  <Style Selector="Border.aboutSoon">
+   <Setter Property="MinHeight" Value="36"/>
+   <Setter Property="Padding" Value="10,0"/>
+   <Setter Property="CornerRadius" Value="6"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Opacity" Value="0.72"/>
+  </Style>
+ </UserControl.Styles>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel Spacing="12" Margin="20">
+   <Border x:Name="AboutCard" Classes="panel" Padding="0" ClipToBounds="True">
+    <Grid x:Name="PanesGrid">
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="3*"/>
+      <ColumnDefinition Width="1"/>
+      <ColumnDefinition Width="2*"/>
+     </Grid.ColumnDefinitions>
+     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+     </Grid.RowDefinitions>
+     <StackPanel x:Name="AppPane" Grid.Row="0" Grid.Column="0" Spacing="14" Margin="24,20">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+       <Image x:Name="Logo" Width="56" Height="56" Stretch="Uniform" VerticalAlignment="Center"/>
+       <TextBlock Text="Paintly" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+      </StackPanel>
+      <TextBlock x:Name="DescriptionText" Text="{loc:L 'Lokalny edytor obrazów — pędzle, figury, dotyk i rysik.'}" TextWrapping="Wrap" FontSize="13"/>
+      <Border Height="1" Background="{DynamicResource EdgeBrush}"/>
+      <Grid ColumnDefinitions="Auto,Auto">
+       <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,48,0">
+        <TextBlock x:Name="VersionLabel" Text="{loc:L Wersja}" FontSize="11" Classes="muted"/>
+        <TextBlock x:Name="VersionText" FontSize="17" FontWeight="SemiBold"/>
+       </StackPanel>
+       <StackPanel Grid.Column="1" Spacing="3">
+        <TextBlock x:Name="BuildLabel" Text="Build" FontSize="11" Classes="muted"/>
+        <TextBlock x:Name="BuildText" FontSize="17" FontWeight="SemiBold"/>
+       </StackPanel>
+      </Grid>
+     </StackPanel>
+     <Border x:Name="PaneSeparator" Grid.Row="0" Grid.Column="1" Width="1" Background="{DynamicResource EdgeBrush}"/>
+     <Grid x:Name="CreatorPane" Grid.Row="0" Grid.Column="2" RowDefinitions="*,Auto" Margin="24,20">
+      <StackPanel Grid.Row="0" Spacing="4">
+       <TextBlock Text="{loc:L Twórca}" FontSize="11" FontWeight="SemiBold" Classes="muted"/>
+       <TextBlock Text="BARTKU.EU" FontSize="20" FontWeight="Bold"/>
+       <StackPanel Spacing="6" Margin="0,12,0,0">
+        <Button x:Name="WebsiteButton" Classes="aboutLink" Click="OpenWebsite" ToolTip.Tip="https://bartku.eu" AutomationProperties.Name="{loc:L 'Strona internetowa — bartku.eu'}">
+         <Grid ColumnDefinitions="Auto,*,Auto">
+          <Path Classes="glyph" Grid.Column="0" Width="14" Height="14" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.6" Margin="0,0,10,0" Data="M12,2.5 A9.5,9.5 0 1 0 12,21.5 A9.5,9.5 0 1 0 12,2.5 M2.5,12 L21.5,12 M12,2.5 C8.3,6 8.3,18 12,21.5 M12,2.5 C15.7,6 15.7,18 12,21.5"/>
+          <TextBlock Grid.Column="1" Text="{loc:L 'Strona internetowa'}" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <Path Classes="glyph" Grid.Column="2" Width="10" Height="10" StrokeThickness="1.6" Opacity="0.6" Margin="8,0,0,0" Data="M8,16 L16,8 M10,8 L16,8 L16,14"/>
+         </Grid>
+        </Button>
+        <Button x:Name="GitHubButton" Classes="aboutLink" Click="OpenGitHub" ToolTip.Tip="https://github.bartku.eu" AutomationProperties.Name="{loc:L 'GitHub — github.bartku.eu'}">
+         <Grid ColumnDefinitions="Auto,*,Auto">
+          <Path Grid.Column="0" Width="14" Height="14" Stretch="Uniform" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0" Data="M12,2 A10,10 0 0 0 8.8,21.5 C9.3,21.6 9.5,21.3 9.5,21 L9.5,19.2 C6.7,19.8 6.1,17.9 6.1,17.9 C5.6,16.8 4.9,16.5 4.9,16.5 C4,15.9 5,15.9 5,15.9 C6,16 6.5,16.9 6.5,16.9 C7.4,18.4 8.9,18 9.5,17.7 C9.6,17 9.9,16.6 10.2,16.1 C7.8,15.8 5.2,14.8 5.2,11.1 C5.2,10 5.6,9.1 6.3,8.4 C6.2,8.1 5.8,7 6.4,5.6 C6.4,5.6 7.4,5.3 9.5,6.8 C10.3,6.6 11.1,6.5 12,6.5 C12.9,6.5 13.7,6.6 14.5,6.8 C16.6,5.3 17.6,5.6 17.6,5.6 C18.2,7 17.8,8.1 17.7,8.4 C18.4,9.1 18.8,10 18.8,11.1 C18.8,14.8 16.2,15.8 13.8,16.1 C14.2,16.7 14.6,17.8 14.6,19 L14.6,21 C14.6,21.3 14.8,21.6 15.3,21.5 A10,10 0 0 0 12,2 Z"/>
+          <TextBlock Grid.Column="1" Text="GitHub" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <Path Classes="glyph" Grid.Column="2" Width="10" Height="10" StrokeThickness="1.6" Opacity="0.6" Margin="8,0,0,0" Data="M8,16 L16,8 M10,8 L16,8 L16,14"/>
+         </Grid>
+        </Button>
+        <Border x:Name="FacebookSlot" Classes="aboutSoon" ToolTip.Tip="{loc:L 'Wkrótce — adres nie został jeszcze podany'}" AutomationProperties.Name="{loc:L 'Facebook — wkrótce'}">
+         <Grid ColumnDefinitions="Auto,*,Auto">
+          <Viewbox Grid.Column="0" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,10,0">
+           <Canvas Width="24" Height="24">
+            <Path Classes="glyph" Width="24" Height="24" Stretch="None" StrokeThickness="2" Data="M12,2.5 A9.5,9.5 0 1 0 12,21.5 A9.5,9.5 0 1 0 12,2.5 M15.5,8.2 L14.4,8.2 C13.4,8.2 13,8.8 13,9.8 L13,11.2 L15.4,11.2 M13,11.2 L13,18.3"/>
+           </Canvas>
+          </Viewbox>
+          <TextBlock Grid.Column="1" Text="Facebook" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" Text="{loc:L wkrótce}" FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0"/>
+         </Grid>
+        </Border>
+        <Border x:Name="XSlot" Classes="aboutSoon" ToolTip.Tip="{loc:L 'Wkrótce — adres nie został jeszcze podany'}" AutomationProperties.Name="{loc:L 'X — wkrótce'}">
+         <Grid ColumnDefinitions="Auto,*,Auto">
+          <Path Classes="glyph" Grid.Column="0" Width="14" Height="14" StrokeThickness="1.9" VerticalAlignment="Center" Margin="0,0,10,0" Data="M5,5 L19,19 M19,5 L5,19"/>
+          <TextBlock Grid.Column="1" Text="X" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" Text="{loc:L wkrótce}" FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0"/>
+         </Grid>
+        </Border>
+       </StackPanel>
+      </StackPanel>
+      <TextBlock x:Name="CopyrightText" Grid.Row="1" Margin="0,18,0,0" FontSize="11" Classes="muted"/>
+     </Grid>
+    </Grid>
+   </Border>
+   <StackPanel Spacing="3">
+    <TextBlock Text="{loc:L Licencje}" FontSize="11" FontWeight="SemiBold" Classes="muted"/>
+    <TextBlock Text="{loc:L 'Informacje o użytych komponentach są w plikach THIRD-PARTY-NOTICES.txt i licenses/ w folderze programu.'}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
    </StackPanel>
-   <TextBlock Text="{loc:L 'Lokalny edytor obrazów — pędzle, figury, dotyk i rysik.'}" TextWrapping="Wrap"/>
-   <Border Classes="panel"><StackPanel Spacing="8">
-    <TextBlock Text="{loc:L Autor i kontakt}" FontWeight="SemiBold"/>
-    <Grid ColumnDefinitions="130,*">
-     <TextBlock Classes="label" Text="Developer" VerticalAlignment="Center"/>
-     <TextBlock Grid.Column="1" Text="BARTKU.EU" FontWeight="SemiBold" VerticalAlignment="Center"/>
-    </Grid>
-    <Grid ColumnDefinitions="130,*">
-     <TextBlock Classes="label" Text="{loc:L Strona internetowa}" VerticalAlignment="Center"/>
-     <Button x:Name="WebsiteButton" Grid.Column="1" Classes="subtle" Padding="6,0" HorizontalAlignment="Left" VerticalAlignment="Center" Click="OpenWebsite" ToolTip.Tip="https://bartku.eu" AutomationProperties.Name="bartku.eu"><TextBlock Text="bartku.eu" Foreground="{DynamicResource AccentBrush}" FontWeight="Medium"/></Button>
-    </Grid>
-    <Grid ColumnDefinitions="130,*">
-     <TextBlock Classes="label" Text="GitHub" VerticalAlignment="Center"/>
-     <Button x:Name="GitHubButton" Grid.Column="1" Classes="subtle" Padding="6,0" HorizontalAlignment="Left" VerticalAlignment="Center" Click="OpenGitHub" ToolTip.Tip="https://github.bartku.eu" AutomationProperties.Name="github.bartku.eu"><TextBlock Text="github.bartku.eu" Foreground="{DynamicResource AccentBrush}" FontWeight="Medium"/></Button>
-    </Grid>
-    <Border Height="1" Background="{DynamicResource EdgeBrush}" Margin="0,2"/>
-    <TextBlock Text="{loc:L 'Pozostałe social media — placeholdery, adresy nie zostały jeszcze podane.'}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
-    <Button Classes="action" IsEnabled="False" Content="Facebook" ToolTip.Tip="{loc:L Brak adresu — dostępne po podaniu przez autora}"/>
-    <Button Classes="action" IsEnabled="False" Content="Instagram" ToolTip.Tip="{loc:L Brak adresu — dostępne po podaniu przez autora}"/>
-    <Button Classes="action" IsEnabled="False" Content="{loc:L Wesprzyj projekt}" ToolTip.Tip="{loc:L Brak adresu — dostępne po podaniu przez autora}"/>
-   </StackPanel></Border>
-   <Border Classes="panel"><StackPanel Spacing="6">
-    <TextBlock Text="{loc:L Licencje}" FontWeight="SemiBold"/>
-    <TextBlock Text="{loc:L Informacje o użytych komponentach są w plikach THIRD-PARTY-NOTICES.txt i licenses/ w folderze programu.}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
-   </StackPanel></Border>
   </StackPanel>
  </ScrollViewer>
 </UserControl>
