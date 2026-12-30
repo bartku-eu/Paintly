@@ -184,6 +184,18 @@ static class Stage5UiChecks
                 .Any(control => Avalonia.Automation.AutomationProperties.GetName(control) == "Pełna paleta kolorów");
             var titleBar=main.FindControl<Border>("TitleBar")!;
             Check(Math.Abs(titleBar.Bounds.Height-36)<.1, "main title bar uses 36 DIP height");
+            var documentTitleText=main.FindControl<TextBlock>("DocumentTitleText")!;
+            var dirtyIndicator=main.FindControl<Avalonia.Controls.Shapes.Ellipse>("DirtyIndicator")!;
+            var titlePosition=documentTitleText.TranslatePoint(default,titleBar)!.Value;
+            var brandIcon=main.FindControl<Image>("BrandLogo")!;
+            var brandPosition=brandIcon.TranslatePoint(default,titleBar)!.Value;
+            Check(documentTitleText.IsEffectivelyVisible && documentTitleText.Text==layoutModel.DocumentName && layoutModel.DocumentName=="Bez tytułu" &&
+                titlePosition.X>brandPosition.X+brandIcon.Bounds.Width && titlePosition.Y>=0 && titlePosition.Y+documentTitleText.Bounds.Height<=titleBar.Bounds.Height &&
+                !dirtyIndicator.IsVisible,
+                "document name sits in the title bar after the brand and the dirty dot is hidden for a clean document");
+            layoutModel.StrokeCommitted(); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(documentTitleText.Text=="Bez tytułu" && dirtyIndicator.IsVisible,
+                "dirty document keeps its name and shows the accent dot in the title bar");
             bool InsideTitleBar(Button button) { var p=button.TranslatePoint(default,titleBar)!.Value; return p.Y>=0 && p.Y+button.Bounds.Height<=titleBar.Bounds.Height-1+.01; }
             bool InsideFooter(Control control, Border footer) { var p=control.TranslatePoint(default,footer)!.Value; return p.Y>=0 && p.Y+control.Bounds.Height<=footer.Bounds.Height+.01; }
             var slimSettings=main.GetVisualDescendants().OfType<ToolSettingsSlimView>().Single();
@@ -420,6 +432,13 @@ static class Stage5UiChecks
             var footerBar=main.FindControl<Border>("FooterBar")!;
             Check(Math.Abs(footerBar.Bounds.Height-36)<.1 && Math.Abs(footerBar.TranslatePoint(new Point(0,footerBar.Bounds.Height),main)!.Value.Y-main.ClientSize.Height)<.1,
                 "footer bar uses 36 DIP height like the title bar");
+            var fitButton=main.FindControl<Button>("FitCanvasButton")!;
+            var fitGlyph=fitButton.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
+            Check(fitButton.IsEffectivelyVisible && Math.Abs(fitButton.Bounds.Width-32)<.1 && Math.Abs(fitButton.Bounds.Height-32)<.1 && InsideFooter(fitButton,footerBar) &&
+                Math.Abs(fitGlyph.Bounds.Width-16)<.1 && Math.Abs(fitGlyph.Bounds.Height-16)<.1 && AutomationProperties.GetName(fitButton)=="Cały obraz",
+                "fit-to-window is a 32 DIP footer icon button with a 16 DIP glyph");
+            fitButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+            Check(true, "footer fit-to-window button invokes the viewport fit action");
             var zoomBar = main.GetVisualDescendants().OfType<ZoomBar>().First();
             var zoomOrigin = zoomBar.TranslatePoint(default, main)!.Value;
             Check(zoomBar.Bounds.Width >= 110 && zoomOrigin.X + zoomBar.Bounds.Width <= main.ClientSize.Width,

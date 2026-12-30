@@ -121,7 +121,7 @@ public sealed partial class MainViewModel
     {
         if(clearSelection) Selection=null;
         dirty=engine.Revision!=savedRevision;
-        Changed(nameof(IsDirty)); Changed(nameof(DocumentTitle)); Changed(nameof(Document)); Changed(nameof(CanvasWidth)); Changed(nameof(CanvasHeight));
+        Changed(nameof(IsDirty)); Changed(nameof(DocumentName)); Changed(nameof(DocumentTitle)); Changed(nameof(Document)); Changed(nameof(CanvasWidth)); Changed(nameof(CanvasHeight));
         RefreshCommands(); VisualChanged?.Invoke();
     }
     private async Task Modify(Action action,bool clearSelection=false) { await Task.Run(action); RefreshDocument(clearSelection); }
@@ -174,7 +174,7 @@ public sealed partial class MainViewModel
         if(committed)
         {
             dirty=engine.Revision!=savedRevision;
-            Changed(nameof(IsDirty)); Changed(nameof(DocumentTitle)); RefreshCommands();
+            Changed(nameof(IsDirty)); Changed(nameof(DocumentName)); Changed(nameof(DocumentTitle)); RefreshCommands();
         }
         VisualChanged?.Invoke();
     }

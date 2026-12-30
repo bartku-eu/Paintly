@@ -91,12 +91,16 @@ try
     string corrupt = Path.Combine(temp, "bad.png"); File.WriteAllText(corrupt, "not an image");
     try { using var _ = files.Open(corrupt); throw new Exception("invalid file accepted"); } catch (InvalidDataException) { Console.WriteLine("PASS corrupt file rejected"); }
     var dialogs = new FakeDialogs(); using var vm = new MainViewModel(dialogs);
+    var untitledName = Localizer.T("Bez tytułu");
+    Check(vm.DocumentName == untitledName && vm.DocumentTitle == untitledName, "new document starts without a file name");
     vm.Engine.Begin(new SKPoint(30,30), 8, SKColors.Black, 255); vm.Engine.Commit(); vm.StrokeCommitted();
+    Check(vm.DocumentName == untitledName && vm.DocumentTitle == untitledName + " •", "editing an untitled document keeps its name and adds the dirty marker");
     Check(!await vm.RequestCloseAsync(), "cancel protects unsaved document");
     dialogs.Decision = SaveDecision.Save;
     Check(!await vm.RequestCloseAsync() && vm.IsDirty, "cancel save picker prevents closing");
     dialogs.SavePath = Path.Combine(temp, "viewmodel.png");
     Check(await vm.RequestCloseAsync() && !vm.IsDirty && File.Exists(dialogs.SavePath), "save before closing");
+    Check(vm.DocumentName == "viewmodel.png" && vm.DocumentTitle == "viewmodel.png", "first save switches the document title to the saved file name");
     vm.StrokeCommitted(); dialogs.SavePath = Path.Combine(temp, "missing", "image.png");
     // Force Save As target using a fresh VM.
     using var failing = new MainViewModel(dialogs); failing.StrokeCommitted();

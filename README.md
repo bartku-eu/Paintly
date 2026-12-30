@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>Beta</strong> · Build <strong>261230012</strong> · Windows x64 · framework-dependent
+  Status: <strong>Beta</strong> · Build <strong>261230015</strong> · Windows x64 · framework-dependent
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@ Headless renders of the real Avalonia controls (without the native window frame)
 - **Selections:** lasso, rectangle, move and transform selection, crop, transparent background.
 - **Text:** editable text boxes with frame and handles, wrapping, font, size, bold and italic.
 - **Images:** open/save images (PNG, BMP and more), transparency, full colour picker with HEX, colour palette, zoom.
-- **Interface:** dark theme, 36 DIP title/footer bars, compact 48 DIP slim tool rails with shared 16 DIP icons, hideable right settings panel, keyboard shortcuts.
+- **Interface:** dark theme, 36 DIP title/footer bars, document name with unsaved indicator in the title bar, fit-to-window icon in the footer, compact 48 DIP slim tool rails with shared 16 DIP icons, hideable right settings panel, keyboard shortcuts.
 - **Input:** mouse, pen (including pressure on Surface Go 2) and touch; full hardware verification remains with the owner.
 
 ## Tech stack
@@ -47,7 +47,7 @@ Headless renders of the real Avalonia controls (without the native window frame)
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Graphics | SkiaSharp 3.119.4 |
 | Platform | Windows x64 (Surface Go 2 at 150% scaling) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `Beta · Build 261230012` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `Beta · Build 261230015` |
 
 ## Build and tests
 

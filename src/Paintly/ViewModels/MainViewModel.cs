@@ -49,7 +49,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public bool PalmProtection { get=>Settings.PalmProtection; set { if(Settings.PalmProtection==value) return; Settings.PalmProtection=value; SaveSettings(); Changed(); CancelInteraction?.Invoke(); } }
     public string LayoutMode { get=>Settings.LayoutMode; set { if(Settings.LayoutMode==value || value is not ("Full" or "Compact")) return; Settings.LayoutMode=value; Settings.ShowRightSidebar=true; SaveSettings(); Changed(); Changed(nameof(ShowRightSidebar)); } }
     public bool ShowRightSidebar { get=>Settings.ShowRightSidebar; set { if(Settings.ShowRightSidebar==value) return; Settings.ShowRightSidebar=value; SaveSettings(); Changed(); } }
-    public string Language { get=>Settings.Language; set { if(Settings.Language==value) return; Settings.Language=value; Localizer.SetLanguage(value); SaveSettings(); Changed(); Changed(nameof(ToolHelp)); Changed(nameof(ToolTitle)); Changed(nameof(ShapeLabel)); Changed(nameof(CropShortText)); Changed(nameof(DocumentTitle)); } }
+    public string Language { get=>Settings.Language; set { if(Settings.Language==value) return; Settings.Language=value; Localizer.SetLanguage(value); SaveSettings(); Changed(); Changed(nameof(ToolHelp)); Changed(nameof(ToolTitle)); Changed(nameof(ShapeLabel)); Changed(nameof(CropShortText)); Changed(nameof(DocumentName)); Changed(nameof(DocumentTitle)); } }
     public string Theme { get=>Settings.Theme; set { if(Settings.Theme==value) return; Settings.Theme=value; SaveSettings(); Changed(); ThemeChanged?.Invoke(); } }
     public event Action? ThemeChanged;
     public void ApplySettings(AppSettings settings, Action<AppSettings>? persist = null)

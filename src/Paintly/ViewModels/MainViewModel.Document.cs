@@ -13,7 +13,8 @@ public sealed partial class MainViewModel : IDisposable
     public RasterDocument Engine => engine;
     public bool IsBusy => busy;
     public bool IsDirty => dirty;
-    public string DocumentTitle => (path is null ? Localizer.T("Bez tytułu") : Path.GetFileName(path)) + (dirty ? " •" : "");
+    public string DocumentName => path is null ? Localizer.T("Bez tytułu") : Path.GetFileName(path);
+    public string DocumentTitle => DocumentName + (dirty ? " •" : "");
     public string Status => status;
     public AsyncCommand NewCommand { get; }
     public AsyncCommand OpenCommand { get; }
@@ -38,7 +39,7 @@ public sealed partial class MainViewModel : IDisposable
     }
     private void SetStatus(string value) { status = value; Changed(nameof(Status)); }
     public void ShowStatus(string value) => SetStatus(value);
-    public void StrokeCommitted() { dirty = true; Changed(nameof(IsDirty)); Changed(nameof(DocumentTitle)); }
+    public void StrokeCommitted() { dirty = true; Changed(nameof(IsDirty)); Changed(nameof(DocumentName)); Changed(nameof(DocumentTitle)); }
     private async Task PerformAsync(Func<Task> action)
     {
         if (busy) return;
@@ -58,7 +59,7 @@ public sealed partial class MainViewModel : IDisposable
         var previous = engine;
         engine = next; path = filePath; dirty = false; savedRevision=next.Revision; Selection=null;
         Changed(nameof(Engine)); Changed(nameof(Document)); Changed(nameof(CanvasWidth)); Changed(nameof(CanvasHeight));
-        Changed(nameof(DocumentTitle)); Changed(nameof(IsDirty));
+        Changed(nameof(DocumentName)); Changed(nameof(DocumentTitle)); Changed(nameof(IsDirty));
         previous.Dispose(); RefreshCommands(); VisualChanged?.Invoke();
     }
     private async Task NewAsync()
@@ -88,7 +89,7 @@ public sealed partial class MainViewModel : IDisposable
         SetStatus("Zapisywanie obrazu…");
         await Task.Run(() => files.Save(engine, target));
         path = target; dirty = false; savedRevision=engine.Revision;
-        Changed(nameof(IsDirty)); Changed(nameof(DocumentTitle));
+        Changed(nameof(IsDirty)); Changed(nameof(DocumentName)); Changed(nameof(DocumentTitle));
         SetStatus("Zapisano obraz");
         return true;
     }

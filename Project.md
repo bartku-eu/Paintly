@@ -66,7 +66,7 @@ Single local user. No permissions, roles or accounts.
 - **Name:** Create and save a drawing.
 - **Starting point:** Application starts with an empty document.
 - **User actions:** Choose a tool and colour, paint on the canvas, optionally undo, press Ctrl+S.
-- **Application response:** Stroke previews update live; commit adds one history entry; save writes the selected format atomically.
+- **Application response:** Stroke previews update live; commit adds one history entry and shows the unsaved accent dot next to the document name in the title bar; save writes the selected format atomically. A new document starts as “Bez tytułu” / “Untitled”; the first successful save (or opening an existing file) replaced the title with the file name.
 - **Success result:** The saved file reopens correctly; PNG round-trips are pixel-perfect. JPEG and WebP are lossy formats and are checked for correct dimensions and successful decoding.
 - **Error/empty/exception cases:** Invalid image data is rejected; a failed save keeps the document dirty and shows an error.
 
@@ -150,7 +150,7 @@ Single local user. No permissions, roles or accounts.
 ### Module: App chrome and dialogs
 
 - **Purpose:** Provide the custom title bar, tool rail, settings panel, palette, zoom bar and app-owned dialogs.
-- **Rules:** The title bar is integrated with the window surface; dialogs reuse the same chrome and logo; system file pickers keep the Windows look.
+- **Rules:** The title bar is integrated with the window surface and shows the brand, a subtle separator dot, the document name and an accent dot for unsaved changes (long names are ellipsized with the full name in a tooltip). Fit-to-window is an icon button in the right side of the footer, next to zoom; dialogs reuse the same chrome and logo, and system file pickers keep the Windows look.
 - **Acceptance criteria:** Minimise, maximise/restore, close, drag, double-click and keyboard access work; dialogs open, validate and close predictably.
 
 ### 4.1 Global application behaviour
@@ -187,11 +187,11 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 
 ### 5.3 Views and screens
 
-- **Main canvas:** Central drawing surface with checkerboard transparency preview.
+- **Main canvas:** Central drawing surface with checkerboard transparency preview; there is no document header bar between the chrome and the canvas.
 - **Tool rail:** Brush group, shape group, selection, move, text, eraser and navigation tools, followed by the image actions; the magic wand uses a four-point star head with a diagonal handle and sparks.
 - **Settings panel:** Active tool settings, brush variants, colour and DPI-relevant controls; the compact slim rail uses 36 × 36 DIP buttons, 32 DIP wide vertical sliders, numeric values and tooltips.
-- **Bottom palette:** 36 DIP bar with 22 DIP colour swatches, custom-colour gradient button, add-colour button, recent colours and current/secondary colour circles.
-- **Zoom bar:** Fit-to-window, zoom controls and status, aligned with the 32 DIP footer icon buttons.
+- **Bottom bar:** 36 DIP bar with 22 DIP colour swatches, custom-colour gradient button, add-colour button, recent colours, current/secondary colour circles, dimensions and fit-to-window/zoom controls.
+- **Zoom bar:** Fit-to-window icon button, zoom controls and status in the footer, aligned with the other 32 DIP footer icon buttons.
 - **Dialogs:** New document, settings (compact), colour picker, resize, confirm changes and errors.
 
 ### 5.4 Dialogs, menus and overlays

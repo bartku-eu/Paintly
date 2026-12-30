@@ -4,7 +4,7 @@ Aktualizacja z 30.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261230012** (`Beta · Build 261230012`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261230015** (`Beta · Build 261230015`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261230012/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261230015/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -126,4 +126,12 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 - Z okna wyboru kształtu (przytrzymanie narzędzia Figury) usunięto podpisy nazw pod ikonami. Kafelki są teraz kwadratowe **46 × 46 DIP** z ikoną **22 DIP**; nagłówek „Figura” i licznik kształtów zostały, a nazwa każdego kształtu jest nadal dostępna w tooltipie i nazwie dostępności (`AutomationProperties.Name`).
 - Zaktualizowano testy UI (17 ikonowych kafelków, brak widocznych podpisów, tooltipy i nazwy dostępności, kwadrat 46 DIP z glifem 22 DIP), `Project.md`, `docs/SCREENSHOTS.md` oraz zrzuty `shapes-flyout.png` i `slim-shapes-flyout.png`.
 - Build 261230012: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless.
+
+## Nazwa dokumentu w belce tytułu i dopasowanie obrazu w stopce (30.12.2026, Beta · Build 261230015)
+
+- Nazwa dokumentu przeniesiona do belki tytułu: `Paintly · Bez tytułu` (po marce cienka kropka separatora i nazwa pliku). Niezapisane zmiany pokazuje osobna akcentowa kropka po nazwie, widoczna tylko przy `IsDirty`; długie nazwy są skracane wielokropkiem, a pełna nazwa jest w tooltipie.
+- Tytuł nowego dokumentu to `Bez tytułu` (EN: `Untitled`) i zmienia się na nazwę pliku po pierwszym udanym zapisie albo od razu po otwarciu istniejącego pliku. Anulowany lub nieudany zapis nie zmienia tytułu; `Zapisz jako` ustawia nową nazwę po zapisie. `DocumentName` jest oddzielone od `DocumentTitle` (z markerem `•`), z powiadomieniami dla obu właściwości.
+- Usunięto cały górny pasek nad płótnem (tytuł + przycisk „Cały obraz”); canvas zyskuje ok. 50 DIP wysokości. Przycisk dopasowania jest teraz ikoną 16 DIP w przycisku 32 × 32 DIP w prawej części stopki, obok zoomu, z tym samym tooltipem i `Ctrl+0`.
+- Testy: sprawdzane miejsce nazwy w belce, ukryta/widoczna kropka zmian, przejścia `Bez tytułu` → nazwa pliku po zapisie (w tym znacznik `•` przed zapisem), obecność i rozmiar przycisku „Cały obraz” w stopce. Zaktualizowano `Project.md`, README, dokumentację i zrzuty headless.
+- Build 261230015: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
 
