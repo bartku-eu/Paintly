@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — Beta (Build 261229006)
+# Zrzuty ekranu Paintly — Beta (Build 261230008)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -12,7 +12,7 @@ Obrazy przedstawiają zawartość aplikacji bez systemowej ramki okna. Skala to 
 
 ![Główne okno Paintly w ciemnym motywie](screenshots/main-dark.png)
 
-Widoczne: zwinięte belki, jednolite mniejsze ikony belki głównej (akcje 16 DIP, logo 24 DIP) w przyciskach 32 DIP, panel narzędzi jako karta (tylko aktywne narzędzie ma tło), lista akcji obrazu pod narzędziami, panel ustawień narzędzia oraz stopka z paletą podstawowych kolorów, przyciskiem pełnej palety, przełącznikiem panelu i zoomem.
+Widoczne: belka tytułu i stopka po 36 DIP, jednolite ikony 16 DIP (akcje belki głównej, paski boczne i wybrane kontrole stopki; logo 24 DIP), przyciski belki głównej 32 DIP, panel narzędzi jako karta (tylko aktywne narzędzie ma tło), lista akcji obrazu pod narzędziami, panel ustawień narzędzia oraz stopka z paletą podstawowych kolorów, przyciskiem pełnej palety, przełącznikiem panelu i zoomem.
 
 ## Główne okno — motyw jasny
 
@@ -22,7 +22,7 @@ Widoczne: zwinięte belki, jednolite mniejsze ikony belki głównej (akcje 16 DI
 
 ![Kompaktowy układ Paintly z slim prawym paskiem](screenshots/main-compact-slim.png)
 
-W trybie kompaktowym oba paski są wąskie: lewy pokazuje same ikony narzędzi, a prawy — pionowe suwaki i przełączniki ustawień aktywnego narzędzia. Karty obu pasków mają tę samą szerokość (58 px) i taki sam lekki odstęp od krawędzi okna; ikony mają wspólną skalę 20 px. Pasek plików w belce tytułu pozostaje widoczny. Prawy pasek można ukryć przyciskiem w stopce; wtedy ustawienia otwiera awaryjny przycisk popupu w stopce.
+W trybie kompaktowym oba paski mają 36 DIP szerokości (1 DIP obramowania + 2 DIP paddingu + 30 DIP na treść): lewy pokazuje same ikony narzędzi w kwadratowych przyciskach 30 × 30 DIP, a prawy — pionowe suwaki 28 DIP i przełączniki 30 × 30 DIP ustawień aktywnego narzędzia. Ikony w obu paskach (slim i standard) mają wspólną skalę 16 DIP, tak jak ikony belki głównej. Pasek plików w belce tytułu pozostaje widoczny. Prawy pasek można ukryć przyciskiem w stopce; wtedy ustawienia otwiera awaryjny przycisk popupu w stopce.
 
 ![Slim prawy pasek — jasny motyw](screenshots/main-slim.png)
 

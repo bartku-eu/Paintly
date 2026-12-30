@@ -185,11 +185,13 @@ static class Stage5UiChecks
             var titleBar=main.FindControl<Border>("TitleBar")!;
             Check(Math.Abs(titleBar.Bounds.Height-36)<.1, "main title bar uses 36 DIP height");
             bool InsideTitleBar(Button button) { var p=button.TranslatePoint(default,titleBar)!.Value; return p.Y>=0 && p.Y+button.Bounds.Height<=titleBar.Bounds.Height-1+.01; }
+            bool InsideFooter(Control control, Border footer) { var p=control.TranslatePoint(default,footer)!.Value; return p.Y>=0 && p.Y+control.Bounds.Height<=footer.Bounds.Height+.01; }
             var slimSettings=main.GetVisualDescendants().OfType<ToolSettingsSlimView>().Single();
             var settingsPanel=main.FindControl<Border>("SettingsPanel")!;
+            var leftCompactCard=main.FindControl<Border>("ToolPanelCard")!;
             var toolOptionsButton=main.FindControl<Button>("ToolOptionsButton")!;
-            Check(main.FindControl<ToolRail>("ToolList")!.Width==44 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-58)<.1 && slimSettings.IsEffectivelyVisible,
-                "compact layout uses a slim tool rail and a slim right settings rail");
+            Check(main.FindControl<ToolRail>("ToolList")!.Width==30 && settingsPanel.IsVisible && Math.Abs(settingsPanel.Width-36)<.1 && Math.Abs(leftCompactCard.Width-36)<.1 && slimSettings.IsEffectivelyVisible,
+                "compact layout uses 36 DIP slim rails with a 30 DIP inner tool column");
             Check(!toolOptionsButton.IsEffectivelyVisible, "tool-options popup button is hidden while the slim right rail is visible");
             var slimCard=main.FindControl<Border>("SlimPanelCard")!;
             var compactFileNames = new[] { "Nowy", "Otwórz", "Zapisz", "Cofnij", "Ponów" };
@@ -197,17 +199,19 @@ static class Stage5UiChecks
                 .FirstOrDefault(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && AutomationProperties.GetName(b) == name)).ToArray();
             Check(compactFileButtons.All(b => b is not null && Math.Abs(b.Bounds.Height-32)<.1 && InsideTitleBar(b)),
                 "compact layout keeps 32 DIP file toolbar buttons visible and unclipped in the 36 DIP title bar");
-            var leftCompactCard=main.FindControl<Border>("ToolPanelCard")!;
             Check(leftCompactCard.CornerRadius==new CornerRadius(10) && settingsPanel.CornerRadius==new CornerRadius(10) &&
-                leftCompactCard.Padding==new Thickness(6) && settingsPanel.Padding==new Thickness(6),
-                "sidebar cards use 10 DIP corners with compact 6 DIP padding and fixed widths");
+                leftCompactCard.Padding==new Thickness(2) && settingsPanel.Padding==new Thickness(2),
+                "sidebar cards use 10 DIP corners with compact 2 DIP padding around a 30 DIP content column");
             Check(Math.Abs(settingsPanel.Bounds.Width-leftCompactCard.Bounds.Width)<.1 && Math.Abs(settingsPanel.TranslatePoint(new Point(settingsPanel.Bounds.Width,0),main)!.Value.X-(main.ClientSize.Width-8))<.6,
                 "compact right card matches the left card width and keeps a light gap from the window edge");
             Check(!slimSettings.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Classes.Contains("slimCaption")),
                 "slim right rail relies on icons and tooltips instead of caption text");
-            var slimIcons = slimSettings.GetVisualDescendants().OfType<Viewbox>().Where(v => v.IsEffectivelyVisible && Math.Abs(v.Width-20)<.1 && Math.Abs(v.Height-20)<.1).ToArray();
+            var slimIcons = slimSettings.GetVisualDescendants().OfType<Viewbox>().Where(v => v.IsEffectivelyVisible && Math.Abs(v.Width-16)<.1 && Math.Abs(v.Height-16)<.1).ToArray();
             Check(slimIcons.Length >= 5,
-                "slim right rail uses the same 20 px icon scale as the compact left rail");
+                "slim right rail uses the same 16 DIP icon scale as the top bar and left rail");
+            var slimControls = slimSettings.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && (c is Button or ToggleButton) && c.Bounds.Width > 0 && c.FindAncestorOfType<ScrollBar>() is null).ToArray();
+            Check(slimControls.Length >= 2 && slimControls.All(c => (c is Button or ToggleButton) && Math.Abs(c.Bounds.Width-30)<.1 && Math.Abs(c.Bounds.Height-30)<.1),
+                "slim right rail buttons are 30 x 30 DIP and fit inside the 36 DIP card");
             Check(slimCard.IsEffectivelyVisible && slimCard.Bounds.Height>280 && slimCard.Bounds.Height<main.ClientSize.Height-260,
                 "slim right rail sizes to its content instead of filling the full workspace height");
             var brushCardHeight=slimCard.Bounds.Height;
@@ -217,8 +221,8 @@ static class Stage5UiChecks
             Button? VisibleButton(string name) => main.GetVisualDescendants().OfType<Button>()
                 .FirstOrDefault(b=>b.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(b)==name);
             var brushSliders=VisibleSliders();
-            Check(brushSliders.Length==3 && brushSliders.All(s=>Math.Abs(s.Bounds.Width-36)<.6 && s.Bounds.Height>=90),
-                "brush slim rail stacks three tall vertical sliders");
+            Check(brushSliders.Length==3 && brushSliders.All(s=>Math.Abs(s.Bounds.Width-28)<.6 && s.Bounds.Height>=90),
+                "brush slim rail stacks three tall 28 DIP vertical sliders inside the 30 DIP content column");
             Check(brushSliders.Select(s=>Avalonia.Automation.AutomationProperties.GetName(s)).SequenceEqual(new[]{"Rozmiar","Krycie","Stabilizacja pociągnięcia"}),
                 "brush slim sliders are size, opacity and stabilization");
             var slimSize=brushSliders[0];
@@ -303,6 +307,11 @@ static class Stage5UiChecks
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Różdżka"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(VisibleSliders().Length==1 && VisibleSliders()[0].Maximum==255 && VisibleToggle("Tylko przyległe piksele") is not null,
                 "magic wand slim rail shows tolerance and contiguity");
+            var wandPath=layoutModel.Tools.Single(t=>t.Name=="Różdżka").Path;
+            var wandButton=main.GetVisualDescendants().OfType<Button>().First(b=>b.GetType().Name=="HoldToolButton" && Equals(b.Tag,"Różdżka"));
+            var wandIcon=wandButton.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First();
+            Check(wandPath.Contains("M17.5,2.5") && wandPath.Contains("Z M5,5") && !wandPath.Contains("L17,3") && wandIcon.Bounds.Width>0,
+                "magic wand icon uses a four-point sparkling star head instead of the old square mallet");
             layoutModel.SelectedTool=layoutModel.Tools.First(t=>t.Name=="Pipeta"); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(VisibleSliders().Length==0 && VisibleButton("Przywróć domyślne") is null && VisibleButton("Pomoc narzędzia") is not null,
                 "tools without settings keep the slim help button only");
@@ -317,7 +326,7 @@ static class Stage5UiChecks
 
             Check(HasVisualPicker(), "compact footer keeps the visual colour picker reachable");
             main.Height=560; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
-            Check(slimCard.Bounds.Height<=main.ClientSize.Height-36-42-16 && slimCard.Bounds.Height+slimCard.TranslatePoint(default,main)!.Value.Y<=main.ClientSize.Height-42-8,
+            Check(slimCard.Bounds.Height<=main.ClientSize.Height-36-36-16 && slimCard.Bounds.Height+slimCard.TranslatePoint(default,main)!.Value.Y<=main.ClientSize.Height-36-8,
                 "tall slim settings fit the workspace by scrolling inside the card instead of overflowing");
             main.Height=1050; main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(!main.FindControl<TextBlock>("RailTitle")!.IsVisible && main.FindControl<Button>("RailToggle") is null,
@@ -335,9 +344,14 @@ static class Stage5UiChecks
                 "compact image-action icons align with the tool icon column");
             var compactActive = main.GetVisualDescendants().OfType<Button>().First(b => b.GetType().Name == "HoldToolButton" && b.Classes.Contains("chosen"));
             var compactVisual = compactActive.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Visual");
-            Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 42) < .6,
-                "slim sidebar active tool has a square 42 px tile");
-            CheckToolIcons(main, 20, centered: true);
+            Check(Math.Abs(compactVisual.Bounds.Width - compactVisual.Bounds.Height) < .6 && Math.Abs(compactVisual.Bounds.Width - 28) < .6 && Math.Abs(compactActive.Bounds.Height - 30) < .6,
+                "slim sidebar active tool has a square 28 px tile inside its 30 DIP button");
+            Check(compactActionIcons.All(icon => Math.Abs(icon.Bounds.Width-16)<.1 && Math.Abs(icon.Bounds.Height-16)<.1),
+                "compact image actions use the shared 16 DIP icon size");
+            var compactActionButtons = main.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && actionNames.Contains(AutomationProperties.GetName(b))).ToArray();
+            Check(compactActionButtons.Length == 5 && compactActionButtons.All(b => Math.Abs(b.Bounds.Width-30)<.1 && Math.Abs(b.Bounds.Height-30)<.1 && b.TranslatePoint(new Point(0,0),leftCompactCard)!.Value.X>=0 && b.TranslatePoint(new Point(b.Bounds.Width,0),leftCompactCard)!.Value.X<=leftCompactCard.Bounds.Width+0.1),
+                "compact image action buttons are 30 x 30 DIP and stay inside the 36 DIP card");
+            CheckToolIcons(main, 16, centered: true);
             Check(main.FindControl<CanvasViewport>("Viewport")!.Bounds.Width>500,"portrait layout leaves useful canvas space");
             var sidebarToggle = main.GetVisualDescendants().OfType<Button>()
                 .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Pokaż lub ukryj prawy panel");
@@ -356,15 +370,19 @@ static class Stage5UiChecks
             var fullTopIcon = main.GetVisualDescendants().OfType<Grid>().First(g => g.Classes.Contains("iconBox") && g.IsEffectivelyVisible);
             var fullTopCentre = fullTopIcon.TranslatePoint(new Point(fullTopIcon.Bounds.Width/2,fullTopIcon.Bounds.Height/2),main)!.Value.X;
             var fullActionIcons = fullActions.Select(b => b.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().First(p => p.Classes.Contains("glyph"))).ToArray();
-            Check(fullActionIcons.Length == 5 && fullActionIcons.All(icon => Math.Abs(icon.TranslatePoint(new Point(icon.Bounds.Width/2,icon.Bounds.Height/2),main)!.Value.X - fullTopCentre) < 1.2),
-                "full sidebar image-action icons align with the tool icon column");
+            var fullActionBoxes = fullActions.Select(b => b.GetVisualDescendants().OfType<Viewbox>().First()).ToArray();
+            Check(fullActionIcons.Length == 5 && fullActionIcons.All(icon => Math.Abs(icon.TranslatePoint(new Point(icon.Bounds.Width/2,icon.Bounds.Height/2),main)!.Value.X - fullTopCentre) < 1.2) &&
+                fullActionBoxes.All(box => Math.Abs(box.Bounds.Width-16)<.1 && Math.Abs(box.Bounds.Height-16)<.1),
+                "full sidebar image actions use the shared 16 DIP icons and align with the tool icon column");
             var compactActionRows = fullActions.Where(b => !b.Classes.Contains("icon")).ToArray();
             Check(fullActions.Length == 5 && compactActionRows.Length == 5 &&
                 compactActionRows.Select(b => Math.Round(b.TranslatePoint(default, main)!.Value.X)).Distinct().Count() == 1 &&
                 compactActionRows.All(b => b.GetVisualDescendants().OfType<TextBlock>().Any(t => !string.IsNullOrWhiteSpace(t.Text))),
                 "full sidebar lists the image actions one under another with labels");
             Check(HasVisualPicker(), "full layout exposes the visual colour picker");
-            CheckToolIcons(main, 22, centered: false);
+            Check(leftCard.Padding==new Thickness(6) && settingsPanel.Padding==new Thickness(6),
+                "full sidebar cards keep 6 DIP padding");
+            CheckToolIcons(main, 16, centered: false);
             var drawingSurface = main.GetVisualDescendants().OfType<DrawingSurface>().Single();
             var canvasCentre = drawingSurface.TranslatePoint(new Point(drawingSurface.Bounds.Width / 2, drawingSurface.Bounds.Height / 2), main)!.Value;
             layoutModel.SetPrimaryHex("#ABCDEF"); layoutModel.SetSecondaryHex("#112233");
@@ -399,11 +417,14 @@ static class Stage5UiChecks
             var titleBarCentreY=titleBar.TranslatePoint(new Point(titleBar.Bounds.Width/2,titleBar.Bounds.Height/2),main)!.Value.Y;
             Check(fileIconCenters.Max() - fileIconCenters.Min() < .6 && Math.Abs(fileIconCenters.Average() - titleBarCentreY) < .75,
                 "all five file toolbar icons share one vertical centre line in the 36 DIP title bar");
+            var footerBar=main.FindControl<Border>("FooterBar")!;
+            Check(Math.Abs(footerBar.Bounds.Height-36)<.1 && Math.Abs(footerBar.TranslatePoint(new Point(0,footerBar.Bounds.Height),main)!.Value.Y-main.ClientSize.Height)<.1,
+                "footer bar uses 36 DIP height like the title bar");
             var zoomBar = main.GetVisualDescendants().OfType<ZoomBar>().First();
             var zoomOrigin = zoomBar.TranslatePoint(default, main)!.Value;
             Check(zoomBar.Bounds.Width >= 110 && zoomOrigin.X + zoomBar.Bounds.Width <= main.ClientSize.Width,
                 "footer zoom bar has full width inside the window");
-            Check(zoomBar.Bounds.Height >= 32 && zoomOrigin.Y + zoomBar.Bounds.Height <= main.ClientSize.Height - 5,
+            Check(zoomBar.Bounds.Height >= 32 && zoomOrigin.Y + zoomBar.Bounds.Height <= main.ClientSize.Height - 1,
                 "footer zoom bar sits fully above the bottom edge");
             double CenterY(Control control) => control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), main)!.Value.Y;
             var swapButton = main.GetVisualDescendants().OfType<Button>()
@@ -412,6 +433,11 @@ static class Stage5UiChecks
                 "footer zoom bar is vertically aligned with the footer icons");
             Check(swapButton.TranslatePoint(default, main)!.Value.X < 120,
                 "swap colours button sits next to the primary and secondary colour circles");
+            Check(Math.Abs(swapButton.Bounds.Width-32)<.1 && Math.Abs(swapButton.Bounds.Height-32)<.1 && InsideFooter(swapButton,footerBar),
+                "footer swap button is 32 x 32 DIP and fits inside the 36 DIP footer");
+            var footerSwatch=main.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Classes.Contains("swatch"));
+            Check(Math.Abs(footerSwatch.Bounds.Width-22)<.1 && Math.Abs(footerSwatch.Bounds.Height-22)<.1 && InsideFooter(footerSwatch,footerBar),
+                "footer colour swatches are 22 DIP and fit inside the 36 DIP footer");
             sidebarToggle = main.GetVisualDescendants().OfType<Button>()
                 .First(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Pokaż lub ukryj prawy panel");
             var settingsOrigin = sidebarToggle.TranslatePoint(default, main)!.Value;
@@ -420,6 +446,8 @@ static class Stage5UiChecks
                 settingsOrigin.X > zoomOriginForSettings.X + zoomBar.Bounds.Width &&
                 settingsOrigin.X + sidebarToggle.Bounds.Width >= main.ClientSize.Width - 22,
                 "sidebar toggle sits at the far right of the footer next to the zoom bar");
+            Check(Math.Abs(sidebarToggle.Bounds.Width-32)<.1 && Math.Abs(sidebarToggle.Bounds.Height-32)<.1 && InsideFooter(sidebarToggle,footerBar),
+                "footer sidebar toggle is 32 x 32 DIP and fits inside the 36 DIP footer");
             sidebarToggle.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();
             Check(!main.FindControl<Border>("SettingsPanel")!.IsVisible, "footer button hides the right sidebar");
             sidebarToggle.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); main.UpdateLayout(); Dispatcher.UIThread.RunJobs();

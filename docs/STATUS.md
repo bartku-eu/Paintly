@@ -1,10 +1,10 @@
 # Stan projektu Paintly
 
-Aktualizacja z 25.12.2026.
+Aktualizacja z 30.12.2026.
 
 ## Obecny stan
 
-Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261229006** (`Beta · Build 261229006`); wersja `0.x` nie jest już używana przed RTM.
+Projekt jest w fazie **Beta**. Aktualny lokalny **Build ID: 261230008** (`Beta · Build 261230008`); wersja `0.x` nie jest już używana przed RTM.
 
 Etapy 1–6 są ukończone i opisane w [PLAN.md](PLAN.md). Repozytorium zostało przekształcone według standardu z `Projects/Agents Standard Developement Workflow`:
 
@@ -23,7 +23,7 @@ Szczegóły układu i świadomych odstępstw: [Project.md](../Project.md) §5.6 
 - `dotnet build Paintly.sln -c Release` — 0 błędów, 0 ostrzeżeń.
 - `dotnet run --project tests/Paintly.Tests -c Release` — wszystkie testy, w tym izolowany proces UI, przeszły.
 - Zrzuty headless są identyczne z poprzednimi; logo i ikona ładowane z `assets/` działają.
-- Paczka `artifacts/Paintly-Beta-261229006/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
+- Paczka `artifacts/Paintly-Beta-261230008/` sprawdzona pod kątem EXE x64, braku `App/`, zależności od systemowego .NET Runtime i obecności `assets/`; skrót `.lnk` jest tworzony przez skrypt na Windows.
 - Fizyczne zachowanie rysika, dotyku i odrzucania dłoni nadal wymaga próby na Surface Go 2 według [SURFACE-TESTS.md](SURFACE-TESTS.md). Nie deklarujemy jej wyniku.
 
 ## Otwarte luki względem standardu
@@ -104,3 +104,13 @@ Zmiany pozostają lokalne do akceptacji etapu. Po akceptacji właściciela nale�
 - Wdrożono wariant A z mockupu `docs/mockups/titlebar-icons-mockup.png`: wszystkie ikony akcji na belce głównej mają jednakowy optyczny rozmiar 16 DIP (Nowy, Otwórz, Zapisz, Cofnij, Ponów, Ustawienia, Minimalizuj, Maksymalizuj, Zamknij), a logo zmniejszono z 28 do 24 DIP. Przyciski pozostały 32 × 32 DIP w belce 36 DIP.
 - Testy UI sprawdzają nowe rozmiary kontenerów ikon (18 DIP dla większości plików, 16 DIP dla Otwartego, 14 DIP dla Ustawień i kontrolek okna, 13 DIP linii minimalizacji, 24 DIP logo) oraz wspólną oś i brak przycięcia.
 - Build 261229006: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless i dokumentacja.
+
+## Zwężenie pasków slim, wspólne ikony 16 DIP i stopka 36 DIP (30.12.2026, Beta · Build 261230008)
+
+- Lewy i prawy pasek w wersji standardowej oraz slim używają teraz wspólnej skali ikon **16 DIP** — takiej samej jak ikony akcji w 36 DIP belce głównej. Dotyczy to narzędzi, akcji obrazu, suwaków/ikon ustawień slim i przycisku czcionki `Aa`; domyślna ikona `IconButton` również ma 16 DIP.
+- Panele slim w trybie kompaktowym mają **36 DIP szerokości** (1 DIP obramowania + 2 DIP paddingu + 30 DIP treści) zamiast 58 DIP. Lewy pasek narzędzi ma 30 DIP szerokości wewnętrznej, kwadratowe przyciski 30 × 30 DIP (aktywny kafel 28 × 28 DIP z wcięciem), akcje obrazu 30 × 30 DIP. Prawy pasek ma przyciski/przełączniki 30 × 30 DIP i pionowe suwaki 28 DIP szerokości; wartości liczbowe mieszczą się w kolumnie, a podpisy zastępują tooltipy. Tryb pełny zachowuje karty 184 DIP i padding 6 DIP.
+- Ikona magicznej różdżki została przerysowana: zamiast kwadratowej główki ma czteroramienną gwiazdę na ukośnym trzonku z iskrami (ta sama ścieżka w lewym pasku i w podglądzie suwaka tolerancji).
+- Dolna belka ma **36 DIP wysokości** analogicznie do górnej: przyciski zamiany kolorów, parametry narzędzia i ukrywania panelu mają 32 × 32 DIP z ikonami 16 DIP, próbki palety 22 DIP, ostatnie kolory 16 DIP, kółka kolorów 22/16 DIP, a pole zoomu 24 DIP. Wszystkie kontrolki mieszczą się i są wyśrodkowane w 36 DIP pasku.
+- `Project.md` opisuje nowe szerokości pasków, skalę ikon 16 DIP, belkę stopki 36 DIP oraz mniejsze cele dotykowe (30 DIP) w kompaktowych paskach slim jako świadome odstępstwo do weryfikacji dotyku na Surface Go 2.
+- Build 261230008: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; odświeżone zrzuty headless (w tym kompakt, slim, różdżka i pełna paleta w stopce) oraz dokumentacja.
+

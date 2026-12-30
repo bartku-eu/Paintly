@@ -14,7 +14,7 @@ public sealed class IconButton : Button
     public string Label { get=>GetValue(LabelProperty); set=>SetValue(LabelProperty,value); }
     public string Glyph { get=>GetValue(GlyphProperty); set=>SetValue(GlyphProperty,value); }
     private readonly TextBlock label=new() { VerticalAlignment=VerticalAlignment.Center,TextWrapping=TextWrapping.Wrap };
-    private readonly Avalonia.Controls.Shapes.Path icon=new() { Width=17,Height=17,Stretch=Stretch.Uniform,StrokeThickness=1.65,VerticalAlignment=VerticalAlignment.Center,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round };
+    private readonly Avalonia.Controls.Shapes.Path icon=new() { Width=16,Height=16,Stretch=Stretch.Uniform,StrokeThickness=1.65,VerticalAlignment=VerticalAlignment.Center,StrokeLineCap=PenLineCap.Round,StrokeJoin=PenLineJoin.Round };
     public IconButton()
     {
         icon.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,new Avalonia.Data.Binding(nameof(Foreground)) { Source=this });
