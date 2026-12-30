@@ -1,4 +1,4 @@
-# Zrzuty ekranu Paintly — RC (Build 261230017)
+# Zrzuty ekranu Paintly — RC (Build 261230020)
 
 Zrzuty wygenerowano z rzeczywistych kontrolek Avalonia w trybie **headless**:
 
@@ -68,7 +68,7 @@ Kursor (skrót V) nic nie rysuje: kliknięcie pola wznawia edycję, przeciągni�
 
 ![Okno O programie z fazą RC i Build ID](screenshots/about.png)
 
-Okno pokazuje fazę `RC` i `Build 261230017`; logo i ikona są ładowane z folderu `assets/` paczki.
+Okno pokazuje fazę `RC` i `Build 261230020`, developera **BARTKU.EU**, aktywne linki `bartku.eu` i `github.bartku.eu` oraz nieaktywne placeholdery pozostałych social mediów. Logo i ikona są ładowane z folderu `assets/` paczki.
 
 ## Ustawienia narzędzia
 

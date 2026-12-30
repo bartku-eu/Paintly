@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230017</strong> · Windows x64 · framework-dependent + self-contained
+  Status: <strong>RC</strong> · Build <strong>261230020</strong> · Windows x64 · framework-dependent + self-contained
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 
 ## Release candidate
 
-Build `261230017` is the Windows x64 release candidate. Two local package variants are prepared in `Releases/Paintly-RC-261230017/` (not committed to Git and not a GitHub Release):
+Build `261230020` is the Windows x64 release candidate. Two local package variants are prepared in `Releases/Paintly-RC-261230020/` (not committed to Git and not a GitHub Release):
 
 | Folder | Runtime requirement |
 | --- | --- |
@@ -58,7 +58,7 @@ Headless renders of the real Avalonia controls (without the native window frame)
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Graphics | SkiaSharp 3.119.4 |
 | Platform | Windows x64 (Surface Go 2 at 150% scaling) |
-| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230017` |
+| Build | `YYMMDDNNN` in `build-state.json`; current `RC · Build 261230020` |
 
 ## Build and tests
 
@@ -84,4 +84,4 @@ dotnet run --project tests/Paintly.Tests -c Release --no-build -- --screenshot
 
 MIT — see [LICENSE](LICENSE).
 
-© 2026 Bartosz Kuźduba · [github.com/bartku-eu](https://github.com/bartku-eu)
+© 2026 BARTKU.EU · [bartku.eu](https://bartku.eu) · [github.bartku.eu](https://github.bartku.eu)

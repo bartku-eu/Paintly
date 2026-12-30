@@ -611,6 +611,29 @@ static class Stage5UiChecks
         }
         finally { main.Close(); Pump(layoutModel); }
 
+        var aboutView = new AboutView();
+        var aboutHost = new Window { Width = 420, Height = 620, Content = aboutView };
+        aboutHost.Show(); aboutHost.UpdateLayout(); Dispatcher.UIThread.RunJobs();
+        try
+        {
+            var aboutTexts = aboutView.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
+            var websiteButton = aboutView.FindControl<Button>("WebsiteButton")!;
+            var githubButton = aboutView.FindControl<Button>("GitHubButton")!;
+            Check(aboutTexts.Contains("BARTKU.EU") && !aboutTexts.Any(t => t.Contains("BARTKU DEV STUDIO", StringComparison.OrdinalIgnoreCase)),
+                "About shows developer BARTKU.EU and does not use the retired BARTKU DEV STUDIO name");
+            Check(websiteButton.IsEnabled && githubButton.IsEnabled &&
+                ToolTip.GetTip(websiteButton) as string == "https://bartku.eu" &&
+                ToolTip.GetTip(githubButton) as string == "https://github.bartku.eu" &&
+                websiteButton.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "bartku.eu") &&
+                githubButton.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "github.bartku.eu"),
+                "About exposes clickable website bartku.eu and GitHub github.bartku.eu links");
+            var disabledAboutButtons = aboutView.GetVisualDescendants().OfType<Button>().Where(b => !b.IsEnabled)
+                .Select(b => b.Content as string).ToArray();
+            Check(new[] { "Facebook", "Instagram", "Wesprzyj projekt" }.All(label => disabledAboutButtons.Contains(label)),
+                "other social and support links remain disabled placeholders in About");
+        }
+        finally { aboutHost.Close(); }
+
         var standardPanel=new Border(); standardPanel.Classes.Add("panel");
         var styleWindow=new Window { Width=200, Height=120, Content=standardPanel };
         styleWindow.Show(); styleWindow.UpdateLayout(); Dispatcher.UIThread.RunJobs();

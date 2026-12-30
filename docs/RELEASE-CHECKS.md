@@ -1,13 +1,13 @@
 # Paintly — RC, kontrole wydania
 
-> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Bieżący kandydat RC to **Build 261230017**; paczka milowa: `Releases/Paintly-RC-261230017/`. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
+> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Bieżący kandydat RC to **Build 261230020**; paczka milowa: `Releases/Paintly-RC-261230020/`. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
 
-## Aktualna paczka RC — Build 261230017 (30.12.2026)
+## Aktualna paczka RC — Build 261230020 (30.12.2026)
 
 Zgodnie z `Release.md` §8.2 i `profiles/avalonia.md` przygotowano oba warianty Windows x64 w jednym folderze milowym:
 
 ```text
-Releases/Paintly-RC-261230017/
+Releases/Paintly-RC-261230020/
 ├── windows-x64-fd/   framework-dependent, 45 plików, 27,9 MB
 └── windows-x64-sc/   self-contained, 232 pliki, 104,6 MB
 ```
@@ -28,14 +28,14 @@ Releases/Paintly-RC-261230017/
 ### Wspólne sprawdzenia paczek
 
 - Brak `App/`, brak plików `.pdb`; brak `Paintly.lnk`, ponieważ paczki zostały zbudowane na Linux (skrót jest tworzony tylko na hoście Windows i jest opisany w `START.txt`).
-- `START.txt` w każdej paczce ma właściwą wersję `RC Build 261230017`, tryb publikacji (`framework-dependent` / `self-contained`) i wymagania środowiska; brak nierozwiniętych placeholderów.
+- `START.txt` w każdej paczce ma właściwą wersję `RC Build 261230020`, tryb publikacji (`framework-dependent` / `self-contained`) i wymagania środowiska; brak nierozwiniętych placeholderów.
 - Paczki są folderami, nie ZIP-ami; nie są podpisane cyfrowo i nie mają instalatora ani auto-update.
 
 ### Weryfikacja
 
 - `pwsh -NoProfile -File tools/Publish-RC.ps1`: kompilacja Release **0 błędów, 0 ostrzeżeń**; pełny zestaw testów i izolowany UI: `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
 - Skrypt sprawdził strukturę, architekturę PE x64, wymagania runtime dla obu wariantów oraz brak `App/` i `.pdb`.
-- Odświeżono i obejrzano zrzuty headless w `docs/screenshots/`; `about.png` pokazuje `RC` i `Build 261230017`.
+- Odświeżono i obejrzano zrzuty headless w `docs/screenshots/`; `about.png` pokazuje `RC`, `Build 261230020`, developera BARTKU.EU, linki `bartku.eu`/`github.bartku.eu` i nieaktywne placeholdery social mediów.
 - **Nie zweryfikowano na fizycznym Windows:** uruchomienia `Paintly.exe`, natywnej ramki okna, skalowania DPI, rysika, dotyku i odrywania dłoni. Wymaga próby właściciela na Windows 11 / Surface Go 2.
 
 ## Historyczna paczka — 0.2.0-beta.1 (05.12.2026)
@@ -83,7 +83,7 @@ Odtworzenie pomiaru: `dotnet run --project tests/Paintly.Tests -c Release --no-b
 
 ## Kontrola funkcji i układu
 
-- Kompilacja Release i pełny zestaw testów Build 261230017: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
+- Kompilacja Release i pełny zestaw testów Build 261230020: 0 błędów, 0 ostrzeżeń; `ALL CHECKS PASSED`, `UI CHECKS PASSED`.
 - Testy kontrolek działają w osobnym procesie Avalonia.Headless, aby zapewnić stały wątek UI.
 - Symulowane skalowania 100/125/150/200%, układ pionowy i poziomy oraz oba motywy: przechodzą. Nie jest to fizyczna macierz monitorów Windows ani test digitizera.
 - Trwałe ustawienia (`%LOCALAPPDATA%\Paintly\settings.json`), lokalizacja PL/EN, motywy Dark/Light/System, paleta i About są pokryte testami automatycznymi; zrzuty `main-en.png`, `main-light.png` i `about.png` odświeżono dla RC.

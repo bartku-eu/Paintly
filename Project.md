@@ -239,21 +239,22 @@ The shared baseline is `Design.md`. This section records Paintly-specific layout
 
 ## 7. Settings and localization
 
-- **Required settings:** Pen pressure, finger drawing, stroke stabilisation, active brush/shape variant, colour, theme toggle.
-- **Default settings:** Pen pressure on, finger drawing off, Dark theme, black colour, classic brush.
-- **Settings persistence:** Not implemented; settings reset on restart.
-- **Language behaviour:** Polish only at present. Polish and English are the standard target.
-- **Additional languages:** None planned until the standard compliance stage.
-- **Theme behaviour:** Dark default; manual Light/Dark toggle; System mode and persistence are planned.
+- **Required settings:** Pen pressure, finger drawing, palm protection, layout mode, sidebar visibility, stroke stabilisation, active brush/shape variant, alpha move, wand contiguity, colour, theme and language.
+- **Default settings:** Pen pressure on, palm protection on, finger drawing off, Dark theme, Polish language, blue primary colour, classic brush.
+- **Settings persistence:** Atomic JSON at `%LOCALAPPDATA%\Paintly\settings.json`; a damaged file is preserved as `settings.json.damaged` and defaults are used.
+- **Language behaviour:** Polish and English, switchable at runtime and persisted.
+- **Additional languages:** None planned for RC.
+- **Theme behaviour:** Dark (default), Light and System; selection is persisted and applied at startup.
 - **Project-specific theme requirements:** Both themes must keep the canvas, checkerboard, selection and tool colours legible.
 
 ## 8. About and creator information
 
-- **Application version/build display:** Not implemented. The version is available from the assembly/project metadata.
-- **Creator website:** Not supplied; keep inactive.
-- **Facebook:** Not supplied; keep inactive.
-- **Instagram:** Not supplied; keep inactive.
-- **Donations/support:** Not supplied; keep inactive.
+- **Application version/build display:** About dialog shows the current phase (`RC`) and Build ID from assembly metadata; developer is shown as **BARTKU.EU** (the former working name BARTKU DEV STUDIO is retired and not displayed).
+- **Creator website:** `https://bartku.eu` — displayed as `bartku.eu` and opened in the default browser from About.
+- **GitHub:** `https://github.bartku.eu` — displayed as `github.bartku.eu` and opened in the default browser from About.
+- **Facebook:** Placeholder only; no address supplied, button stays inactive.
+- **Instagram:** Placeholder only; no address supplied, button stays inactive.
+- **Donations/support:** Placeholder only (“Wesprzyj projekt”); no address supplied, button stays inactive.
 - **Credits/third-party acknowledgements:** `tools/packaging/THIRD-PARTY-NOTICES.txt` and `tools/packaging/licenses/`.
 
 Do not invent URLs or clickable destinations.
@@ -306,7 +307,7 @@ Do not invent URLs or clickable destinations.
 | 6 | Beta | Stabilisation, UI refresh, colour palette and release preparation | Refined UI, colour picker, package | Complete (0.1.x) |
 | 7 | Beta | Adopt the universal project standard and restructure the repository/package | Standard documents, `assets/`, `tools/`, flat release folder, version `0.2.0-beta.1` | Complete; awaiting owner acceptance |
 | 8 | Beta | Standard compliance: persistent settings, Light/Dark/System, PL/EN, About | Settings store, localisation, theme selection, About dialog | Complete |
-| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230017 prepared; awaiting owner Windows verification |
+| 9 | RC | Production-test candidate | Scope freeze and RC package set (Windows x64 framework-dependent + self-contained) | RC Build 261230020 prepared; awaiting owner Windows verification |
 | 10 | RTM | Final release | Installers, portable packages, release notes | Awaiting owner decision |
 
 ## 13. Acceptance criteria
@@ -340,7 +341,7 @@ Do not invent URLs or clickable destinations.
 
 - [x] Windows x64 framework-dependent publish is produced and inspected.
 - [x] Windows x64 self-contained publish is produced and inspected.
-- [x] RC package set prepared: `Releases/Paintly-RC-261230017/` with `windows-x64-fd` and `windows-x64-sc`.
+- [x] RC package set prepared: `Releases/Paintly-RC-261230020/` with `windows-x64-fd` and `windows-x64-sc`.
 - [ ] Both RC packages launch on a real Windows 11 machine.
 - [ ] RTM targets and installer formats selected by the owner.
 

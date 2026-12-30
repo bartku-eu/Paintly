@@ -12,8 +12,20 @@
    <TextBlock Text="{loc:L 'Lokalny edytor obrazów — pędzle, figury, dotyk i rysik.'}" TextWrapping="Wrap"/>
    <Border Classes="panel"><StackPanel Spacing="8">
     <TextBlock Text="{loc:L Autor i kontakt}" FontWeight="SemiBold"/>
-    <TextBlock Text="{loc:L Adresy stron zostaną dodane po ich podaniu przez autora.}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
-    <Button Classes="action" IsEnabled="False" Content="{loc:L Strona twórcy}" ToolTip.Tip="{loc:L Brak adresu — dostępne po podaniu przez autora}"/>
+    <Grid ColumnDefinitions="130,*">
+     <TextBlock Classes="label" Text="Developer" VerticalAlignment="Center"/>
+     <TextBlock Grid.Column="1" Text="BARTKU.EU" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </Grid>
+    <Grid ColumnDefinitions="130,*">
+     <TextBlock Classes="label" Text="{loc:L Strona internetowa}" VerticalAlignment="Center"/>
+     <Button x:Name="WebsiteButton" Grid.Column="1" Classes="subtle" Padding="6,0" HorizontalAlignment="Left" VerticalAlignment="Center" Click="OpenWebsite" ToolTip.Tip="https://bartku.eu" AutomationProperties.Name="bartku.eu"><TextBlock Text="bartku.eu" Foreground="{DynamicResource AccentBrush}" FontWeight="Medium"/></Button>
+    </Grid>
+    <Grid ColumnDefinitions="130,*">
+     <TextBlock Classes="label" Text="GitHub" VerticalAlignment="Center"/>
+     <Button x:Name="GitHubButton" Grid.Column="1" Classes="subtle" Padding="6,0" HorizontalAlignment="Left" VerticalAlignment="Center" Click="OpenGitHub" ToolTip.Tip="https://github.bartku.eu" AutomationProperties.Name="github.bartku.eu"><TextBlock Text="github.bartku.eu" Foreground="{DynamicResource AccentBrush}" FontWeight="Medium"/></Button>
+    </Grid>
+    <Border Height="1" Background="{DynamicResource EdgeBrush}" Margin="0,2"/>
+    <TextBlock Text="{loc:L 'Pozostałe social media — placeholdery, adresy nie zostały jeszcze podane.'}" TextWrapping="Wrap" FontSize="11" Classes="muted"/>
     <Button Classes="action" IsEnabled="False" Content="Facebook" ToolTip.Tip="{loc:L Brak adresu — dostępne po podaniu przez autora}"/>
     <Button Classes="action" IsEnabled="False" Content="Instagram" ToolTip.Tip="{loc:L Brak adresu — dostępne po podaniu przez autora}"/>
     <Button Classes="action" IsEnabled="False" Content="{loc:L Wesprzyj projekt}" ToolTip.Tip="{loc:L Brak adresu — dostępne po podaniu przez autora}"/>
