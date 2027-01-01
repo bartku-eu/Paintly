@@ -21,7 +21,7 @@ public sealed partial class RasterDocument
     /// <summary>Copy of the raster with all text boxes composited on top. Caller owns the bitmap.</summary>
     private SKBitmap CompositeBitmapLocked()
     {
-        var copy = bitmap.Copy() ?? throw new OutOfMemoryException();
+        var copy = CloneBitmap(bitmap);
         try
         {
             if (textObjects.Count > 0) { using var canvas = new SKCanvas(copy); DrawTextsLocked(canvas); }

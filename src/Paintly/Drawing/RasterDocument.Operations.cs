@@ -263,7 +263,7 @@ public sealed partial class RasterDocument
             var b = selection.Bounds(Width,Height);
             if (b.Width < 1 || b.Height < 1) throw new ArgumentException("Zaznaczenie jest puste.");
             using var composite = CompositeBitmapLocked();
-            var next = bitmap.Copy() ?? throw new OutOfMemoryException();
+            var next = CloneBitmap(bitmap);
             SKBitmap? layer = null;
             try
             {

@@ -10,6 +10,10 @@ public sealed partial class RasterDocument : IDisposable
     private readonly object sync = new();
     private SKBitmap bitmap, preview;
     private SKImage? cachedImage;
+    private SKBitmap? baseCacheBitmap;
+    private SKImage? baseCacheImage;
+    private int baseCacheWidth, baseCacheHeight;
+    private long baseCacheRevision = -1;
     private SKCanvas previewCanvas;
     private SKBitmap? brushPreview;
     private SKCanvas? brushPreviewCanvas;
@@ -94,6 +98,30 @@ public sealed partial class RasterDocument : IDisposable
         if (image.GetPixels() == IntPtr.Zero) { image.Dispose(); throw new OutOfMemoryException(); }
         image.Erase(background); return image;
     }
+    private static readonly byte[] CopyChunk = new byte[1024 * 1024];
+    /// <summary>Fast raw premultiplied-pixel clone; SKBitmap.Copy is several times slower on Windows/Skia.</summary>
+    private static SKBitmap CloneBitmap(SKBitmap source)
+    {
+        var next = new SKBitmap(source.Width, source.Height, source.ColorType, source.AlphaType);
+        if (next.GetPixels() == IntPtr.Zero) { next.Dispose(); throw new OutOfMemoryException(); }
+        if (next.RowBytes != source.RowBytes)
+        {
+            next.Dispose();
+            return source.Copy() ?? throw new OutOfMemoryException();
+        }
+        var total = source.RowBytes * source.Height;
+        var src = source.GetPixels();
+        var dst = next.GetPixels();
+        var offset = 0;
+        while (offset < total)
+        {
+            var count = Math.Min(CopyChunk.Length, total - offset);
+            Marshal.Copy(IntPtr.Add(src, offset), CopyChunk, 0, count);
+            Marshal.Copy(CopyChunk, 0, IntPtr.Add(dst, offset), count);
+            offset += count;
+        }
+        return next;
+    }
     private static void Clear(LinkedList<State> list) { foreach (var s in list) s.Image?.Dispose(); list.Clear(); }
     private void TrimHistory()
     {
@@ -103,7 +131,7 @@ public sealed partial class RasterDocument : IDisposable
             var state = list.First!; list.RemoveFirst(); state.Value.Image?.Dispose();
         }
     }
-    private void Install(SKBitmap next, bool record = true, bool clearTexts = false)
+    private void Install(SKBitmap next, bool record = true, bool clearTexts = false, bool invalidateBaseCache = true)
     {
         SKBitmap? layer = null; SKCanvas? layerCanvas = null;
         try
@@ -113,7 +141,7 @@ public sealed partial class RasterDocument : IDisposable
         }
         catch { layerCanvas?.Dispose(); layer?.Dispose(); next.Dispose(); throw; }
         if (record) { Clear(redo); undo.AddLast(new State(bitmap, revision, CloneTexts())); revision = ++nextRevision; }
-        bitmap = next; cachedImage?.Dispose(); cachedImage = null;
+        bitmap = next; cachedImage?.Dispose(); cachedImage = null; if (invalidateBaseCache) ClearBaseCache();
         if (layer is not null) { previewCanvas.Dispose(); preview.Dispose(); preview = layer; previewCanvas = layerCanvas!; }
         if (clearTexts) textObjects.Clear();
         active = false; ClearBrushStroke(); ClearMovePreview(); TrimHistory();
@@ -137,7 +165,7 @@ public sealed partial class RasterDocument : IDisposable
             from.RemoveLast(); to.AddLast(new State(state.Image is null ? null : bitmap, revision, CloneTexts()));
             if (state.Image is not null)
             {
-                bitmap = state.Image; cachedImage?.Dispose(); cachedImage = null;
+                bitmap = state.Image; cachedImage?.Dispose(); cachedImage = null; ClearBaseCache();
                 previewCanvas.Dispose(); preview.Dispose(); preview = layer!; previewCanvas = layerCanvas!;
             }
             SetTextsLocked(state.Texts); revision = state.Revision;
@@ -302,12 +330,40 @@ public sealed partial class RasterDocument : IDisposable
     {
         lock (sync) { StartPreview(opacity, false); draw(previewCanvas); }
     }
+    private bool UpdateBaseCacheForBrush()
+    {
+        if (brushStroke is null || brushPreview is null || composite.BlendMode != SKBlendMode.SrcOver) return false;
+        if (baseCacheImage is null || baseCacheBitmap is null || baseCacheRevision != revision) return false;
+        try
+        {
+            baseCacheImage.Dispose(); baseCacheImage = null;
+            using var cacheCanvas = new SKCanvas(baseCacheBitmap);
+            var scaleX = (float)baseCacheWidth / Width;
+            var scaleY = (float)baseCacheHeight / Height;
+            if (baseCacheWidth == Width && baseCacheHeight == Height)
+            {
+                cacheCanvas.DrawBitmap(brushPreview, brushPreviewX, brushPreviewY, composite);
+            }
+            else
+            {
+                using var previewImage = SKImage.FromBitmap(brushPreview);
+                using var paint = new SKPaint { Color = composite.Color, BlendMode = composite.BlendMode };
+                cacheCanvas.Scale(scaleX, scaleY);
+                cacheCanvas.DrawImage(previewImage, new SKRect(0, 0, brushPreview.Width, brushPreview.Height),
+                    new SKRect(brushPreviewX, brushPreviewY, brushPreviewX + brushPreview.Width, brushPreviewY + brushPreview.Height),
+                    new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), paint);
+            }
+            return true;
+        }
+        catch { ClearBaseCache(); return false; }
+    }
+
     public bool Commit()
     {
         lock (sync)
         {
             if (!active || disposed) return false;
-            var next = bitmap.Copy() ?? throw new OutOfMemoryException();
+            var next = CloneBitmap(bitmap);
             try
             {
                 using var canvas = new SKCanvas(next);
@@ -315,16 +371,23 @@ public sealed partial class RasterDocument : IDisposable
                 else canvas.DrawBitmap(preview, 0, 0, composite);
             }
             catch { next.Dispose(); throw; }
-            Install(next); return true;
+            var cacheUpdated = UpdateBaseCacheForBrush();
+            Install(next, invalidateBaseCache: !cacheUpdated);
+            if (cacheUpdated && baseCacheBitmap is not null)
+            {
+                try { baseCacheImage = SKImage.FromBitmap(baseCacheBitmap); baseCacheRevision = revision; }
+                catch { ClearBaseCache(); }
+            }
+            return true;
         }
     }
     public void Cancel() { lock (sync) { active = false; ClearBrushStroke(); ClearMovePreview(); } }
-    public SKBitmap Snapshot() { lock (sync) { ObjectDisposedException.ThrowIf(disposed, this); return bitmap.Copy() ?? throw new OutOfMemoryException(); } }
+    public SKBitmap Snapshot() { lock (sync) { ObjectDisposedException.ThrowIf(disposed, this); return CloneBitmap(bitmap); } }
     public void Edit(Action<SKCanvas> draw, bool clip = true)
     {
         lock (sync)
         {
-            var next = bitmap.Copy() ?? throw new OutOfMemoryException();
+            var next = CloneBitmap(bitmap);
             try
             {
                 using var canvas = new SKCanvas(next);
@@ -335,17 +398,63 @@ public sealed partial class RasterDocument : IDisposable
             Install(next);
         }
     }
+    private void ClearBaseCache()
+    {
+        baseCacheImage?.Dispose(); baseCacheImage = null;
+        baseCacheBitmap?.Dispose(); baseCacheBitmap = null;
+        baseCacheWidth = baseCacheHeight = 0;
+        baseCacheRevision = -1;
+    }
+
+    private SKImage GetCompositedBase(float width, float height, int targetWidth, int targetHeight)
+    {
+        if (baseCacheImage is not null && baseCacheWidth == targetWidth && baseCacheHeight == targetHeight && baseCacheRevision == revision)
+            return baseCacheImage;
+        ClearBaseCache();
+        var scaled = new SKBitmap(targetWidth, targetHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
+        try
+        {
+            if (scaled.GetPixels() == IntPtr.Zero) throw new OutOfMemoryException();
+            using var canvas = new SKCanvas(scaled);
+            canvas.Clear(SKColors.Transparent);
+            // Checkerboard and base raster are static for the whole stroke, so pay for both once per revision/size.
+            canvas.Save();
+            canvas.Scale(targetWidth / width, targetHeight / height);
+            canvas.DrawRect(0, 0, width, height, checker);
+            canvas.Restore();
+            cachedImage ??= SKImage.FromBitmap(bitmap);
+            canvas.DrawImage(cachedImage, new SKRect(0, 0, Width, Height), new SKRect(0, 0, targetWidth, targetHeight),
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+            baseCacheBitmap = scaled;
+            baseCacheImage = SKImage.FromBitmap(scaled);
+            baseCacheWidth = targetWidth; baseCacheHeight = targetHeight; baseCacheRevision = revision;
+            return baseCacheImage;
+        }
+        catch { scaled.Dispose(); throw; }
+    }
+
     public void Render(SKCanvas canvas, float width, float height, Guid? suppressTextId = null)
     {
         lock (sync)
         {
             if (disposed) return;
+            var outerScale = MathF.Abs(canvas.TotalMatrix.ScaleX);
+            if (!float.IsFinite(outerScale) || outerScale <= 0.01f) outerScale = 1;
             canvas.Save();
             try
             {
-                canvas.DrawRect(0, 0, width, height, checker);
-                canvas.Scale(width / Width, height / Height);
                 cachedImage ??= SKImage.FromBitmap(bitmap);
+                var targetWidth = Math.Max(1, (int)MathF.Round(width * outerScale));
+                var targetHeight = Math.Max(1, (int)MathF.Round(height * outerScale));
+                var useCache = (long)targetWidth * targetHeight <= 8_000_000;
+                if (useCache)
+                {
+                    var composited = GetCompositedBase(width, height, targetWidth, targetHeight);
+                    canvas.DrawImage(composited, new SKRect(0, 0, targetWidth, targetHeight), new SKRect(0, 0, width, height),
+                        new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+                }
+                else canvas.DrawRect(0, 0, width, height, checker);
+                canvas.Scale(width / Width, height / Height);
                 SKRect? previewBounds = null;
                 if (active && brushStroke is not null)
                 {
@@ -359,7 +468,7 @@ public sealed partial class RasterDocument : IDisposable
                     if (previewBounds is { } layerBounds) canvas.ClipRect(layerBounds);
                     canvas.SaveLayer();
                 }
-                canvas.DrawImage(cachedImage, 0, 0);
+                if (!useCache) canvas.DrawImage(cachedImage, 0, 0);
                 RenderMovePreview(canvas);
                 if (active)
                 {
@@ -383,7 +492,7 @@ public sealed partial class RasterDocument : IDisposable
         lock (sync)
         {
             if (disposed) return; disposed = true;
-            ClearBrushStroke(); ClearMovePreview(); Clear(undo); Clear(redo); cachedImage?.Dispose(); previewCanvas.Dispose(); preview.Dispose(); bitmap.Dispose();
+            ClearBrushStroke(); ClearMovePreview(); Clear(undo); Clear(redo); cachedImage?.Dispose(); ClearBaseCache(); previewCanvas.Dispose(); preview.Dispose(); bitmap.Dispose();
             ink.Dispose(); composite.Dispose(); checker.Shader?.Dispose(); checker.Dispose();
         }
     }
