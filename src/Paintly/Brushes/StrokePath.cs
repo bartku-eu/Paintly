@@ -28,10 +28,12 @@ public sealed class StrokePath
         raw = filtered = output = lastStamp = start;
         rawPressure = filteredPressure = outputPressure = Math.Clamp(pressure, 0, 1);
         stamp(start, 0, rawPressure);
+        StampCount = 1;
     }
 
     public SKPoint Position => filtered;
     public float Pressure => filteredPressure;
+    public int StampCount { get; private set; }
     /// <summary>Distance between the newest raw sample and the smoothed pen tip.</summary>
     public float VisualLag => SKPoint.Distance(raw, filtered);
     private static SKPoint Scale(SKPoint point, float amount) => new(point.X * amount, point.Y * amount);
@@ -93,7 +95,7 @@ public sealed class StrokePath
             from += Scale(direction, dabRemaining);
             length -= dabRemaining;
             distance += dabRemaining;
-            stamp(from, distance, initialPressure + (pressure - initialPressure) * (1 - length / total)); lastStamp = from;
+            stamp(from, distance, initialPressure + (pressure - initialPressure) * (1 - length / total)); lastStamp = from; StampCount++;
             dabRemaining = spacing;
         }
         distance += length;
@@ -108,7 +110,7 @@ public sealed class StrokePath
         Move(point, rawPressure);
         // Complete the short lagging tail to the actual release point, including subpixel moves.
         Deposit(point, rawPressure); filtered = point; filteredPressure = rawPressure;
-        if (SKPoint.Distance(lastStamp, point) > .01f) stamp(point, distance, rawPressure);
+        if (SKPoint.Distance(lastStamp, point) > .01f) { stamp(point, distance, rawPressure); StampCount++; }
         finished = true;
     }
 }

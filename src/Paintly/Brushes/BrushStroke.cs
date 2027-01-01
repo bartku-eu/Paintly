@@ -28,6 +28,8 @@ public sealed class BrushStroke : IDisposable
     private bool finished;
 
     public SKRect Bounds => bounds;
+    public SKPoint TipPosition => path.Position;
+    public int StampCount => path.StampCount;
 
     public BrushStroke(SKCanvas canvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed, float pressure = 1, float maxLag = float.PositiveInfinity, string? special = null)
     {

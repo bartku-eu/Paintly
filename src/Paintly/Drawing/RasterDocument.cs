@@ -29,6 +29,15 @@ public sealed partial class RasterDocument : IDisposable
     public int Height => bitmap.Height;
     public SelectionRegion? ClipRegion { get; set; }
     public bool HasStroke { get { lock (sync) return active; } }
+    public bool TryGetBrushDebug(out SKPoint tip, out int stamps, out SKRect bounds)
+    {
+        lock (sync)
+        {
+            if (brushStroke is null) { tip = default; stamps = 0; bounds = default; return false; }
+            tip = brushStroke.TipPosition; stamps = brushStroke.StampCount; bounds = brushStroke.Bounds; return true;
+        }
+    }
+    public SKRect? DebugBrushBounds { get { lock (sync) return brushStroke?.Bounds; } }
     private static SKPaint CreateChecker()
     {
         using var tile = new SKBitmap(32, 32);

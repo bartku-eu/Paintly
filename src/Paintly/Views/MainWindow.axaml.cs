@@ -15,7 +15,8 @@ public partial class MainWindow : Window
         Icon = RuntimeAssets.LoadWindowIcon();
         BrandLogo.Source = RuntimeAssets.LoadLogo();
         Closing += OnClosing;
-        Closed += (_, _) => { if (DataContext is MainViewModel vm) vm.Dispose(); };
+        Opened += (_, _) => { if (InputDiagnostics.Enabled) InputDiagnostics.Write($"WINDOW opened renderScaling={InputDiagnostics.F(RenderScaling)} bounds={InputDiagnostics.F(Bounds.Width)}x{InputDiagnostics.F(Bounds.Height)}"); };
+        Closed += (_, _) => { InputDiagnostics.Write("WINDOW closed"); if (DataContext is MainViewModel vm) vm.Dispose(); InputDiagnostics.Shutdown(); };
         SizeChanged += (_, _) => UpdateLayoutMode();
         DataContextChanged += (_, _) => { UpdateLayoutMode(); };
         Deactivated += (_, _) => Viewport.CancelInput();

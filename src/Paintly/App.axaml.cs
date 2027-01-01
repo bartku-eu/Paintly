@@ -16,6 +16,8 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            InputDiagnostics.Start();
+            desktop.Exit += (_, _) => InputDiagnostics.Shutdown();
             var store = new SettingsStore(SettingsStore.DefaultPath());
             var settings = store.Load(out bool recovered);
             ApplyTheme(settings.Theme);
