@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using SkiaSharp;
 using Paintly.Brushes;
 namespace Paintly.Drawing;
@@ -10,6 +11,11 @@ public sealed partial class RasterDocument : IDisposable
     private SKBitmap bitmap, preview;
     private SKImage? cachedImage;
     private SKCanvas previewCanvas;
+    private SKBitmap? brushPreview;
+    private SKCanvas? brushPreviewCanvas;
+    private int brushPreviewX, brushPreviewY;
+    private SKPoint brushLastRaw;
+    private float brushMargin = 32;
     private readonly SKPaint ink = new() { IsAntialias = true, StrokeCap = SKStrokeCap.Round, StrokeJoin = SKStrokeJoin.Round };
     private readonly SKPaint composite = new();
     private readonly SKPaint checker = CreateChecker();
@@ -37,7 +43,17 @@ public sealed partial class RasterDocument : IDisposable
             tip = brushStroke.TipPosition; stamps = brushStroke.StampCount; bounds = brushStroke.Bounds; return true;
         }
     }
-    public SKRect? DebugBrushBounds { get { lock (sync) return brushStroke?.Bounds; } }
+    public SKRect? DebugBrushBounds
+    {
+        get
+        {
+            lock (sync)
+            {
+                if (brushPreview is not null) return new SKRect(brushPreviewX, brushPreviewY, brushPreviewX + brushPreview.Width, brushPreviewY + brushPreview.Height);
+                return brushStroke?.Bounds;
+            }
+        }
+    }
     private static SKPaint CreateChecker()
     {
         using var tile = new SKBitmap(32, 32);
@@ -138,6 +154,86 @@ public sealed partial class RasterDocument : IDisposable
         composite.Color = SKColors.White.WithAlpha(opacity);
         composite.BlendMode = erase && EraseColor.Alpha==0 ? SKBlendMode.DstOut : SKBlendMode.SrcOver;
     }
+
+    private void StartBrushPreview(byte opacity, bool erase)
+    {
+        ClearBrushStroke();
+        active = true;
+        composite.Color = SKColors.White.WithAlpha(opacity);
+        composite.BlendMode = erase && EraseColor.Alpha == 0 ? SKBlendMode.DstOut : SKBlendMode.SrcOver;
+    }
+
+    /// <summary>Grows the brush-only preview surface to cover changed document pixels without clearing the full canvas-size preview.</summary>
+    private void EnsureBrushPreview(SKRect required)
+    {
+        var docRect = new SKRect(0, 0, Width, Height);
+        required.Intersect(docRect);
+        if (required.Width <= 0 || required.Height <= 0) return;
+        SKRect? existing = null;
+        if (brushPreview is not null)
+        {
+            existing = new SKRect(brushPreviewX, brushPreviewY, brushPreviewX + brushPreview.Width, brushPreviewY + brushPreview.Height);
+            if (existing.Value.Contains(required)) return;
+        }
+        var pad = Math.Max(32, brushMargin * 2);
+        required.Inflate(pad, pad);
+        required.Intersect(docRect);
+        if (existing is { } old)
+            required = new SKRect(MathF.Min(old.Left, required.Left), MathF.Min(old.Top, required.Top),
+                MathF.Max(old.Right, required.Right), MathF.Max(old.Bottom, required.Bottom));
+        var x = Math.Max(0, (int)MathF.Floor(required.Left));
+        var y = Math.Max(0, (int)MathF.Floor(required.Top));
+        var right = Math.Min(Width, (int)MathF.Ceiling(required.Right));
+        var bottom = Math.Min(Height, (int)MathF.Ceiling(required.Bottom));
+        if (right <= x || bottom <= y) return;
+
+        var next = new SKBitmap(right - x, bottom - y, SKColorType.Bgra8888, SKAlphaType.Premul);
+        SKCanvas? nextCanvas = null;
+        try
+        {
+            if (next.GetPixels() == IntPtr.Zero) throw new OutOfMemoryException();
+            next.Erase(SKColors.Transparent);
+            nextCanvas = new SKCanvas(next);
+            if (brushPreview is not null)
+            {
+                // Copy exact premultiplied bytes: canvas blending would round semi-transparent
+                // texture pixels differently depending on how often the preview had to grow.
+                var srcX = Math.Max(0, x - brushPreviewX);
+                var srcY = Math.Max(0, y - brushPreviewY);
+                var dstX = Math.Max(0, brushPreviewX - x);
+                var dstY = Math.Max(0, brushPreviewY - y);
+                var copyW = Math.Min(brushPreview.Width - srcX, next.Width - dstX);
+                var copyH = Math.Min(brushPreview.Height - srcY, next.Height - dstY);
+                if (copyW > 0 && copyH > 0)
+                {
+                    var srcBase = brushPreview.GetPixels();
+                    var dstBase = next.GetPixels();
+                    var srcStride = brushPreview.RowBytes;
+                    var dstStride = next.RowBytes;
+                    var bytes = copyW * 4;
+                    var row = new byte[bytes];
+                    for (var rowIndex = 0; rowIndex < copyH; rowIndex++)
+                    {
+                        Marshal.Copy(IntPtr.Add(srcBase, (srcY + rowIndex) * srcStride + srcX * 4), row, 0, bytes);
+                        Marshal.Copy(row, 0, IntPtr.Add(dstBase, (dstY + rowIndex) * dstStride + dstX * 4), bytes);
+                    }
+                }
+            }
+            nextCanvas.Translate(-x, -y);
+            if (ClipRegion is { } selection) { using var clip = selection.CreatePath(); nextCanvas.ClipPath(clip); }
+        }
+        catch { nextCanvas?.Dispose(); next.Dispose(); throw; }
+        brushPreviewCanvas?.Dispose(); brushPreview?.Dispose();
+        brushPreview = next; brushPreviewCanvas = nextCanvas;
+        brushPreviewX = x; brushPreviewY = y;
+    }
+
+    private void EnsureBrushSegment(SKPoint from, SKPoint to)
+    {
+        var margin = brushMargin;
+        EnsureBrushPreview(new SKRect(MathF.Min(from.X, to.X) - margin, MathF.Min(from.Y, to.Y) - margin,
+            MathF.Max(from.X, to.X) + margin, MathF.Max(from.Y, to.Y) + margin));
+    }
     public void Begin(SKPoint point, float size, SKColor color, byte opacity, bool erase = false)
     {
         lock (sync)
@@ -153,7 +249,12 @@ public sealed partial class RasterDocument : IDisposable
         lock (sync)
         {
             if (!active || disposed) return;
-            if (brushStroke is not null) brushStroke.Move(point, pressure);
+            if (brushStroke is not null)
+            {
+                EnsureBrushSegment(brushLastRaw, point);
+                brushLastRaw = point;
+                brushStroke.Move(point, pressure);
+            }
             else { previewCanvas.DrawLine(last, point, ink); last = point; }
         }
     }
@@ -163,18 +264,40 @@ public sealed partial class RasterDocument : IDisposable
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            StartPreview(erase ? opacity : BrushCatalog.Get(kind).StrokeOpacity(opacity), erase);
-            try { brushStroke = new BrushStroke(previewCanvas, kind, point, size,
-                erase && EraseColor.Alpha == 255 ? EraseColor : color, stabilization, seed ?? Random.Shared.Next(), pressure, maxLag, erase ? null : special); }
-            catch { active = false; throw; }
+            StartBrushPreview(erase ? opacity : BrushCatalog.Get(kind).StrokeOpacity(opacity), erase);
+            try
+            {
+                brushMargin = BrushCatalog.Get(kind).EffectiveSize(size) * .9f + 8f;
+                brushLastRaw = point;
+                EnsureBrushPreview(new SKRect(point.X - brushMargin, point.Y - brushMargin, point.X + brushMargin, point.Y + brushMargin));
+                brushStroke = new BrushStroke(() => brushPreviewCanvas ?? throw new InvalidOperationException("Brush preview is not available."), kind, point, size,
+                    erase && EraseColor.Alpha == 255 ? EraseColor : color, stabilization, seed ?? Random.Shared.Next(), pressure, maxLag, erase ? null : special);
+            }
+            catch { active = false; ClearBrushStroke(); throw; }
         }
     }
     public void FinishBrush(SKPoint point)
     {
-        lock (sync) { if (!active || disposed) return; if (brushStroke is not null) brushStroke.Finish(point); else Move(point); }
+        lock (sync)
+        {
+            if (!active || disposed) return;
+            if (brushStroke is not null)
+            {
+                EnsureBrushSegment(brushLastRaw, point);
+                brushLastRaw = point;
+                brushStroke.Finish(point);
+            }
+            else Move(point);
+        }
     }
     public void PulseBrush() { lock (sync) { if (active && !disposed) brushStroke?.Pulse(); } }
-    private void ClearBrushStroke() { brushStroke?.Dispose(); brushStroke = null; }
+    private void ClearBrushStroke()
+    {
+        brushStroke?.Dispose(); brushStroke = null;
+        brushPreviewCanvas?.Dispose(); brushPreviewCanvas = null;
+        brushPreview?.Dispose(); brushPreview = null;
+        brushPreviewX = brushPreviewY = 0;
+    }
     public void Preview(Action<SKCanvas> draw, byte opacity = 255)
     {
         lock (sync) { StartPreview(opacity, false); draw(previewCanvas); }
@@ -185,7 +308,12 @@ public sealed partial class RasterDocument : IDisposable
         {
             if (!active || disposed) return false;
             var next = bitmap.Copy() ?? throw new OutOfMemoryException();
-            try { using var canvas = new SKCanvas(next); canvas.DrawBitmap(preview, 0, 0, composite); }
+            try
+            {
+                using var canvas = new SKCanvas(next);
+                if (brushStroke is not null && brushPreview is not null) canvas.DrawBitmap(brushPreview, brushPreviewX, brushPreviewY, composite);
+                else canvas.DrawBitmap(preview, 0, 0, composite);
+            }
             catch { next.Dispose(); throw; }
             Install(next); return true;
         }
@@ -235,8 +363,14 @@ public sealed partial class RasterDocument : IDisposable
                 RenderMovePreview(canvas);
                 if (active)
                 {
-                    if (!needsLayer && previewBounds is { } clipBounds) { canvas.Save(); canvas.ClipRect(clipBounds); canvas.DrawBitmap(preview, 0, 0, composite); canvas.Restore(); }
-                    else canvas.DrawBitmap(preview, 0, 0, composite);
+                    SKBitmap? source = brushStroke is not null ? brushPreview : preview;
+                    var sourceX = brushStroke is not null ? brushPreviewX : 0;
+                    var sourceY = brushStroke is not null ? brushPreviewY : 0;
+                    if (source is not null)
+                    {
+                        if (!needsLayer && previewBounds is { } clipBounds) { canvas.Save(); canvas.ClipRect(clipBounds); canvas.DrawBitmap(source, sourceX, sourceY, composite); canvas.Restore(); }
+                        else canvas.DrawBitmap(source, sourceX, sourceY, composite);
+                    }
                 }
                 if (needsLayer) { canvas.Restore(); canvas.Restore(); }
                 DrawTextsLocked(canvas, suppressTextId);

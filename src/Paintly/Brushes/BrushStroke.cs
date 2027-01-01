@@ -6,7 +6,7 @@ namespace Paintly.Brushes;
 /// <summary>One stroke owns its paints, texture and sampler; no bitmap or paint allocation per move.</summary>
 public sealed class BrushStroke : IDisposable
 {
-    private readonly SKCanvas canvas;
+    private readonly Func<SKCanvas> getCanvas;
     private readonly BrushKind kind;
     private readonly float size;
     private readonly SKColor color;
@@ -32,8 +32,11 @@ public sealed class BrushStroke : IDisposable
     public int StampCount => path.StampCount;
 
     public BrushStroke(SKCanvas canvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed, float pressure = 1, float maxLag = float.PositiveInfinity, string? special = null)
+        : this(() => canvas, kind, start, size, color, stabilization, seed, pressure, maxLag, special) { }
+
+    public BrushStroke(Func<SKCanvas> getCanvas, BrushKind kind, SKPoint start, float size, SKColor color, float stabilization, int seed, float pressure = 1, float maxLag = float.PositiveInfinity, string? special = null)
     {
-        this.canvas = canvas; this.kind = kind; this.color = color.WithAlpha(255);
+        this.getCanvas = getCanvas; this.kind = kind; this.color = color.WithAlpha(255);
         this.special = special is "gold" or "rainbow" ? special : null;
         this.size = BrushCatalog.Get(kind).EffectiveSize(size);
         random = new Random(seed);
@@ -150,6 +153,7 @@ public sealed class BrushStroke : IDisposable
 
     private void Stamp(SKPoint point, float distance, float pressure)
     {
+        var canvas = getCanvas();
         float factor = PointerPolicy.SizeFactor(pressure), radius = size / 2 * factor;
         float margin = radius * 1.7f + 4;
         bounds = SKRect.Union(bounds, new SKRect(point.X - margin, point.Y - margin, point.X + margin, point.Y + margin));
