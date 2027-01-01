@@ -1,33 +1,33 @@
 # Paintly — RC, kontrole wydania
 
-> **Aktualizacja 30.12.2026:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Aktualny kandydat RC to **Build 261230034**; finalna paczka: `Releases/Paintly-RC-261230034/` (foldery + ZIP), opublikowana jako GitHub Release **`rc-261230034`** w publicznym repozytorium `bartku-eu/Paintly`. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
+> **Aktualizacja 01.01.2027:** obowiązują Build ID `YYMMDDNNN` i `build-state.json` (`Release.md`). Aktualny kandydat RC to **Build 270101015**; finalna paczka: `Releases/Paintly-RC-270101015/` (foldery + ZIP), opublikowana jako GitHub Release **`rc-270101015`** w publicznym repozytorium `bartku-eu/Paintly`. Poprzedni Release `rc-261230034` pozostaje dostępny. Poniższe opisy 0.2.0-beta.1 i 0.1.x są historyczne.
 
-## Aktualna paczka RC — Build 261230034 (30.12.2026)
+## Aktualna paczka RC — Build 270101015 (01.01.2027)
 
-Na wyraźne zlecenie właściciela przygotowano oba warianty Windows x64 w `Releases/Paintly-RC-261230034/` oraz spakowano je do ZIP-ów o nazwach jednoznacznie opisujących tryb publikacji:
+Przygotowano oba warianty Windows x64 w `Releases/Paintly-RC-270101015/` oraz ZIP-y o nazwach opisujących tryb publikacji:
 
 ```text
-Releases/Paintly-RC-261230034/
+Releases/Paintly-RC-270101015/
 ├── windows-x64-fd/   framework-dependent, 45 plików, 27,9 MB
 ├── windows-x64-sc/   self-contained, 232 pliki, 104,6 MB
-├── Paintly-RC-261230034-windows-x64-framework-dependent-requires-dotnet-10.zip   11,1 MiB
-└── Paintly-RC-261230034-windows-x64-self-contained-includes-dotnet-10.zip        45,0 MiB
+├── Paintly-RC-270101015-windows-x64-framework-dependent-requires-dotnet-10.zip   11,1 MiB
+└── Paintly-RC-270101015-windows-x64-self-contained-includes-dotnet-10.zip        45,0 MiB
 ```
 
 - **framework-dependent (fd):** `Paintly.exe` (PE x64), `Paintly.dll`, `.deps.json`, `.runtimeconfig.json`, biblioteki zarządzane i natywne, `assets/icons/paintly.ico`, `assets/images/logo.png`, `START.txt`, `THIRD-PARTY-NOTICES.txt`, `licenses/`; `Paintly.runtimeconfig.json` wskazuje `Microsoft.NETCore.App` **10.0.0**; brak `coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`; wymaga .NET Runtime 10.0 x64.
-- **self-contained (sc):** te same zasoby i pliki aplikacji oraz komplet runtime .NET 10 w folderze (`coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`, `clrjit.dll`, `includedFrameworks` **10.0.15**); nie wymaga instalowania .NET.
-- Oba warianty: brak `App/`, brak `.pdb`, brak `Paintly.lnk` (paczki zbudowane na Linux; skrót opisany w `START.txt`); `START.txt` ma `RC Build 261230034` i właściwy tryb publikacji.
-- ZIP-y mają folder najwyższego poziomu z nazwą wariantu; 45 / 232 plików, bez `.pdb` i `App/`. SHA-256:
-  - fd: `492a6abe592f3fb9f1a6a0eac7d7ea2bfe23fad9ef73958cbb4517f7cbbdd333`
-  - sc: `5aab40c2037ef10f0e22cf192a3b56d50a317910d81dec6b8e6bb6253d53442e`
+- **self-contained (sc):** te same zasoby i pliki aplikacji oraz komplet runtime .NET 10 (`coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.Private.CoreLib.dll`, `clrjit.dll`, `includedFrameworks` **10.0.15**); nie wymaga instalowania .NET.
+- Oba warianty: brak `App/`, brak `.pdb`, brak `Paintly.lnk` (paczki zbudowane na Linux; skrót opisany w `START.txt`); `START.txt` ma `RC Build 270101015` i właściwy tryb publikacji.
+- ZIP-y mają folder najwyższego poziomu z nazwą wariantu; 45 / 232 pliki, bez `.pdb` i `App/`. SHA-256:
+  - fd: `d1bf3869249e5fbe390459eaac5418ea24432a53819624792161d6b02cc406fd`
+  - sc: `e398ca9b9e15a4f56d48d51c3533e3f8a05b5c7a15f9c8a25c7b1b077d291d0d`
 
 ### Weryfikacja i publikacja
 
 - `pwsh -NoProfile -File tools/Publish-RC.ps1`: kompilacja Release **0 błędów, 0 ostrzeżeń**; `ALL CHECKS PASSED`, `UI CHECKS PASSED`; skrypt sprawdził strukturę, PE x64, runtime obu wariantów oraz brak `App/` i `.pdb`.
-- Zrzuty headless Build 261230034: `docs/screenshots/about.png`, `about-dark.png`, `about-narrow.png`, `slim-wand.png`.
-- **GitHub Release `rc-261230034`** (pre-release, RC): załączone oba ZIP-y; repozytorium `bartku-eu/Paintly` ustawione jako **publiczne** na wyraźne polecenie właściciela.
-- W `artifacts/` pozostają testowe paczki `261230034`, `261230033` i `261230032` (aktualna plus dwie poprzednie). W `Releases/` pozostają `261230034`, `261230026` i `261230025`.
-- **Nie zweryfikowano na fizycznym Windows:** uruchomienia `Paintly.exe`, natywnej ramki, skalowania DPI, rysika, dotyku i odrywania dłoni. Wymaga próby właściciela na Windows 11 / Surface Go 2.
+- Zrzuty headless Build 270101015: `docs/screenshots/about.png`, `about-dark.png`, `about-narrow.png`, `slim-wand.png`.
+- **GitHub Release `rc-270101015`** (pre-release, RC): załączone oba ZIP-y; repozytorium `bartku-eu/Paintly` publiczne. Poprzedni `rc-261230034` pozostał w Releases.
+- W `artifacts/` pozostają testowe paczki `270101015`, `270101014` i `270101013` (aktualna plus dwie poprzednie). W `Releases/` pozostają `270101015` i `261230034`.
+- **Weryfikacja fizycznego Windows:** właściciel testował iteracje diagnostyczne na Surface Go 2; końcowe potwierdzenie paczki `270101015` na Windows 11 / Surface Go 2 jest nadal wymagane.
 
 ## Historyczna paczka w Releases — Build 261230026 (30.12.2026, nietknięta bez zgody)
 
@@ -126,8 +126,8 @@ Odtworzenie pomiaru: `dotnet run --project tests/Paintly.Tests -c Release --no-b
 4. Ostateczna dokumentacja RTM i ewentualne wydanie GitHub Release dopiero po wyraźnej zgodzie właściciela.
 
 
-## Porządkowanie paczek (30.12.2026)
+## Porządkowanie paczek (01.01.2027)
 
-- `artifacts/` (paczki testowe) zawiera aktualny build `261230034` oraz maksymalnie dwie poprzednie: `261230033` i `261230032`.
-- `Releases/` zawiera aktualną finalną paczkę `261230034` (foldery + ZIP-y) oraz dwie poprzednie: `261230026` i `261230025`; najstarszy `261230020` usunięto.
-- Wcześniej usunięto stare buildy Beta `261230010`, `261230012`, `261230015`, niepełny `261230016` oraz najstarszy `261230017`.
+- `artifacts/` (paczki testowe) zawiera aktualny build `270101015` oraz maksymalnie dwie poprzednie: `270101014` i `270101013`.
+- `Releases/` zawiera aktualną finalną paczkę `270101015` (foldery + ZIP-y) oraz poprzednią `261230034`.
+- Wcześniej usunięto starsze buildy testowe i niepełne paczki.

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Status: <strong>RC</strong> · Build <strong>261230034</strong> · Windows x64 · paczki ZIP w GitHub Releases
+  Status: <strong>RC</strong> · Build <strong>270101015</strong> · Windows x64 · paczki ZIP w GitHub Releases
 </p>
 
 <p align="center">
@@ -16,12 +16,12 @@
 
 ## Wydania
 
-Aktualny kandydat wydania (RC) dla Windows x64 to **Build `261230034`**. Obie paczki ZIP są opublikowane na [stronie GitHub Releases](https://github.com/bartku-eu/Paintly/releases/tag/rc-261230034):
+Aktualny kandydat wydania (RC) dla Windows x64 to **Build `270101015`**. Zawiera niskolatencyjną ścieżkę renderowania Windows i kafelkowy cache płótna dla płynniejszego rysowania rysikiem. Obie paczki ZIP są opublikowane na [stronie GitHub Releases](https://github.com/bartku-eu/Paintly/releases/tag/rc-270101015):
 
 | Paczka | Tryb publikacji | Wymagania środowiska |
 | --- | --- | --- |
-| [`Paintly-RC-261230034-windows-x64-framework-dependent-requires-dotnet-10.zip`](https://github.com/bartku-eu/Paintly/releases/download/rc-261230034/Paintly-RC-261230034-windows-x64-framework-dependent-requires-dotnet-10.zip) | Framework-dependent (45 plików) | Wymaga zainstalowanego .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x). |
-| [`Paintly-RC-261230034-windows-x64-self-contained-includes-dotnet-10.zip`](https://github.com/bartku-eu/Paintly/releases/download/rc-261230034/Paintly-RC-261230034-windows-x64-self-contained-includes-dotnet-10.zip) | Self-contained (232 pliki) | Zawiera .NET 10 runtime; nie wymaga instalowania .NET. |
+| [`Paintly-RC-270101015-windows-x64-framework-dependent-requires-dotnet-10.zip`](https://github.com/bartku-eu/Paintly/releases/download/rc-270101015/Paintly-RC-270101015-windows-x64-framework-dependent-requires-dotnet-10.zip) | Framework-dependent (45 plików) | Wymaga zainstalowanego .NET Runtime 10.0 x64 (`Microsoft.NETCore.App` 10.0.0 lub zgodna aktualizacja 10.0.x). |
+| [`Paintly-RC-270101015-windows-x64-self-contained-includes-dotnet-10.zip`](https://github.com/bartku-eu/Paintly/releases/download/rc-270101015/Paintly-RC-270101015-windows-x64-self-contained-includes-dotnet-10.zip) | Self-contained (232 pliki) | Zawiera .NET 10 runtime; nie wymaga instalowania .NET. |
 
 Rozpakuj ZIP, zachowaj cały folder razem z `assets/` i `licenses/`, a następnie uruchom `Paintly.exe`. Paczki przygotowane na Linux nie zawierają skrótu `Paintly.lnk`; na Windows można utworzyć skrót ręcznie. Kompilacja i testy automatyczne przebiegły na Linux. Uruchomienie natywnego EXE na Windows, skalowanie ekranu, rzeczywiste zachowanie rysika i dotyku oraz próby na Surface Go 2 nadal wymagają weryfikacji właściciela.
 
@@ -64,7 +64,7 @@ Zrzuty z rzeczywistych kontrolek Avalonia w trybie headless (bez systemowej ramk
 | UI | Avalonia 12.1.4, Fluent Theme |
 | Grafika | SkiaSharp 3.119.4 |
 | Platforma | Windows x64 (Surface Go 2 przy skalowaniu 150%) |
-| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 261230034` |
+| Build | `YYMMDDNNN` w `build-state.json`; obecnie `RC · Build 270101015` |
 
 ## Budowanie i testy
 
