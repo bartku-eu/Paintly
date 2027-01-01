@@ -10,8 +10,15 @@ public sealed partial class RasterDocument : IDisposable
     private readonly object sync = new();
     private SKBitmap bitmap, preview;
     private SKImage? cachedImage;
-    private SKBitmap? baseCacheBitmap;
-    private SKImage? baseCacheImage;
+    private const int BaseTileSize = 512;
+    private sealed class BaseTile(int x, int y, SKBitmap bitmap)
+    {
+        public int X { get; } = x;
+        public int Y { get; } = y;
+        public SKBitmap Bitmap { get; } = bitmap;
+        public SKImage Image { get; set; } = SKImage.FromBitmap(bitmap);
+    }
+    private List<BaseTile>? baseTiles;
     private int baseCacheWidth, baseCacheHeight;
     private long baseCacheRevision = -1;
     private SKCanvas previewCanvas;
@@ -333,25 +340,40 @@ public sealed partial class RasterDocument : IDisposable
     private bool UpdateBaseCacheForBrush()
     {
         if (brushStroke is null || brushPreview is null || composite.BlendMode != SKBlendMode.SrcOver) return false;
-        if (baseCacheImage is null || baseCacheBitmap is null || baseCacheRevision != revision) return false;
+        if (baseTiles is null || baseCacheRevision != revision) return false;
         try
         {
-            baseCacheImage.Dispose(); baseCacheImage = null;
-            using var cacheCanvas = new SKCanvas(baseCacheBitmap);
             var scaleX = (float)baseCacheWidth / Width;
             var scaleY = (float)baseCacheHeight / Height;
-            if (baseCacheWidth == Width && baseCacheHeight == Height)
+            var left = Math.Max(0, (int)MathF.Floor(brushPreviewX * scaleX) - 1);
+            var top = Math.Max(0, (int)MathF.Floor(brushPreviewY * scaleY) - 1);
+            var right = Math.Min(baseCacheWidth, (int)MathF.Ceiling((brushPreviewX + brushPreview.Width) * scaleX) + 1);
+            var bottom = Math.Min(baseCacheHeight, (int)MathF.Ceiling((brushPreviewY + brushPreview.Height) * scaleY) + 1);
+            var exact = baseCacheWidth == Width && baseCacheHeight == Height;
+            using var previewImage = exact ? null : SKImage.FromBitmap(brushPreview);
+            using var paint = new SKPaint { Color = composite.Color, BlendMode = composite.BlendMode };
+            foreach (var tile in baseTiles)
             {
-                cacheCanvas.DrawBitmap(brushPreview, brushPreviewX, brushPreviewY, composite);
-            }
-            else
-            {
-                using var previewImage = SKImage.FromBitmap(brushPreview);
-                using var paint = new SKPaint { Color = composite.Color, BlendMode = composite.BlendMode };
-                cacheCanvas.Scale(scaleX, scaleY);
-                cacheCanvas.DrawImage(previewImage, new SKRect(0, 0, brushPreview.Width, brushPreview.Height),
-                    new SKRect(brushPreviewX, brushPreviewY, brushPreviewX + brushPreview.Width, brushPreviewY + brushPreview.Height),
-                    new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), paint);
+                var tileRight = tile.X + tile.Bitmap.Width;
+                var tileBottom = tile.Y + tile.Bitmap.Height;
+                if (tileRight <= left || tile.X >= right || tileBottom <= top || tile.Y >= bottom) continue;
+                using (var canvas = new SKCanvas(tile.Bitmap))
+                {
+                    canvas.Translate(-tile.X, -tile.Y);
+                    if (exact)
+                    {
+                        canvas.DrawBitmap(brushPreview, brushPreviewX, brushPreviewY, composite);
+                    }
+                    else
+                    {
+                        canvas.Scale(scaleX, scaleY);
+                        canvas.DrawImage(previewImage!, new SKRect(0, 0, brushPreview.Width, brushPreview.Height),
+                            new SKRect(brushPreviewX, brushPreviewY, brushPreviewX + brushPreview.Width, brushPreviewY + brushPreview.Height),
+                            new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), paint);
+                    }
+                }
+                tile.Image.Dispose();
+                tile.Image = SKImage.FromBitmap(tile.Bitmap);
             }
             return true;
         }
@@ -373,13 +395,7 @@ public sealed partial class RasterDocument : IDisposable
             catch { next.Dispose(); throw; }
             var cacheUpdated = UpdateBaseCacheForBrush();
             Install(next, invalidateBaseCache: !cacheUpdated);
-            if (cacheUpdated && baseCacheBitmap is not null)
-            {
-                try { baseCacheImage = SKImage.FromBitmap(baseCacheBitmap); baseCacheRevision = revision; }
-                catch { ClearBaseCache(); }
-            }
-            // Do not let one discarded composited texture per stroke accumulate in Skia's GPU cache.
-            SKGraphics.PurgeResourceCache();
+            if (cacheUpdated && baseTiles is not null) baseCacheRevision = revision;
             return true;
         }
     }
@@ -402,24 +418,25 @@ public sealed partial class RasterDocument : IDisposable
     }
     private void ClearBaseCache()
     {
-        baseCacheImage?.Dispose(); baseCacheImage = null;
-        baseCacheBitmap?.Dispose(); baseCacheBitmap = null;
+        if (baseTiles is not null)
+        {
+            foreach (var tile in baseTiles) { tile.Image.Dispose(); tile.Bitmap.Dispose(); }
+            baseTiles = null;
+        }
         baseCacheWidth = baseCacheHeight = 0;
         baseCacheRevision = -1;
     }
 
-    private SKImage GetCompositedBase(float width, float height, int targetWidth, int targetHeight)
+    private IReadOnlyList<BaseTile> GetBaseTiles(float width, float height, int targetWidth, int targetHeight)
     {
-        if (baseCacheImage is not null && baseCacheWidth == targetWidth && baseCacheHeight == targetHeight && baseCacheRevision == revision)
-            return baseCacheImage;
+        if (baseTiles is not null && baseCacheWidth == targetWidth && baseCacheHeight == targetHeight && baseCacheRevision == revision)
+            return baseTiles;
         ClearBaseCache();
-        var scaled = new SKBitmap(targetWidth, targetHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
-        try
+        using var full = new SKBitmap(targetWidth, targetHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
+        if (full.GetPixels() == IntPtr.Zero) throw new OutOfMemoryException();
+        using (var canvas = new SKCanvas(full))
         {
-            if (scaled.GetPixels() == IntPtr.Zero) throw new OutOfMemoryException();
-            using var canvas = new SKCanvas(scaled);
             canvas.Clear(SKColors.Transparent);
-            // Checkerboard and base raster are static for the whole stroke, so pay for both once per revision/size.
             canvas.Save();
             canvas.Scale(targetWidth / width, targetHeight / height);
             canvas.DrawRect(0, 0, width, height, checker);
@@ -427,12 +444,38 @@ public sealed partial class RasterDocument : IDisposable
             cachedImage ??= SKImage.FromBitmap(bitmap);
             canvas.DrawImage(cachedImage, new SKRect(0, 0, Width, Height), new SKRect(0, 0, targetWidth, targetHeight),
                 new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
-            baseCacheBitmap = scaled;
-            baseCacheImage = SKImage.FromBitmap(scaled);
-            baseCacheWidth = targetWidth; baseCacheHeight = targetHeight; baseCacheRevision = revision;
-            return baseCacheImage;
         }
-        catch { scaled.Dispose(); throw; }
+        var tiles = new List<BaseTile>();
+        try
+        {
+            var srcBase = full.GetPixels();
+            var srcStride = full.RowBytes;
+            for (var ty = 0; ty < targetHeight; ty += BaseTileSize)
+            for (var tx = 0; tx < targetWidth; tx += BaseTileSize)
+            {
+                var tw = Math.Min(BaseTileSize, targetWidth - tx);
+                var th = Math.Min(BaseTileSize, targetHeight - ty);
+                var tileBitmap = new SKBitmap(tw, th, SKColorType.Bgra8888, SKAlphaType.Premul);
+                if (tileBitmap.GetPixels() == IntPtr.Zero) { tileBitmap.Dispose(); throw new OutOfMemoryException(); }
+                var dstBase = tileBitmap.GetPixels();
+                var dstStride = tileBitmap.RowBytes;
+                var bytes = tw * 4;
+                var row = new byte[bytes];
+                for (var y = 0; y < th; y++)
+                {
+                    Marshal.Copy(IntPtr.Add(srcBase, (ty + y) * srcStride + tx * 4), row, 0, bytes);
+                    Marshal.Copy(row, 0, IntPtr.Add(dstBase, y * dstStride), bytes);
+                }
+                tiles.Add(new BaseTile(tx, ty, tileBitmap));
+            }
+            baseTiles = tiles; baseCacheWidth = targetWidth; baseCacheHeight = targetHeight; baseCacheRevision = revision;
+            return baseTiles;
+        }
+        catch
+        {
+            foreach (var tile in tiles) { tile.Image.Dispose(); tile.Bitmap.Dispose(); }
+            throw;
+        }
     }
 
     public void Render(SKCanvas canvas, float width, float height, Guid? suppressTextId = null)
@@ -450,9 +493,16 @@ public sealed partial class RasterDocument : IDisposable
                 var useCache = (long)targetWidth * targetHeight <= 8_000_000;
                 if (useCache)
                 {
-                    var composited = GetCompositedBase(width, height, targetWidth, targetHeight);
-                    canvas.DrawImage(composited, new SKRect(0, 0, targetWidth, targetHeight), new SKRect(0, 0, width, height),
-                        new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+                    var tiles = GetBaseTiles(width, height, targetWidth, targetHeight);
+                    var invScale = 1f / outerScale;
+                    foreach (var tile in tiles)
+                    {
+                        var tw = tile.Bitmap.Width;
+                        var th = tile.Bitmap.Height;
+                        canvas.DrawImage(tile.Image, new SKRect(0, 0, tw, th),
+                            new SKRect(tile.X * invScale, tile.Y * invScale, (tile.X + tw) * invScale, (tile.Y + th) * invScale),
+                            new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+                    }
                 }
                 else canvas.DrawRect(0, 0, width, height, checker);
                 canvas.Scale(width / Width, height / Height);

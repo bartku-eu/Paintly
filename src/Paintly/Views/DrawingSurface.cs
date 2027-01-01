@@ -210,10 +210,10 @@ public sealed class DrawingSurface : Control
         session=null; tool=null; toolKey=null; deferredTouchAction=false;
         var captured=pointer; pointer=null; captured?.Capture(null); InvalidateVisual();
     }
-    private static string DiagMem(RasterDocument doc)
+    private static string DiagMem(RasterDocument? doc)
     {
         var process = Process.GetCurrentProcess(); process.Refresh();
-        return $"ws_mb={InputDiagnostics.F(process.WorkingSet64 / 1048576.0)} priv_mb={InputDiagnostics.F(process.PrivateMemorySize64 / 1048576.0)} gc_mb={InputDiagnostics.F(GC.GetTotalMemory(false) / 1048576.0)} gc0={GC.CollectionCount(0)} gc1={GC.CollectionCount(1)} gc2={GC.CollectionCount(2)} sk_cache_mb={InputDiagnostics.F(SKGraphics.GetResourceCacheTotalBytesUsed() / 1048576.0)} history_mb={InputDiagnostics.F(doc.HistoryBytes / 1048576.0)}";
+        return $"ws_mb={InputDiagnostics.F(process.WorkingSet64 / 1048576.0)} priv_mb={InputDiagnostics.F(process.PrivateMemorySize64 / 1048576.0)} gc_mb={InputDiagnostics.F(GC.GetTotalMemory(false) / 1048576.0)} gc0={GC.CollectionCount(0)} gc1={GC.CollectionCount(1)} gc2={GC.CollectionCount(2)} sk_cache_mb={InputDiagnostics.F(SKGraphics.GetResourceCacheTotalBytesUsed() / 1048576.0)} history_mb={InputDiagnostics.F((doc?.HistoryBytes ?? 0) / 1048576.0)}";
     }
 
     private void BeginDiagnostics(PointerEventArgs e, MainViewModel model, ToolContext context, SKPoint p, long entered)
