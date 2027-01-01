@@ -210,6 +210,12 @@ public sealed class DrawingSurface : Control
         session=null; tool=null; toolKey=null; deferredTouchAction=false;
         var captured=pointer; pointer=null; captured?.Capture(null); InvalidateVisual();
     }
+    private static string DiagMem(RasterDocument doc)
+    {
+        var process = Process.GetCurrentProcess(); process.Refresh();
+        return $"ws_mb={InputDiagnostics.F(process.WorkingSet64 / 1048576.0)} priv_mb={InputDiagnostics.F(process.PrivateMemorySize64 / 1048576.0)} gc_mb={InputDiagnostics.F(GC.GetTotalMemory(false) / 1048576.0)} gc0={GC.CollectionCount(0)} gc1={GC.CollectionCount(1)} gc2={GC.CollectionCount(2)} sk_cache_mb={InputDiagnostics.F(SKGraphics.GetResourceCacheTotalBytesUsed() / 1048576.0)} history_mb={InputDiagnostics.F(doc.HistoryBytes / 1048576.0)}";
+    }
+
     private void BeginDiagnostics(PointerEventArgs e, MainViewModel model, ToolContext context, SKPoint p, long entered)
     {
         diagActive = true; diagStrokeStart = entered; diagLastMoveStamp = 0; diagLastInputStamp = entered;
@@ -218,7 +224,7 @@ public sealed class DrawingSurface : Control
         var doc = context.Document;
         int stamps = doc.TryGetBrushDebug(out _, out var stampCount, out _) ? stampCount : 0;
         var scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-        InputDiagnostics.Write($"PRESS t_ms={InputDiagnostics.F(InputDiagnostics.NowMs)} type={e.Pointer.Type} tool={model.SelectedTool.Name} shape={model.Shape} size={InputDiagnostics.F(model.BrushSize)} opacity={InputDiagnostics.F(model.Opacity)} stab={InputDiagnostics.F(model.Stabilization)} penPressure={model.UsePenPressure} doc={doc.Width}x{doc.Height} zoom={InputDiagnostics.F(model.Zoom)} view={InputDiagnostics.F(Bounds.Width)}x{InputDiagnostics.F(Bounds.Height)} scale={InputDiagnostics.F(scale)} pressure={InputDiagnostics.F(context.Pressure)} pts={e.GetIntermediatePoints(this).Count} p={InputDiagnostics.S(p)} handler_ms={InputDiagnostics.F(InputDiagnostics.ElapsedMs(entered))} stamps={stamps}");
+        InputDiagnostics.Write($"PRESS t_ms={InputDiagnostics.F(InputDiagnostics.NowMs)} type={e.Pointer.Type} tool={model.SelectedTool.Name} shape={model.Shape} size={InputDiagnostics.F(model.BrushSize)} opacity={InputDiagnostics.F(model.Opacity)} stab={InputDiagnostics.F(model.Stabilization)} penPressure={model.UsePenPressure} doc={doc.Width}x{doc.Height} zoom={InputDiagnostics.F(model.Zoom)} view={InputDiagnostics.F(Bounds.Width)}x{InputDiagnostics.F(Bounds.Height)} scale={InputDiagnostics.F(scale)} pressure={InputDiagnostics.F(context.Pressure)} pts={e.GetIntermediatePoints(this).Count} p={InputDiagnostics.S(p)} handler_ms={InputDiagnostics.F(InputDiagnostics.ElapsedMs(entered))} stamps={stamps} {DiagMem(doc)}");
     }
 
     private void LogMove(PointerEventArgs e, long entered, int samples, SKPoint firstProcessed, SKPoint lastProcessed, SKPoint eventPoint, int stampsBefore)
@@ -245,7 +251,7 @@ public sealed class DrawingSurface : Control
         var stamps = doc is not null && doc.TryGetBrushDebug(out _, out var brushStamps, out _) ? brushStamps : 0;
         var strokeMs = InputDiagnostics.BetweenMs(diagStrokeStart, entered);
         var endHandler = InputDiagnostics.ElapsedMs(entered);
-        InputDiagnostics.Write($"RELEASE t_ms={InputDiagnostics.F(InputDiagnostics.NowMs)} type={e.Pointer.Type} stroke_ms={InputDiagnostics.F(strokeMs)} end_handler_ms={InputDiagnostics.F(endHandler)} events={diagEvents} samples={diagSamples} frames={diagFrames} avg_handler_ms={InputDiagnostics.F(diagEvents > 0 ? diagHandlerSum / diagEvents : 0)} max_handler_ms={InputDiagnostics.F(diagHandlerMax)} avg_frame_age_ms={InputDiagnostics.F(diagFrames > 0 ? diagFrameAgeSum / diagFrames : 0)} max_frame_age_ms={InputDiagnostics.F(diagFrameAgeMax)} avg_doc_render_ms={InputDiagnostics.F(diagFrames > 0 ? diagDrawSum / diagFrames : 0)} max_doc_render_ms={InputDiagnostics.F(diagDrawMax)} max_lag_screen_px={InputDiagnostics.F(diagLagMaxPx)} stamps={stamps} p={InputDiagnostics.S(Position(e))}");
+        InputDiagnostics.Write($"RELEASE t_ms={InputDiagnostics.F(InputDiagnostics.NowMs)} type={e.Pointer.Type} stroke_ms={InputDiagnostics.F(strokeMs)} end_handler_ms={InputDiagnostics.F(endHandler)} events={diagEvents} samples={diagSamples} frames={diagFrames} avg_handler_ms={InputDiagnostics.F(diagEvents > 0 ? diagHandlerSum / diagEvents : 0)} max_handler_ms={InputDiagnostics.F(diagHandlerMax)} avg_frame_age_ms={InputDiagnostics.F(diagFrames > 0 ? diagFrameAgeSum / diagFrames : 0)} max_frame_age_ms={InputDiagnostics.F(diagFrameAgeMax)} avg_doc_render_ms={InputDiagnostics.F(diagFrames > 0 ? diagDrawSum / diagFrames : 0)} max_doc_render_ms={InputDiagnostics.F(diagDrawMax)} max_lag_screen_px={InputDiagnostics.F(diagLagMaxPx)} stamps={stamps} p={InputDiagnostics.S(Position(e))} {DiagMem(doc)}");
     }
 
     private void RecordFrame(long frameSeq, long callStamp, long requestStamp, long inputStamp, long drawStart, long drawEnd, long cursorEnd, int docWidth, int docHeight, SKRect? previewBounds)

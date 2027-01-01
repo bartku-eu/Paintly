@@ -378,6 +378,8 @@ public sealed partial class RasterDocument : IDisposable
                 try { baseCacheImage = SKImage.FromBitmap(baseCacheBitmap); baseCacheRevision = revision; }
                 catch { ClearBaseCache(); }
             }
+            // Do not let one discarded composited texture per stroke accumulate in Skia's GPU cache.
+            SKGraphics.PurgeResourceCache();
             return true;
         }
     }
@@ -443,7 +445,6 @@ public sealed partial class RasterDocument : IDisposable
             canvas.Save();
             try
             {
-                cachedImage ??= SKImage.FromBitmap(bitmap);
                 var targetWidth = Math.Max(1, (int)MathF.Round(width * outerScale));
                 var targetHeight = Math.Max(1, (int)MathF.Round(height * outerScale));
                 var useCache = (long)targetWidth * targetHeight <= 8_000_000;
@@ -468,7 +469,7 @@ public sealed partial class RasterDocument : IDisposable
                     if (previewBounds is { } layerBounds) canvas.ClipRect(layerBounds);
                     canvas.SaveLayer();
                 }
-                if (!useCache) canvas.DrawImage(cachedImage, 0, 0);
+                if (!useCache) { cachedImage ??= SKImage.FromBitmap(bitmap); canvas.DrawImage(cachedImage, 0, 0); }
                 RenderMovePreview(canvas);
                 if (active)
                 {
